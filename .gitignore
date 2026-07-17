@@ -1,0 +1,38 @@
+# Production configuration and secrets
+config.php
+.env
+.env.*
+!.env.example
+!config.example.php
+
+# Local archives and backups
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+backups/
+deploy-backups/
+
+# Database exports
+*.sql
+*.sql.gz
+
+# Runtime files
+*.log
+logs/
+cache/
+tmp/
+sessions/
+
+# Dependencies
+vendor/
+node_modules/
+
+# Editor and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Deployment files
+.deploy/
