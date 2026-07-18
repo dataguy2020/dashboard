@@ -84,3 +84,9 @@ body[data-theme="light"] .faa-pin {
   display: block;
   transform: rotate(45deg);
 }
+
+/* Keep Leaflet controls clear of the floating dashboard panels. */
+#map .leaflet-top.leaflet-right{top:58px;right:370px}
+#map .leaflet-control-zoom{margin:0}
+@media(max-width:1100px){#map .leaflet-top.leaflet-right{top:58px;right:14px}}
+@media(max-width:760px){#map .leaflet-top.leaflet-right{top:62px;right:8px}}

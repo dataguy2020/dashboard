@@ -39,6 +39,7 @@ let gasChart, outageHistoryChart, countyLayer, refreshTimer, snapshotTimer, outa
 const marylandStateViewport=L.latLngBounds([37.82,-79.70],[39.90,-74.82]);
 const midAtlanticPanBounds=L.latLngBounds([36.20,-82.50],[41.80,-72.50]);
 const map=L.map('map',{
+  zoomControl:false,
   center:[39.0458,-76.6413],
   zoom:8,
   minZoom:6,
@@ -53,6 +54,7 @@ L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
   minZoom:6,
   maxZoom:13
 }).addTo(map);
+L.control.zoom({position:'topright'}).addTo(map);
 let marylandStateBounds=null;
 const airportMapLayer=L.layerGroup().addTo(map),faaMapLayer=L.layerGroup().addTo(map),aqiMapLayer=L.layerGroup();
 const mapLegend=L.control({position:'bottomright'});

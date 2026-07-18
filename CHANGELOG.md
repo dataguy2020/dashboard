@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0.2 - 2026-07-17
+
+- Moved the Leaflet zoom control away from the left Operations panel.
+- Positioned map zoom controls in the upper-right usable map area.
+- Added responsive offsets for tablet and mobile layouts.
+
 ## 4.0.1 - 2026-07-17
 
 ### Fixed
