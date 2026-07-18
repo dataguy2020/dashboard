@@ -1,0 +1,17 @@
+{
+  "name": "mikes-development/eoc-dashboard",
+  "description": "Maryland Emergency Operations Center common operating picture dashboard",
+  "type": "project",
+  "license": "GPL-3.0-or-later",
+  "require": {
+    "php": ">=8.4",
+    "ext-pdo": "*",
+    "ext-json": "*"
+  },
+  "scripts": {
+    "lint": "find . -type f -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l"
+  },
+  "config": {
+    "sort-packages": true
+  }
+}

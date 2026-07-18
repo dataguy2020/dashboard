@@ -35,7 +35,7 @@ const airportCoordinates=(station,row=null)=>{
   if(Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=-90&&lat<=90&&lon>=-180&&lon<=180)return [lat,lon];
   return airportCoords[String(station||'').toUpperCase()]||null;
 };
-let gasChart, outageHistoryChart, countyLayer, refreshTimer, snapshotTimer, radarRefreshTimer, radarAnimationTimer, radarFrames=[], radarLayers=[], radarFrameIndex=0, radarOpacity=.65, outageData=[], previousOutageCounts=null, countyChanges={}, metarData=[], alertData=[], newsData=[], faaData=[], airData=[], gasData=null, selectedCounty=null, sortKey='outages', sortDir=-1, snapshotEpoch=null, snapshotCompact=false;
+let gasChart, outageHistoryChart, countyLayer, refreshTimer, snapshotTimer, outageData=[], previousOutageCounts=null, countyChanges={}, metarData=[], alertData=[], newsData=[], faaData=[], airData=[], gasData=null, selectedCounty=null, sortKey='outages', sortDir=-1, snapshotEpoch=null, snapshotCompact=false;
 const marylandPanBounds=L.latLngBounds([37.82,-79.70],[39.90,-74.82]);
 const map=L.map('map',{
   center:[39.0458,-76.6413],
@@ -54,21 +54,13 @@ L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
   maxZoom:13
 }).addTo(map);
 let marylandStateBounds=null;
-const radarMapLayer=L.layerGroup(),airportMapLayer=L.layerGroup().addTo(map),faaMapLayer=L.layerGroup().addTo(map),aqiMapLayer=L.layerGroup();
-map.createPane('radarPane'); map.getPane('radarPane').style.zIndex=260; map.getPane('radarPane').style.pointerEvents='none';
+const airportMapLayer=L.layerGroup().addTo(map),faaMapLayer=L.layerGroup().addTo(map),aqiMapLayer=L.layerGroup();
 const mapLegend=L.control({position:'bottomright'});
 mapLegend.onAdd=function(){
  const div=L.DomUtil.create('div','operational-map-legend');
  div.id='operationalMapLegend';
  L.DomEvent.disableClickPropagation(div);
  L.DomEvent.disableScrollPropagation(div);
- div.addEventListener('click',event=>{
-  const button=event.target.closest('.legend-toggle');
-  if(!button)return;
-  const collapsed=div.classList.toggle('legend-collapsed');
-  button.setAttribute('aria-expanded',String(!collapsed));
-  button.querySelector('.legend-toggle-icon').textContent=collapsed?'▴':'▾';
- });
  return div;
 };
 mapLegend.addTo(map);
@@ -81,12 +73,10 @@ function updateMapLegend(){
   :[['#2f6f4e','0'],['#65a95b','1–500'],['#d6c943','501–2,500'],['#f59e0b','2,501–5,000'],['#ea580c','5,001–10,000'],['#b91c1c','> 10,000']];
  const outageSection=$('#layerOutages')?.checked?`<div class="legend-section"><strong>${metric==='percent_out'?'County percent out':'Customers without power'}</strong>${outageItems.map(([c,l])=>`<span><i class="legend-swatch" style="background:${c}"></i>${l}</span>`).join('')}</div>`:'';
  const airportSection=$('#layerAirports')?.checked?`<div class="legend-section"><strong>Airport flight category</strong><span><i class="legend-dot vfr"></i>VFR</span><span><i class="legend-dot mvfr"></i>MVFR</span><span><i class="legend-dot ifr"></i>IFR</span><span><i class="legend-dot lifr"></i>LIFR</span><span><i class="legend-dot unk"></i>Unknown</span></div>`:'';
- const radarSection=$('#layerRadar')?.checked?`<div class="legend-section"><strong>RainViewer radar</strong><div class="radar-legend-bar"></div><span class="radar-legend-labels"><em>Light</em><em>Heavy</em></span></div>`:'';
  const faaSection=$('#layerFaa')?.checked?`<div class="legend-section legend-inline"><span><i class="legend-faa">FAA</i>Current/upcoming advisory</span></div>`:'';
  const aqiSection=$('#layerAqi')?.checked?`<div class="legend-section legend-inline"><span><i class="legend-aqi"></i>Air-quality sensor</span></div>`:'';
- const collapsed=el.classList.contains('legend-collapsed');
- el.innerHTML=`<button type="button" class="legend-title legend-toggle" aria-expanded="${String(!collapsed)}"><span>Map legend</span><span class="legend-toggle-icon" aria-hidden="true">${collapsed?'▴':'▾'}</span></button><div class="legend-content">${outageSection}${radarSection}${airportSection}${faaSection}${aqiSection}</div>`;
- el.style.display=(outageSection||radarSection||airportSection||faaSection||aqiSection)?'block':'none';
+ el.innerHTML=`<div class="legend-title">Map legend</div>${outageSection}${airportSection}${faaSection}${aqiSection}`;
+ el.style.display=(outageSection||airportSection||faaSection||aqiSection)?'block':'none';
 }
 function showMaryland(){
   if(marylandStateBounds){
@@ -100,77 +90,15 @@ const airMap=L.map('airMap').setView([39,-76.7],7); L.tileLayer('https://{s}.bas
 const api=async p=>{const r=await fetch('api/'+p+(p.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'}); const j=await r.json(); if(!r.ok||!j.ok)throw new Error(j.detail||j.error||r.statusText); return j.data};
 const outageColor=(n,metric)=>metric==='percent_out'?(n>10?'#991b1b':n>5?'#dc2626':n>2?'#f97316':n>1?'#f59e0b':n>0?'#d6c943':'#2f6f4e'):(n>10000?'#b91c1c':n>5000?'#ea580c':n>2500?'#f59e0b':n>500?'#d6c943':n>0?'#65a95b':'#2f6f4e');
 
-
-function radarFrameLabel(epoch){
- const d=new Date(Number(epoch)*1000);
- return new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(d);
-}
-function stopRadarAnimation(){
- if(radarAnimationTimer){clearTimeout(radarAnimationTimer);radarAnimationTimer=null}
- const b=$('#radarPlay');if(b){b.textContent='▶ Play';b.setAttribute('aria-label','Play radar animation')}
-}
-function showRadarFrame(index){
- if(!radarFrames.length)return;
- radarFrameIndex=Math.max(0,Math.min(Number(index)||0,radarFrames.length-1));
- radarLayers.forEach((layer,i)=>layer.setOpacity(i===radarFrameIndex&&$('#layerRadar')?.checked?radarOpacity:0));
- const frame=radarFrames[radarFrameIndex];
- if($('#radarTimeline'))$('#radarTimeline').value=String(radarFrameIndex);
- if($('#radarTimestamp'))$('#radarTimestamp').textContent=radarFrameLabel(frame.time);
- const age=Math.max(0,Math.floor(Date.now()/1000-Number(frame.time)));
- if($('#radarStatus')){$('#radarStatus').textContent=age>1800?`Radar may be stale · ${formatAge(age)} old`:`Frame ${radarFrameIndex+1} of ${radarFrames.length}`;$('#radarStatus').classList.toggle('stale',age>1800)}
-}
-function scheduleRadarFrame(){
- if(!radarAnimationTimer)return;
- const isNewest=radarFrameIndex===radarFrames.length-1;
- const delay=isNewest?Math.max(1000,Number($('#radarSpeed')?.value||400)*2.5):Number($('#radarSpeed')?.value||400);
- radarAnimationTimer=setTimeout(()=>{radarFrameIndex=(radarFrameIndex+1)%radarFrames.length;showRadarFrame(radarFrameIndex);scheduleRadarFrame()},delay);
-}
-function playRadarAnimation(){
- if(radarAnimationTimer){stopRadarAnimation();return}
- if(radarFrames.length<2)return;
- const b=$('#radarPlay');if(b){b.textContent='⏸ Pause';b.setAttribute('aria-label','Pause radar animation')}
- radarAnimationTimer=true;scheduleRadarFrame();
-}
-function rebuildRadarLayers(host,frames,nativeMaxZoom=7){
- stopRadarAnimation();radarMapLayer.clearLayers();radarLayers=[];radarFrames=frames;
- frames.forEach(frame=>{
-  const url=`${host}${frame.path}/256/{z}/{x}/{y}/6/1_1.png`;
-  const layer=L.tileLayer(url,{pane:'radarPane',opacity:0,maxNativeZoom:nativeMaxZoom,maxZoom:13,minZoom:4,noWrap:true,bounds:marylandPanBounds,attribution:'Radar © RainViewer',crossOrigin:true,updateWhenIdle:false,keepBuffer:2});
-  layer.addTo(radarMapLayer);radarLayers.push(layer)
- });
- if($('#radarTimeline')){$('#radarTimeline').max=String(Math.max(0,frames.length-1));$('#radarTimeline').value=String(Math.max(0,frames.length-1))}
- radarFrameIndex=Math.max(0,frames.length-1);showRadarFrame(radarFrameIndex);
-}
-async function loadRadar({quiet=false}={}){
- const status=$('#radarStatus');if(status&&!quiet)status.textContent='Loading radar…';
- try{
-  const d=await api('radar.php');
-  const oldLatest=radarFrames.at(-1)?.time,newLatest=d.frames?.at(-1)?.time;
-  if(!radarFrames.length||oldLatest!==newLatest)rebuildRadarLayers(d.host,d.frames||[],Number(d.native_max_zoom||7));
-  if($('#layerRadar')?.checked&&!map.hasLayer(radarMapLayer))radarMapLayer.addTo(map);
-  if($('#radarFollowLatest')?.checked&&radarFrames.length)showRadarFrame(radarFrames.length-1);
-  if(status&&quiet)status.textContent=`Frame ${radarFrameIndex+1} of ${radarFrames.length}`;
- }catch(e){if(status){status.textContent='Radar unavailable';status.classList.add('stale')}console.error('RainViewer radar failed',e);if(!quiet)toast('RainViewer radar is temporarily unavailable.','warning')}
-}
-function toggleRadar(){
- const enabled=$('#layerRadar')?.checked;
- $('#radarControls').hidden=!enabled;
- if(enabled){if(!map.hasLayer(radarMapLayer))radarMapLayer.addTo(map);if(!radarFrames.length)loadRadar();else showRadarFrame(radarFrameIndex)}
- else{stopRadarAnimation();if(map.hasLayer(radarMapLayer))map.removeLayer(radarMapLayer)}
- updateMapLegend();
-}
-function startRadarRefresh(){clearInterval(radarRefreshTimer);radarRefreshTimer=setInterval(()=>loadRadar({quiet:true}),5*60*1000)}
-
 function renderOperationalOverlays(){
  updateMapLegend();
  airportMapLayer.clearLayers();faaMapLayer.clearLayers();aqiMapLayer.clearLayers();
- if($('#layerRadar')?.checked){if(!map.hasLayer(radarMapLayer))radarMapLayer.addTo(map);showRadarFrame(radarFrameIndex)}else if(map.hasLayer(radarMapLayer))map.removeLayer(radarMapLayer);
  if($('#layerAirports')?.checked){metarData.forEach(x=>{
   const code=String(x.station_id||'').toUpperCase(),c=airportCoordinates(code,x);
   if(!c)return;
   const category=String(x.flight_category||'UNK').toUpperCase();
   const cat=category.toLowerCase();
-  const icon=L.divIcon({className:'airport-map-icon',html:`<span class="airport-pin ${cat}">${esc(code.replace(/^K/,''))}</span>`,iconSize:[28,28],iconAnchor:[14,14]});
+  const icon=L.divIcon({className:'airport-map-icon',html:`<span class="airport-pin ${cat}"><span class="airport-pin-label">${esc(code.replace(/^K/,''))}</span></span>`,iconSize:[28,28],iconAnchor:[14,14]});
   const temp=x.temp_c==null?'—':Math.round(Number(x.temp_c)*9/5+32)+'°F';
   const location=[x.airport_city,x.airport_state].filter(Boolean).join(', ');
   const popup=`<b>${esc(code)} — ${esc(airportName(code,x))}</b>`+
@@ -378,15 +306,8 @@ $$('.collapse').forEach(b=>b.onclick=()=>{const panel=b.closest('.panel');panel.
 $$('.fullscreen').forEach(b=>b.onclick=()=>{const el=$('#'+b.dataset.target);el.classList.toggle('map-fullscreen');document.body.classList.toggle('no-scroll',el.classList.contains('map-fullscreen'));setTimeout(()=>{map.invalidateSize();airMap.invalidateSize()},100)});
 $$('[data-jump]').forEach(k=>k.onclick=()=>$('#'+k.dataset.jump).scrollIntoView({behavior:'smooth',block:'start'}));
 ['layerOutages','layerAirports','layerFaa','layerAqi'].forEach(id=>$('#'+id)?.addEventListener('change',renderOperationalOverlays));
-$('#layerRadar')?.addEventListener('change',toggleRadar);
-$('#radarPlay')?.addEventListener('click',playRadarAnimation);
-$('#radarPrevious')?.addEventListener('click',()=>{stopRadarAnimation();showRadarFrame(radarFrameIndex-1)});
-$('#radarNext')?.addEventListener('click',()=>{stopRadarAnimation();showRadarFrame(radarFrameIndex+1)});
-$('#radarTimeline')?.addEventListener('input',e=>{stopRadarAnimation();showRadarFrame(e.target.value)});
-$('#radarOpacity')?.addEventListener('input',e=>{radarOpacity=Number(e.target.value)/100;showRadarFrame(radarFrameIndex)});
-$('#radarSpeed')?.addEventListener('change',()=>{if(radarAnimationTimer){stopRadarAnimation();playRadarAnimation()}});
 $('#layoutMode').value=localStorage.getItem('eocLayoutMode')||'operations';$('#layoutMode').onchange=e=>applyLayoutMode(e.target.value);$('#soundAlerts').checked=localStorage.getItem('eocSoundAlerts')==='1';$('#soundAlerts').onchange=e=>localStorage.setItem('eocSoundAlerts',e.target.checked?'1':'0');
-$('#themeBtn').onclick=()=>setTheme(document.body.dataset.theme==='light'?'dark':'light');$('#exportBtn').onclick=exportJson;$('#printBtn').onclick=()=>window.print();$('#resetLayoutBtn').onclick=()=>{localStorage.removeItem('eocLayout');location.reload()};restorePreferences();applyLayoutMode($('#layoutMode').value);enablePanelDrag();refresh();resetTimer();loadRadar({quiet:true});startRadarRefresh();
+$('#themeBtn').onclick=()=>setTheme(document.body.dataset.theme==='light'?'dark':'light');$('#exportBtn').onclick=exportJson;$('#printBtn').onclick=()=>window.print();$('#resetLayoutBtn').onclick=()=>{localStorage.removeItem('eocLayout');location.reload()};restorePreferences();applyLayoutMode($('#layoutMode').value);enablePanelDrag();refresh();resetTimer();
 
 /* Polished V3 header bridge */
 (() => {
@@ -402,3 +323,37 @@ $('#themeBtn').onclick=()=>setTheme(document.body.dataset.theme==='light'?'dark'
   };
   tick(); setInterval(tick,1000);
 })();
+
+/* Version 4.0: map-centered COP, correlation and historical playback */
+let timelinePoints=[],timelineIndex=0,timelineTimer=null,isHistoricalMode=false,liveOutageData=[];
+function buildIncidentSummary(){
+ const totalOut=outageData.reduce((s,x)=>s+Number(x.outages||0),0), severe=alertData.filter(x=>/extreme|severe/i.test(x.severity||'')).length;
+ const nonVfr=metarData.filter(x=>!['VFR',''].includes(String(x.flight_category||''))).length, faa=faaData.length;
+ let score=(totalOut>10000?3:totalOut>1000?2:totalOut>0?1:0)+(severe?2:0)+(nonVfr>3?1:0)+(faa?1:0);
+ const risk=$('#incidentRisk'); if(!risk)return;
+ risk.className='risk-state '+(score>=5?'high':score<=1?'normal':'');risk.textContent=score>=5?'HIGH OPERATIONAL IMPACT':score>=2?'ELEVATED OPERATIONS':'NORMAL OPERATIONS';
+ $('#incidentSummary').innerHTML=`<div class="incident-row"><span>Power</span><b>${fmt(totalOut)} out</b></div><div class="incident-row"><span>Weather</span><b>${fmt(alertData.length)} alerts / ${fmt(severe)} severe</b></div><div class="incident-row"><span>Aviation</span><b>${fmt(nonVfr)} non-VFR / ${fmt(faa)} FAA</b></div><div class="incident-row"><span>Air quality</span><b>${fmt(airData.length)} sensors</b></div>`;
+}
+async function loadTimeline(){
+ const range=$('#timelineRange').value;const d=await api(`outage_history.php?range=${encodeURIComponent(range)}&scope=state`);timelinePoints=d.points||[];
+ $('#timelineSlider').max=Math.max(0,timelinePoints.length-1);timelineIndex=Math.max(0,timelinePoints.length-1);$('#timelineSlider').value=timelineIndex;updateTimelineLabel();
+}
+function updateTimelineLabel(){const p=timelinePoints[timelineIndex];$('#timelineTimestamp').textContent=p?time(p.timestamp_iso||p.timestamp):'No history';}
+async function showHistoricalSnapshot(index){
+ if(!timelinePoints.length)return;timelineIndex=Math.max(0,Math.min(index,timelinePoints.length-1));$('#timelineSlider').value=timelineIndex;updateTimelineLabel();
+ const p=timelinePoints[timelineIndex],snap=await api(`outage_snapshot.php?timestamp=${p.timestamp_epoch}`);if(!isHistoricalMode)liveOutageData=outageData.slice();isHistoricalMode=true;
+ outageData=snap.counties||[];snapshotEpoch=snap.timestamp_epoch;renderOutageTable();await renderCountyMap(snap.timestamp);updateSnapshotDisplay();
+ $('#mapModeLabel').textContent='Historical playback · '+time(snap.timestamp_iso||snap.timestamp);$('#timelineLive').classList.remove('active');buildIncidentSummary();
+}
+function returnLive(){clearInterval(timelineTimer);timelineTimer=null;$('#timelinePlay').textContent='▶';isHistoricalMode=false;if(liveOutageData.length)outageData=liveOutageData.slice();$('#timelineLive').classList.add('active');$('#mapModeLabel').textContent='Live statewide conditions';renderOutageTable();renderCountyMap();buildIncidentSummary();}
+function togglePlayback(){if(timelineTimer){clearInterval(timelineTimer);timelineTimer=null;$('#timelinePlay').textContent='▶';return}if(!timelinePoints.length)return;$('#timelinePlay').textContent='❚❚';const step=async()=>{if(timelineIndex>=timelinePoints.length-1){clearInterval(timelineTimer);timelineTimer=null;$('#timelinePlay').textContent='▶';return}await showHistoricalSnapshot(timelineIndex+1)};showHistoricalSnapshot(Math.max(0,timelineIndex));timelineTimer=setInterval(step,Number($('#playbackSpeed').value));}
+function enrichMapPopups(){
+ if(countyLayer)countyLayer.eachLayer(layer=>{const name=normalizeCounty(layer.feature?.properties?.NAME),x=outageData.find(r=>normalizeCounty(r.area)===name);if(!x)return;const related=alertData.filter(a=>JSON.stringify(a).toLowerCase().includes(name.toLowerCase())).slice(0,3);layer.bindPopup(`<div class="rich-popup"><h3>${esc(name)} County</h3><div class="rich-popup-grid"><span><b>${fmt(x.outages)}</b><br>customers out</span><span><b>${Number(x.percent_out||0).toFixed(3)}%</b><br>outage rate</span><span><b>${fmt(x.customers)}</b><br>customers served</span><span><b>${related.length}</b><br>related alerts</span></div>${related.length?`<p><b>Weather:</b> ${related.map(a=>esc(a.event||a.headline)).join(', ')}</p>`:''}<small>${isHistoricalMode?'Historical snapshot':'Current snapshot'} · ${time(x.dt_stamp)}</small></div>`)});
+}
+const originalRenderOperationalOverlays=renderOperationalOverlays;renderOperationalOverlays=function(){originalRenderOperationalOverlays();setTimeout(enrichMapPopups,0);buildIncidentSummary()};
+const originalRefresh=refresh;refresh=async function(){await originalRefresh();if(!isHistoricalMode)liveOutageData=outageData.slice();buildIncidentSummary();if(!timelinePoints.length)await loadTimeline().catch(console.error)};
+$$('.float-collapse').forEach(b=>b.addEventListener('click',()=>{const p=$('#'+b.dataset.float);p.classList.toggle('collapsed');b.textContent=p.classList.contains('collapsed')?'+':'−';setTimeout(()=>map.invalidateSize(),260)}));
+$$('.tab-buttons button').forEach(b=>b.addEventListener('click',()=>{$$('.tab-buttons button').forEach(x=>x.classList.remove('active'));$$('.tab-pane').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('#'+b.dataset.tab).classList.add('active')}));
+$('#timelineRange').addEventListener('change',()=>loadTimeline().catch(e=>toast(e.message,'warning')));$('#timelineSlider').addEventListener('input',e=>showHistoricalSnapshot(Number(e.target.value)).catch(console.error));$('#timelinePlay').addEventListener('click',togglePlayback);$('#timelineLive').addEventListener('click',returnLive);$('#playbackSpeed').addEventListener('change',()=>{if(timelineTimer){clearInterval(timelineTimer);timelineTimer=null;togglePlayback()}});
+$('#mobilePanelsBtn').addEventListener('click',()=>{$('#leftPanel').classList.toggle('mobile-open');$('#rightPanel').classList.remove('mobile-open')});document.querySelector('.map-title').addEventListener('dblclick',()=>{$('#rightPanel').classList.toggle('mobile-open')});
+setTimeout(()=>{loadTimeline().catch(console.error);buildIncidentSummary();},800);

@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to the Maryland EOC Dashboard are documented here.
+
+## 4.0.0 - 2026-07-18
+
+### Added
+- Full-screen Maryland-centered operational map.
+- Floating collapsible operations and intelligence panels.
+- Layer manager for outages, airports, FAA advisories and air quality.
+- Animated outage timeline and historical county snapshot playback.
+- Correlated incident summaries and operational-impact classification.
+- Rich county, airport, FAA and AQI map popups.
+- Dynamic map legends that track enabled layers and outage metric.
+- Responsive light and dark themes.
+- Dynamic METAR airport markers sourced from `airport_reference`.
+- Visible VFR, MVFR, IFR, LIFR and unknown airport marker styles.
+- GitLab CI/CD validation, backup, deployment and health verification.
+- Production health endpoint at `api/health.php`.
+- Rollback and server-preparation scripts.
+- Deployment, configuration and troubleshooting documentation.
+
+### Security
+- Added `config.example.php`; production `config.php` is excluded from Git.
+- CI/CD uses file-type SSH key and known-host variables.
