@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.1 - 2026-07-17
+
+### Fixed
+- Removed the restrictive Maryland-only basemap tile bounds that caused large gray areas on wide displays.
+- Retained Maryland auto-fit while allowing surrounding Mid-Atlantic basemap tiles to render.
+- Reduced the minimum zoom to 6 for better responsive map coverage.
+
 All notable changes to the Maryland EOC Dashboard are documented here.
 
 ## 4.0.0 - 2026-07-18
@@ -21,5 +28,6 @@ All notable changes to the Maryland EOC Dashboard are documented here.
 - Deployment, configuration and troubleshooting documentation.
 
 ### Security
+- Removed production database credentials from the distributable package.
 - Added `config.example.php`; production `config.php` is excluded from Git.
 - CI/CD uses file-type SSH key and known-host variables.

@@ -36,21 +36,21 @@ const airportCoordinates=(station,row=null)=>{
   return airportCoords[String(station||'').toUpperCase()]||null;
 };
 let gasChart, outageHistoryChart, countyLayer, refreshTimer, snapshotTimer, outageData=[], previousOutageCounts=null, countyChanges={}, metarData=[], alertData=[], newsData=[], faaData=[], airData=[], gasData=null, selectedCounty=null, sortKey='outages', sortDir=-1, snapshotEpoch=null, snapshotCompact=false;
-const marylandPanBounds=L.latLngBounds([37.82,-79.70],[39.90,-74.82]);
+const marylandStateViewport=L.latLngBounds([37.82,-79.70],[39.90,-74.82]);
+const midAtlanticPanBounds=L.latLngBounds([36.20,-82.50],[41.80,-72.50]);
 const map=L.map('map',{
   center:[39.0458,-76.6413],
   zoom:8,
-  minZoom:7,
+  minZoom:6,
   maxZoom:13,
-  maxBounds:marylandPanBounds,
+  maxBounds:midAtlanticPanBounds,
   maxBoundsViscosity:1.0,
   worldCopyJump:false
 });
 L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
   attribution:'© OpenStreetMap © CARTO',
   noWrap:true,
-  bounds:marylandPanBounds,
-  minZoom:7,
+  minZoom:6,
   maxZoom:13
 }).addTo(map);
 let marylandStateBounds=null;
@@ -81,8 +81,8 @@ function updateMapLegend(){
 function showMaryland(){
   if(marylandStateBounds){
     map.fitBounds(marylandStateBounds,{padding:[14,14],animate:true});
-    map.setMinZoom(map.getZoom());
-    map.setMaxBounds(marylandPanBounds);
+    map.setMinZoom(6);
+    map.setMaxBounds(midAtlanticPanBounds);
   }else map.setView([39.0458,-76.6413],8);
 }
 
