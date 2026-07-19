@@ -1,11 +1,17 @@
+## 4.0.5
+
+- Fixed FAA thunderstorm advisories showing `Average: Not reported · Maximum: Not reported` when delay values existed in a companion database row.
+- FAA rows are now consolidated by airport, reason, and effective period before a display title is assigned.
+- Preserves average and maximum delay values from the matching companion record.
+
 # Changelog
 
-## 4.0.4 - 2026-07-18
+## 4.0.5 - 2026-07-18
 
 ### Fixed
-- Updated the browser title and visible dashboard header from **4.0.3** to **4.0.4**.
+- Updated the browser title and visible dashboard header from **4.0.3** to **4.0.5**.
 - Added version query strings to dashboard CSS and JavaScript assets to reduce stale browser-cache issues after deployment.
-- Synchronized the `VERSION` file and README with release **4.0.4**.
+- Synchronized the `VERSION` file and README with release **4.0.5**.
 - FAA API now reads a 15-minute polling snapshot window instead of requiring every advisory row to have the exact same `received_at` timestamp.
 - Average and maximum delay values are retained when NiFi inserts related FAA records a few seconds or minutes apart.
 - Duplicate advisories from repeated inserts are consolidated.

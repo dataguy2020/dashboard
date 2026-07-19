@@ -61,25 +61,22 @@ safe_endpoint(function (): array {
         }
 
         $airport = strtoupper(trim((string)($row['airport_code'] ?? '')));
-        $event = trim((string)($row['event_type'] ?? ''));
+        $sourceEvent = trim((string)($row['event_type'] ?? ''));
         $reason = trim((string)($row['reason'] ?? ''));
 
-        // Delay records are commonly stored with a blank event_type. Give them
-        // an operationally useful title while preserving the source reason.
-        if ($event === '' && (!empty($row['avg_delay']) || !empty($row['max_delay']))) {
-            $event = 'Delay Advisory';
-        } elseif ($event === '') {
-            $event = 'FAA Advisory';
-        }
-
         $row['airport_code'] = $airport;
-        $row['event_type'] = $event;
+        $row['event_type'] = $sourceEvent;
 
-        // Use airport + normalized source text + effective period as the
-        // advisory identity. Duplicate inserts in the same poll are collapsed.
+        /*
+         * FAA/NiFi can emit two rows for the same airport advisory: one row
+         * contains the weather reason (for example "thunderstorms") and a
+         * companion row contains avg_delay/max_delay. Do not include the
+         * synthetic display title in the identity key, otherwise those rows
+         * remain separate and the weather card incorrectly shows
+         * "Not reported" for both delay values.
+         */
         $key = implode('|', [
             $airport,
-            strtolower($event),
             strtolower($reason),
             (string)($row['faa_start_time'] ?? ''),
             (string)($row['faa_end_time'] ?? ''),
@@ -90,14 +87,22 @@ safe_endpoint(function (): array {
             continue;
         }
 
-        // Preserve the newest row, but backfill delay values when another row
-        // in the same polling window contains them.
-        foreach (['avg_delay', 'max_delay', 'faa_start_time', 'faa_end_time'] as $field) {
+        // Preserve the newest row and fill fields from its companion row.
+        foreach (['event_type', 'avg_delay', 'max_delay', 'faa_start_time', 'faa_end_time'] as $field) {
             if (empty($advisories[$key][$field]) && !empty($row[$field])) {
                 $advisories[$key][$field] = $row[$field];
             }
         }
     }
+
+    // Assign a display title only after companion rows have been consolidated.
+    foreach ($advisories as &$advisory) {
+        if (trim((string)($advisory['event_type'] ?? '')) === '') {
+            $hasDelay = !empty($advisory['avg_delay']) || !empty($advisory['max_delay']);
+            $advisory['event_type'] = $hasDelay ? 'Airport Delay Advisory' : 'FAA Advisory';
+        }
+    }
+    unset($advisory);
 
     $result = array_values($advisories);
 
