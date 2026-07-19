@@ -2,9 +2,13 @@
 require __DIR__ . '/../config.php';
 
 safe_endpoint(function (): array {
-    // The scraper stores a complete snapshot on every retrieval. Restrict the
-    // dashboard to the newest snapshot so advisories that disappeared from the
-    // FAA feed do not remain visible.
+    /*
+     * NiFi/database inserts do not always give every advisory in one polling
+     * cycle the exact same received_at value. Selecting only MAX(received_at)
+     * can therefore return a single row and omit a companion delay-program
+     * row containing avg_delay and max_delay. Read a small snapshot window,
+     * then consolidate matching advisories in PHP.
+     */
     $latestReceived = db()->query(
         'SELECT MAX(received_at) FROM faa_airport_advisories'
     )->fetchColumn();
@@ -13,22 +17,19 @@ safe_endpoint(function (): array {
         return [];
     }
 
-    // Include advisories that are active now and advisories scheduled to start
-    // within the next six hours. Anything with a known end time that has
-    // already expired is excluded. Records without FAA start/end timestamps are
-    // treated as current only because they are present in the newest snapshot.
     $sql = "
         SELECT
             airport_code,
             event_type,
             reason,
-            avg_delay,
-            max_delay,
+            NULLIF(TRIM(avg_delay), '') AS avg_delay,
+            NULLIF(TRIM(max_delay), '') AS max_delay,
             faa_start_time,
             faa_end_time,
             received_at
         FROM faa_airport_advisories
-        WHERE received_at = :latest_received
+        WHERE received_at BETWEEN DATE_SUB(:latest_received, INTERVAL 15 MINUTE)
+                              AND :latest_received_2
           AND airport_code IN ('BWI','DCA','IAD','PHL','JFK','EWR','LGA','CLT')
           AND (
                 faa_start_time IS NULL
@@ -40,31 +41,76 @@ safe_endpoint(function (): array {
                 OR faa_end_time = '0000-00-00 00:00:00'
                 OR faa_end_time >= NOW()
               )
-        ORDER BY
-            CASE
-                WHEN faa_start_time IS NOT NULL
-                 AND faa_start_time <> '0000-00-00 00:00:00'
-                 AND faa_start_time > NOW() THEN 1
-                ELSE 0
-            END ASC,
-            faa_start_time ASC,
-            airport_code ASC,
-            event_type ASC,
-            reason ASC
+        ORDER BY received_at DESC, airport_code ASC
     ";
 
     $statement = db()->prepare($sql);
-    $statement->execute(['latest_received' => $latestReceived]);
+    $statement->execute([
+        'latest_received' => $latestReceived,
+        'latest_received_2' => $latestReceived,
+    ]);
     $rows = $statement->fetchAll();
 
-    foreach ($rows as &$row) {
+    $advisories = [];
+
+    foreach ($rows as $row) {
         foreach (['faa_start_time', 'faa_end_time'] as $dateField) {
             if (isset($row[$dateField]) && preg_match('/^0{4}-0{2}-0{2}/', (string)$row[$dateField])) {
                 $row[$dateField] = null;
             }
         }
-    }
-    unset($row);
 
-    return $rows;
+        $airport = strtoupper(trim((string)($row['airport_code'] ?? '')));
+        $event = trim((string)($row['event_type'] ?? ''));
+        $reason = trim((string)($row['reason'] ?? ''));
+
+        // Delay records are commonly stored with a blank event_type. Give them
+        // an operationally useful title while preserving the source reason.
+        if ($event === '' && (!empty($row['avg_delay']) || !empty($row['max_delay']))) {
+            $event = 'Delay Advisory';
+        } elseif ($event === '') {
+            $event = 'FAA Advisory';
+        }
+
+        $row['airport_code'] = $airport;
+        $row['event_type'] = $event;
+
+        // Use airport + normalized source text + effective period as the
+        // advisory identity. Duplicate inserts in the same poll are collapsed.
+        $key = implode('|', [
+            $airport,
+            strtolower($event),
+            strtolower($reason),
+            (string)($row['faa_start_time'] ?? ''),
+            (string)($row['faa_end_time'] ?? ''),
+        ]);
+
+        if (!isset($advisories[$key])) {
+            $advisories[$key] = $row;
+            continue;
+        }
+
+        // Preserve the newest row, but backfill delay values when another row
+        // in the same polling window contains them.
+        foreach (['avg_delay', 'max_delay', 'faa_start_time', 'faa_end_time'] as $field) {
+            if (empty($advisories[$key][$field]) && !empty($row[$field])) {
+                $advisories[$key][$field] = $row[$field];
+            }
+        }
+    }
+
+    $result = array_values($advisories);
+
+    usort($result, static function (array $a, array $b): int {
+        $aStart = !empty($a['faa_start_time']) ? strtotime((string)$a['faa_start_time']) : 0;
+        $bStart = !empty($b['faa_start_time']) ? strtotime((string)$b['faa_start_time']) : 0;
+        $now = time();
+        $aUpcoming = $aStart > $now ? 1 : 0;
+        $bUpcoming = $bStart > $now ? 1 : 0;
+
+        return [$aUpcoming, $aStart, $a['airport_code'], $a['event_type']]
+            <=> [$bUpcoming, $bStart, $b['airport_code'], $b['event_type']];
+    });
+
+    return $result;
 });

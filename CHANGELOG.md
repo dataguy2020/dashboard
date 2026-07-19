@@ -1,5 +1,32 @@
 # Changelog
 
+## 4.0.4 - 2026-07-18
+
+### Fixed
+- Updated the browser title and visible dashboard header from **4.0.3** to **4.0.4**.
+- Added version query strings to dashboard CSS and JavaScript assets to reduce stale browser-cache issues after deployment.
+- Synchronized the `VERSION` file and README with release **4.0.4**.
+- FAA API now reads a 15-minute polling snapshot window instead of requiring every advisory row to have the exact same `received_at` timestamp.
+- Average and maximum delay values are retained when NiFi inserts related FAA records a few seconds or minutes apart.
+- Duplicate advisories from repeated inserts are consolidated.
+- Blank FAA event types with delay data are labeled **Delay Advisory**.
+- FAA cards and the details modal now explicitly display **Not reported** when the FAA source does not provide a delay value.
+
+## 4.0.3 - 2026-07-18
+
+### Added
+- Replaced the FAA count-only presentation with readable advisory cards.
+- Added airport, event type, reason, average delay, maximum delay, status, severity, and live countdown details.
+- Added FAA airport, status, and keyword filters.
+- Added a keyboard-accessible advisory details modal.
+- Added “Zoom to airport” actions from advisory cards and the details modal.
+- Expanded FAA map-marker popups to list individual advisories.
+- Added responsive FAA layouts for desktop, tablet, and mobile use.
+
+### Changed
+- Updated the dashboard and package version from 4.0.2 to 4.0.3.
+- Added an operational note reminding users to confirm decisions through official FAA channels.
+
 ## 4.0.2 - 2026-07-17
 
 - Moved the Leaflet zoom control away from the left Operations panel.
