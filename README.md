@@ -1,8 +1,8 @@
-# Maryland EOC Dashboard 4.0.5
+# Maryland EOC Dashboard 4.0.6
 
 A PHP 8.4, MariaDB, Leaflet and Chart.js common operating picture for Maryland emergency operations.
 
-Current release: **4.0.5**
+Current release: **4.0.6**
 
 ## Included capabilities
 

@@ -1,3 +1,10 @@
+## 4.0.6 - 2026-07-18
+
+- FAA advisory cards now hide the entire delay section when both average and maximum delay values are absent.
+- FAA advisory details now omit the delay-information row when the FAA source does not publish delay estimates, such as a ground stop that only includes a reason and expected end time.
+- Preserved partial-delay behavior: when only one delay value is supplied, the available value is shown and the other is labeled `Not reported`.
+- Updated visible version labels and browser cache-busting references to **4.0.6**.
+
 ## 4.0.5
 
 - Fixed FAA thunderstorm advisories showing `Average: Not reported · Maximum: Not reported` when delay values existed in a companion database row.
