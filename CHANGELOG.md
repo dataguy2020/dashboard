@@ -1,3 +1,14 @@
+## 4.1.1 - 2026-07-20
+
+- Fixed Aviation-tab airport headings that concatenated ICAO codes and database names, such as `KDCARONALD REAGAN WASHINGTON NTL`.
+- Friendly names now take precedence for BWI, DCA, IAD, and other mapped airports.
+- Aviation cards now display the three-letter airport identifier on its own line with a readable full airport name.
+- Added a refreshed aviation card layout with flight-category and FAA status badges, observation age, temperature, dew point, calculated relative humidity, wind and gusts, visibility, altimeter, elevation, and airport location.
+- Added collapsible raw METAR output and conditional raw TAF output when a TAF value is supplied by the API.
+- Added an explicit `No FAA advisory` state when an airport has no current advisory.
+- Improved aviation-card spacing, text wrapping, and mobile responsiveness.
+- Updated the dashboard release and browser cache-busting version to **4.1.1**.
+
 ## 4.1.0 - 2026-07-20
 
 - Split FAA advisories into dedicated **Current** and **History** areas.
