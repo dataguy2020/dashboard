@@ -1,3 +1,9 @@
+## 4.1.1.1 - 2026-07-20
+
+- Fixed the selected-county summary card so the county name, customers out, outage rate, and customers served no longer run together.
+- Added responsive spacing, labels, and a structured metric grid for county details.
+- Updated browser cache-busting and visible release labels to **4.1.1.1**.
+
 ## 4.1.1 - 2026-07-20
 
 - Fixed Aviation-tab airport headings that concatenated ICAO codes and database names, such as `KDCARONALD REAGAN WASHINGTON NTL`.
