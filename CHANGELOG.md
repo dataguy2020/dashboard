@@ -1,3 +1,13 @@
+## 4.1.0 - 2026-07-20
+
+- Split FAA advisories into dedicated **Current** and **History** areas.
+- Current advisories now come directly from `faa_airport_current_status` where `active = 1`.
+- Historical advisories now come from `faa_airport_advisories`, including active observations and cleared snapshots.
+- Added 7-day, 30-day, 90-day, and one-year FAA history ranges.
+- Added current/history status labels, recorded timestamps, raw FAA time fallbacks, and area details in the advisory modal.
+- FAA map markers and METAR badges continue to represent current advisories only.
+- Updated the dashboard release and browser cache-busting version to **4.1.0**.
+
 ## 4.0.7 - 2026-07-18
 
 - Fixed county map popups showing `Current snapshot · —`.
