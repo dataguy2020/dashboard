@@ -1,4 +1,4 @@
-# Maryland EOC Dashboard 4.2.1
+# Maryland EOC Dashboard 4.2.1.1
 
 ## Database compatibility
 

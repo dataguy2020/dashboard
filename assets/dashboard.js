@@ -368,12 +368,42 @@ $('#themeBtn').onclick=()=>setTheme(document.body.dataset.theme==='light'?'dark'
 /* Version 4.0: map-centered COP, correlation and historical playback */
 let timelinePoints=[],timelineIndex=0,timelineTimer=null,isHistoricalMode=false,liveOutageData=[];
 function buildIncidentSummary(){
- const totalOut=outageData.reduce((s,x)=>s+Number(x.outages||0),0), severe=alertData.filter(x=>/extreme|severe/i.test(x.severity||'')).length;
- const nonVfr=metarData.filter(x=>!['VFR',''].includes(String(x.flight_category||''))).length, faa=faaData.length;
- let score=(totalOut>10000?3:totalOut>1000?2:totalOut>0?1:0)+(severe?2:0)+(nonVfr>3?1:0)+(faa?1:0);
+ const totalOut=outageData.reduce((s,x)=>s+Number(x.outages||0),0);
+ const totalCustomers=outageData.reduce((s,x)=>s+Number(x.customers||0),0);
+ const statewidePct=totalCustomers>0?(totalOut/totalCustomers)*100:0;
+ const countiesOverOnePct=outageData.filter(x=>Number(x.percent_out||0)>=1).length;
+ const extremeAlerts=alertData.filter(x=>/extreme/i.test(x.severity||'')).length;
+ const severeAlerts=alertData.filter(x=>/severe/i.test(x.severity||'')).length;
+ const warningAlerts=alertData.filter(x=>/warning/i.test(x.event||x.headline||'')).length;
+ const nonVfr=metarData.filter(x=>!['VFR',''].includes(String(x.flight_category||''))).length;
+ const criticalFlight=metarData.filter(x=>/IFR|LIFR/i.test(String(x.flight_category||''))).length;
+ const faa=faaCurrentData.length;
+ const factors=[];
+ let score=0, emergency=false;
+
+ if(totalOut>=100000){emergency=true;score+=8;factors.push(`${fmt(totalOut)} customers without power statewide`)}
+ else if(totalOut>=25000){score+=5;factors.push(`${fmt(totalOut)} customers without power statewide`)}
+ else if(totalOut>=5000){score+=3;factors.push(`${fmt(totalOut)} customers without power statewide`)}
+ else if(totalOut>=1000){score+=2;factors.push(`${fmt(totalOut)} customers without power statewide`)}
+ else if(statewidePct>=0.5){score+=1;factors.push(`${statewidePct.toFixed(2)}% statewide outage rate`)}
+
+ if(countiesOverOnePct>0){score+=Math.min(2,countiesOverOnePct);factors.push(`${fmt(countiesOverOnePct)} ${countiesOverOnePct===1?'county':'counties'} at or above 1% out`)}
+ if(extremeAlerts>0){emergency=true;score+=6;factors.push(`${fmt(extremeAlerts)} extreme weather ${extremeAlerts===1?'alert':'alerts'}`)}
+ else if(severeAlerts>0){score+=3;factors.push(`${fmt(severeAlerts)} severe weather ${severeAlerts===1?'alert':'alerts'}`)}
+ else if(warningAlerts>0){score+=2;factors.push(`${fmt(warningAlerts)} active weather ${warningAlerts===1?'warning':'warnings'}`)}
+ if(faa>0){score+=Math.min(3,faa);factors.push(`${fmt(faa)} active FAA ${faa===1?'advisory':'advisories'}`)}
+ if(criticalFlight>=2){score+=2;factors.push(`${fmt(criticalFlight)} airports reporting IFR/LIFR`)}
+ else if(nonVfr>=3){score+=1;factors.push(`${fmt(nonVfr)} airports below VFR`)}
+
+ let label='NORMAL OPERATIONS',state='normal',meaning='No monitored condition currently meets an elevated threshold.';
+ if(emergency||score>=10){label='EMERGENCY OPERATIONS';state='emergency';meaning='A critical or widespread condition requires immediate operational attention.'}
+ else if(score>=6){label='HIGH OPERATIONAL IMPACT';state='high';meaning='Multiple or significant operational impacts are active.'}
+ else if(score>=2){label='ELEVATED OPERATIONS';state='elevated';meaning='One or more monitored conditions require increased awareness.'}
+
  const risk=$('#incidentRisk'); if(!risk)return;
- risk.className='risk-state '+(score>=5?'high':score<=1?'normal':'');risk.textContent=score>=5?'HIGH OPERATIONAL IMPACT':score>=2?'ELEVATED OPERATIONS':'NORMAL OPERATIONS';
- $('#incidentSummary').innerHTML=`<div class="incident-row"><span>Power</span><b>${fmt(totalOut)} out</b></div><div class="incident-row"><span>Weather</span><b>${fmt(alertData.length)} alerts / ${fmt(severe)} severe</b></div><div class="incident-row"><span>Aviation</span><b>${fmt(nonVfr)} non-VFR / ${fmt(faa)} FAA</b></div><div class="incident-row"><span>Air quality</span><b>${fmt(airData.length)} sensors</b></div>`;
+ risk.className=`risk-state ${state}`;risk.textContent=label;risk.title=meaning;
+ const factorHtml=factors.length?`<div class="incident-factors"><strong>Contributing factors</strong><ul>${factors.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:`<div class="incident-factors clear"><strong>Status basis</strong><p>${esc(meaning)}</p></div>`;
+ $('#incidentSummary').innerHTML=`<p class="incident-meaning">${esc(meaning)}</p>${factorHtml}<div class="incident-metrics"><div class="incident-row"><span>Power</span><b>${fmt(totalOut)} out · ${statewidePct.toFixed(3)}%</b></div><div class="incident-row"><span>Weather</span><b>${fmt(alertData.length)} alerts · ${fmt(severeAlerts+extremeAlerts)} severe/extreme</b></div><div class="incident-row"><span>Aviation</span><b>${fmt(nonVfr)} non-VFR · ${fmt(faa)} FAA</b></div></div>`;
 }
 async function loadTimeline(){
  const range=$('#timelineRange').value;const d=await api(`outage_history.php?range=${encodeURIComponent(range)}&scope=state`);timelinePoints=d.points||[];

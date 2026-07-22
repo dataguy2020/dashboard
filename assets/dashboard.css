@@ -111,3 +111,15 @@ body[data-theme="light"] .faa-pin {
 /* Version 4.2.1 — ZIP outage overlay */
 .leaflet-overlay-pane path{transition:fill-opacity .15s ease,stroke-width .15s ease}
 .layer-manager label:has(#layerZipOutages){border-left:3px solid var(--accent);padding-left:7px}
+
+/* Version 4.2.1.1 — transparent, data-driven operational status */
+.risk-state.elevated{background:var(--warning);color:#111}
+.risk-state.emergency{background:#9b1c1c;color:#fff;box-shadow:0 0 0 3px rgba(255,98,95,.18)}
+.incident-meaning{margin:8px 0;color:var(--muted);font-size:11px;line-height:1.45}
+.incident-factors{margin:8px 0;padding:8px;border:1px solid rgba(255,178,61,.45);border-radius:7px;background:rgba(255,178,61,.08)}
+.incident-factors.clear{border-color:rgba(66,207,137,.42);background:rgba(66,207,137,.07)}
+.incident-factors>strong{display:block;margin-bottom:4px;font-size:9px;text-transform:uppercase;letter-spacing:.05em}
+.incident-factors ul{margin:0;padding-left:17px}
+.incident-factors li{margin:3px 0;font-size:11px;line-height:1.35}
+.incident-factors p{margin:0;font-size:11px;line-height:1.4}
+.incident-metrics{margin-top:5px}

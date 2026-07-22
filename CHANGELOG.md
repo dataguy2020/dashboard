@@ -1,11 +1,11 @@
-## 4.2.1 - 2026-07-22
+## 4.2.1.1 - 2026-07-22
 
 - Added an optional ZIP-code outage map layer using `md_power_outages_zipcode_current` joined to `md_zip_code_shapes`.
 - Added `api/outages_zip.php`, which returns current ZIP outage polygons as GeoJSON.
 - Aligned the GUI with the latest FAA current-status and advisory-history tables from the updated NiFi flow.
 - Kept expired FAA records out of Current while retaining them in History through `observed_active` and current-status `active` fields.
 - Corrected the county table header to include the Customers column rendered by the GUI.
-- Updated all visible release and cache-busting references to version **4.2.1**.
+- Updated all visible release and cache-busting references to version **4.2.1.1**.
 
 ## 4.2.0 - 2026-07-21
 
@@ -128,3 +128,9 @@ All notable changes to the Maryland EOC Dashboard are documented here.
 - Removed production database credentials from the distributable package.
 - Added `config.example.php`; production `config.php` is excluded from Git.
 - CI/CD uses file-type SSH key and known-host variables.
+
+## 4.2.1.1
+- Replaced the opaque operational score label with explicit live-data thresholds.
+- Added visible contributing factors for Elevated, High, and Emergency operational states.
+- Added a normal-state explanation when no monitored threshold is met.
+- Added statewide outage percentage, county impact, weather severity, FAA advisory, and flight-category inputs.
