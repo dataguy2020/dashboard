@@ -1,8 +1,25 @@
-## 4.1.1.1 - 2026-07-20
+## 4.2.1 - 2026-07-22
+
+- Added an optional ZIP-code outage map layer using `md_power_outages_zipcode_current` joined to `md_zip_code_shapes`.
+- Added `api/outages_zip.php`, which returns current ZIP outage polygons as GeoJSON.
+- Aligned the GUI with the latest FAA current-status and advisory-history tables from the updated NiFi flow.
+- Kept expired FAA records out of Current while retaining them in History through `observed_active` and current-status `active` fields.
+- Corrected the county table header to include the Customers column rendered by the GUI.
+- Updated all visible release and cache-busting references to version **4.2.1**.
+
+## 4.2.0 - 2026-07-21
+
+- Added complete FAA operational advisory fields for ground stops and related programs.
+- Added ground-stop period, departure facilities, previous/new delay totals, extension probability, impacting condition, operational comments, and raw advisory display.
+- FAA operational start/end times now display in UTC/Zulu; local receipt/observation timestamps remain Eastern.
+- Added database migration and a NiFi Groovy parser with deployment instructions.
+- Expanded FAA search, cards, detail modal, and mobile presentation.
+
+## 4.2.0 - 2026-07-20
 
 - Fixed the selected-county summary card so the county name, customers out, outage rate, and customers served no longer run together.
 - Added responsive spacing, labels, and a structured metric grid for county details.
-- Updated browser cache-busting and visible release labels to **4.1.1.1**.
+- Updated browser cache-busting and visible release labels to **4.2.0**.
 
 ## 4.1.1 - 2026-07-20
 
