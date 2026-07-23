@@ -1,3 +1,12 @@
+## 4.2.2 — Mobile interface redesign
+
+- Added persistent mobile navigation for Map, Operations, and Intelligence.
+- Replaced desktop-style sliding sidebars with full-screen mobile workspaces.
+- Increased touch targets and form-control sizes.
+- Simplified the mobile command bar and map title.
+- Improved KPI, layer, table, modal, and timeline layouts for narrow screens.
+- Preserved the desktop and tablet layouts.
+
 ## 4.2.1.1 - 2026-07-22
 
 - Added an optional ZIP-code outage map layer using `md_power_outages_zipcode_current` joined to `md_zip_code_shapes`.

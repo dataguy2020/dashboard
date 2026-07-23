@@ -123,3 +123,93 @@ body[data-theme="light"] .faa-pin {
 .incident-factors li{margin:3px 0;font-size:11px;line-height:1.35}
 .incident-factors p{margin:0;font-size:11px;line-height:1.4}
 .incident-metrics{margin-top:5px}
+
+
+/* Version 4.2.2 — mobile-first command layout */
+.mobile-dock{display:none}
+@media(max-width:760px){
+  html,body{height:100%;min-height:100%;overflow:hidden}
+  body{padding-bottom:64px;background:var(--bg)}
+  .command-bar{height:58px;min-height:58px;flex-wrap:nowrap;padding:7px 10px;gap:8px}
+  .brand{min-width:0;gap:6px}
+  .brand strong{font-size:16px;white-space:nowrap}
+  .brand span{font-size:8px;padding:2px 5px}
+  .command-status{display:none}
+  .command-actions{width:auto;margin-left:auto;display:flex;flex-wrap:nowrap;gap:5px}
+  .command-actions #globalSearch,.command-actions label,.command-actions select,#themeBtn,#mobilePanelsBtn{display:none}
+  .command-actions button{min-width:44px;min-height:42px;padding:8px;font-size:0}
+  #refreshBtn::before{content:'↻';font-size:22px;line-height:1}
+  .cop-shell{height:calc(100dvh - 122px);min-height:360px}
+  .map-stage{inset:0}
+  #map{inset:0}
+  .map-title{top:8px;left:50%;max-width:calc(100% - 112px);padding:6px 10px;border-radius:8px;text-align:center}
+  .map-title strong{font-size:11px;line-height:1.2}
+  .map-title span{display:none}
+  .map-home{top:8px;right:8px;min-height:40px;padding:7px 9px;font-size:11px}
+  #map .leaflet-top.leaflet-left{top:54px;left:4px}
+  #map .leaflet-top.leaflet-right{top:54px;right:4px}
+  #map .leaflet-bottom.leaflet-right{bottom:6px;right:5px}
+  .operational-map-legend{display:none!important}
+  .timeline-console{left:8px;right:8px;bottom:8px;width:auto;grid-template-columns:42px 48px 1fr 54px;gap:5px;padding:7px;transform:none;border-radius:9px}
+  .timeline-console button,.timeline-console select{min-height:40px;padding:6px;font-size:10px}
+  .timeline-console select:first-of-type,#timelineTimestamp{display:none}
+  #timelineSlider{min-width:0;height:40px}
+
+  .floating-panel{position:absolute;z-index:1100;inset:0;width:100%;height:100%;border:0;border-radius:0;background:var(--bg);box-shadow:none;backdrop-filter:none;transform:translateY(105%);transition:transform .22s ease;overflow:hidden}
+  .left-panel,.right-panel{left:0;right:0;top:0;bottom:0;transform:translateY(105%)}
+  .floating-panel.mobile-open{transform:translateY(0)}
+  .floating-panel.collapsed{width:100%}
+  .floating-panel.collapsed .float-head strong,.floating-panel.collapsed .float-body{display:initial}
+  .float-head{height:52px;padding:9px 12px;background:var(--panel2);position:sticky;top:0;z-index:2}
+  .float-head strong{font-size:15px}
+  .float-collapse{display:none}
+  .float-body{height:calc(100% - 52px);padding:10px 10px 30px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .incident-summary{padding:12px;border-radius:10px}
+  .incident-summary h2{font-size:11px}
+  .risk-state{font-size:12px;padding:6px 10px}
+  .incident-meaning,.incident-factors li,.incident-factors p{font-size:12px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpis article{min-height:76px;padding:11px}
+  .kpis article:first-child{grid-column:1/-1}
+  .kpis strong{font-size:24px}
+  .section-head{align-items:flex-end;gap:8px}
+  .section-head select{max-width:145px;min-height:42px}
+  .snapshot-time,.selection-card{padding:11px;font-size:12px}
+  #countyFilter,#clearCounty,.tab-pane>input,.tab-pane>select,.faa-controls input,.faa-controls select{min-height:44px;font-size:16px}
+  #clearCounty{width:100%;margin-top:6px}
+  .table-wrap{max-height:none;overflow-x:auto}
+  table{font-size:12px;min-width:350px}
+  th,td{padding:10px 7px}
+  .layer-manager{grid-template-columns:1fr 1fr;gap:8px}
+  .layer-manager h2{grid-column:1/-1}
+  .layer-manager label{min-height:52px;align-items:center;padding:10px;font-size:12px}
+  .layer-manager input{width:20px;height:20px;flex:0 0 auto}
+  .tab-buttons{position:sticky;top:-10px;z-index:3;margin:10px -10px;padding:8px 10px;background:var(--bg)}
+  .tab-buttons button{min-height:44px;font-size:12px}
+  .stack{gap:9px}
+  .item{padding:11px;font-size:12px}
+  .item small{font-size:11px}
+  .faa-card-actions{flex-direction:column}
+  .faa-card-actions button{width:100%;min-height:42px}
+  .aviation-metrics,.county-detail-grid,.faa-delay-comparison,.faa-detail-grid{grid-template-columns:1fr}
+  .county-detail-served,.faa-detail-grid .wide{grid-column:auto}
+  .modal{padding:0;align-items:end}
+  .modal-card{width:100%;max-height:92dvh;border-radius:14px 14px 0 0}
+  .modal-head,.modal-actions{padding:12px}
+  .modal-actions button{min-height:44px;flex:1}
+  .toast-region{top:66px;width:calc(100% - 20px)}
+  .toast{width:100%;text-align:center}
+  .mobile-dock{position:fixed;z-index:2500;left:0;right:0;bottom:0;height:64px;display:grid;grid-template-columns:repeat(3,1fr);padding:5px max(6px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));border-top:1px solid var(--line);background:rgba(5,13,20,.98);box-shadow:0 -8px 22px rgba(0,0,0,.35)}
+  body[data-theme="light"] .mobile-dock{background:rgba(248,251,253,.98)}
+  .mobile-dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;padding:3px;border:0;background:transparent;color:var(--muted);font-size:17px}
+  .mobile-dock button b{font-size:10px;line-height:1.15}
+  .mobile-dock button.active{color:var(--accent);background:rgba(71,167,255,.1)}
+  .mobile-dock button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+}
+@media(max-width:390px){
+  .brand strong{font-size:14px}
+  .brand span{display:none}
+  .kpis{grid-template-columns:1fr 1fr}
+  .layer-manager{grid-template-columns:1fr}
+  .layer-manager h2{grid-column:auto}
+}

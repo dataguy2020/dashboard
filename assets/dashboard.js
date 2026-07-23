@@ -426,5 +426,18 @@ const originalRefresh=refresh;refresh=async function(){await originalRefresh();i
 $$('.float-collapse').forEach(b=>b.addEventListener('click',()=>{const p=$('#'+b.dataset.float);p.classList.toggle('collapsed');b.textContent=p.classList.contains('collapsed')?'+':'−';setTimeout(()=>map.invalidateSize(),260)}));
 $$('.tab-buttons button').forEach(b=>b.addEventListener('click',()=>{$$('.tab-buttons button').forEach(x=>x.classList.remove('active'));$$('.tab-pane').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('#'+b.dataset.tab).classList.add('active')}));
 $('#timelineRange').addEventListener('change',()=>loadTimeline().catch(e=>toast(e.message,'warning')));$('#timelineSlider').addEventListener('input',e=>showHistoricalSnapshot(Number(e.target.value)).catch(console.error));$('#timelinePlay').addEventListener('click',togglePlayback);$('#timelineLive').addEventListener('click',returnLive);$('#playbackSpeed').addEventListener('change',()=>{if(timelineTimer){clearInterval(timelineTimer);timelineTimer=null;togglePlayback()}});
-$('#mobilePanelsBtn').addEventListener('click',()=>{$('#leftPanel').classList.toggle('mobile-open');$('#rightPanel').classList.remove('mobile-open')});document.querySelector('.map-title').addEventListener('dblclick',()=>{$('#rightPanel').classList.toggle('mobile-open')});
+const setMobileView=(view)=>{
+  const left=$('#leftPanel'),right=$('#rightPanel');
+  left.classList.toggle('mobile-open',view==='operations');
+  right.classList.toggle('mobile-open',view==='intelligence');
+  $$('.mobile-dock [data-mobile-view]').forEach(btn=>{
+    const active=btn.dataset.mobileView===view;
+    btn.classList.toggle('active',active);
+    btn.setAttribute('aria-pressed',String(active));
+  });
+  if(view==='map') setTimeout(()=>map.invalidateSize(),240);
+};
+$('#mobilePanelsBtn').addEventListener('click',()=>setMobileView('operations'));
+$$('.mobile-dock [data-mobile-view]').forEach(btn=>btn.addEventListener('click',()=>setMobileView(btn.dataset.mobileView)));
+document.querySelector('.map-title').addEventListener('dblclick',()=>setMobileView('intelligence'));
 setTimeout(()=>{loadTimeline().catch(console.error);buildIncidentSummary();},800);
