@@ -36,3 +36,5 @@ Thumbs.db
 
 # Deployment files
 .deploy/
+
+aacounty/config.php
