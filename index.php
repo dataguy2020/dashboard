@@ -1,9 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Maryland EOC Dashboard 4.2.2</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="assets/dashboard.css?v=4.2.2">
+<title>Maryland EOC Dashboard 4.2.3</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="assets/dashboard.css?v=4.2.3">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script></head>
 <body class="eoc-v35" data-theme="dark">
-<header class="command-bar"><div class="brand"><strong>Maryland EOC</strong><span>Version 4.2.2</span></div><div class="command-status"><span class="live-dot"></span><span id="systemStatus">Connecting to data services</span><span id="lastUpdated">Loading…</span></div><div class="command-actions"><input id="globalSearch" type="search" placeholder="Search dashboard…"><label><input id="autoRefresh" type="checkbox" checked> Auto</label><select id="refreshInterval"><option value="30">30 sec</option><option value="60" selected>60 sec</option><option value="300">5 min</option></select><button id="themeBtn">Light mode</button><button id="refreshBtn">Refresh</button><button id="mobilePanelsBtn" type="button" aria-controls="leftPanel">Operations</button></div></header>
+<header class="command-bar"><div class="brand"><strong>Maryland EOC</strong><span>Version 4.2.3</span></div><div class="command-status"><span class="live-dot"></span><span id="systemStatus">Connecting to data services</span><span id="lastUpdated">Loading…</span></div><div class="command-actions"><input id="globalSearch" type="search" placeholder="Search dashboard…"><label><input id="autoRefresh" type="checkbox" checked> Auto</label><select id="refreshInterval"><option value="30">30 sec</option><option value="60" selected>60 sec</option><option value="300">5 min</option></select><button id="themeBtn">Light mode</button><button id="refreshBtn">Refresh</button><button id="mobilePanelsBtn" type="button" aria-controls="leftPanel">Operations</button></div></header>
 <main class="cop-shell">
   <section class="map-stage"><div id="map"></div>
     <div class="map-title"><strong>Maryland Common Operating Picture</strong><span id="mapModeLabel">Live statewide conditions</span></div>
@@ -29,4 +29,4 @@
   <button type="button" data-mobile-view="operations" aria-pressed="false"><span aria-hidden="true">▦</span><b>Operations</b></button>
   <button type="button" data-mobile-view="intelligence" aria-pressed="false"><span aria-hidden="true">⚠</span><b>Intelligence</b></button>
 </nav>
-<div id="toastRegion" class="toast-region" aria-live="polite"></div><script src="assets/dashboard.js?v=4.2.2"></script></body></html>
+<div id="toastRegion" class="toast-region" aria-live="polite"></div><script src="assets/dashboard.js?v=4.2.3"></script></body></html>

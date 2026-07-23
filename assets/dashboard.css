@@ -125,7 +125,7 @@ body[data-theme="light"] .faa-pin {
 .incident-metrics{margin-top:5px}
 
 
-/* Version 4.2.2 — mobile-first command layout */
+/* Version 4.2.3 — mobile-first command layout */
 .mobile-dock{display:none}
 @media(max-width:760px){
   html,body{height:100%;min-height:100%;overflow:hidden}
@@ -213,3 +213,6 @@ body[data-theme="light"] .faa-pin {
   .layer-manager{grid-template-columns:1fr}
   .layer-manager h2{grid-column:auto}
 }
+
+/* Version 4.2.3 — aviation time standardization */
+.aviation-time-stack{display:grid;gap:2px}.aviation-time-stack span:first-child{font-weight:800;color:var(--text)}.aviation-time-stack span:last-child,.aviation-local-time{display:block;margin-top:2px;color:var(--muted);font-size:9px;font-weight:500}.faa-period .aviation-local-time{margin-top:4px}

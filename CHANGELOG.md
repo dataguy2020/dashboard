@@ -1,3 +1,12 @@
+## 4.2.3 — Aviation time correction
+
+### Fixed
+- Made normalized FAA UTC database timestamps authoritative instead of raw period labels that may incorrectly contain EDT/EST.
+- Displayed FAA advisory periods in UTC/Zulu first, with the corresponding Eastern time shown second.
+- Displayed METAR observation timestamps in UTC/Zulu first, with Eastern time as a secondary reference.
+- Preserved daylight-saving-aware EST/EDT conversion through the America/New_York time zone.
+- Prevented raw FAA period strings labeled EDT or EST from overriding normalized UTC values.
+
 ## 4.2.2 — Mobile interface redesign
 
 - Added persistent mobile navigation for Map, Operations, and Intelligence.
