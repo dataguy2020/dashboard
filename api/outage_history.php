@@ -4,7 +4,7 @@ require __DIR__ . '/../config.php';
 safe_endpoint(function (): array {
     $pdo = db();
     $range = $_GET['range'] ?? '7d';
-    $allowedRanges = ['24h', '7d', '30d', '90d', 'all'];
+    $allowedRanges = ['24h', '7d', '30d', '90d', '180d', '1y', '3y', 'all'];
     if (!in_array($range, $allowedRanges, true)) $range = '7d';
 
     $scope = ($_GET['scope'] ?? 'state') === 'county' ? 'county' : 'state';
@@ -23,6 +23,9 @@ safe_endpoint(function (): array {
             '24h' => $latestDate->modify('-24 hours'),
             '30d' => $latestDate->modify('-30 days'),
             '90d' => $latestDate->modify('-90 days'),
+            '180d' => $latestDate->modify('-180 days'),
+            '1y' => $latestDate->modify('-1 year'),
+            '3y' => $latestDate->modify('-3 years'),
             default => $latestDate->modify('-7 days'),
         };
     }

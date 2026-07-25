@@ -60,3 +60,8 @@ See `docs/DEPLOYMENT.md` for the CI/CD variables and server setup.
 ## Maryland NWPS River Gauges
 
 Version 4.3.1 reads `md_nwps_gauges` and `md_nwps_stageflow_current` through `api/rivers.php`. The dashboard includes a river-gauge KPI, map layer, and Rivers intelligence tab.
+
+
+## Statewide outage history
+
+Click the **Customers Out** KPI to open statewide outage history. Choose 24 hours, 7 days, 30 days, 90 days, 6 months, 1 year, 3 years, or all available data. The graph shows customers without power and the statewide outage percentage.

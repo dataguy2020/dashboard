@@ -1,3 +1,11 @@
+# 4.3.3
+
+- Made the Statewide Customers Out KPI clickable.
+- Added a statewide outage-history modal with selectable ranges from 24 hours through all available data.
+- Added historical customers-out and outage-percentage series on one graph.
+- Added current, peak, average, maximum rate, and customers-served summary metrics.
+- Expanded the outage-history API to support 180-day, one-year, and three-year ranges.
+
 ## 4.3.2
 - Made the Regular Gas KPI clickable.
 - Added a Maryland gas-price history modal.
