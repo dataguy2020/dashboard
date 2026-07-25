@@ -55,3 +55,8 @@ https://gitlab.com/mikes-development/eoc-dashboard
 ```
 
 See `docs/DEPLOYMENT.md` for the CI/CD variables and server setup.
+
+
+## Maryland NWPS River Gauges
+
+Version 4.3.1 reads `md_nwps_gauges` and `md_nwps_stageflow_current` through `api/rivers.php`. The dashboard includes a river-gauge KPI, map layer, and Rivers intelligence tab.

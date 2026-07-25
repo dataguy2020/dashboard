@@ -16,6 +16,8 @@ safe_endpoint(function (): array {
     $activeAlerts=count($alertSummary['groups']);
     $activeAlertRecords=(int)$alertSummary['record_count'];
     $activeAlertEventTypes=(int)$alertSummary['event_type_count'];
+    $riverRow=$pdo->query("SELECT COUNT(*) AS total, SUM(CASE WHEN UPPER(REPLACE(COALESCE(c.flood_category,''),'_',' ')) IN ('ACTION','MINOR','MODERATE','MAJOR') THEN 1 ELSE 0 END) AS elevated, MAX(COALESCE(c.source_polled_at,g.last_seen_at)) AS latest_poll FROM md_nwps_gauges g LEFT JOIN md_nwps_stageflow_current c ON c.gauge_id=g.gauge_id WHERE g.state_code='MD' AND g.active=1 AND g.active_flag=1")->fetch() ?: ['total'=>0,'elevated'=>0,'latest_poll'=>null];
+    $rivers=['total'=>(int)$riverRow['total'],'elevated'=>(int)$riverRow['elevated'],'latest_poll'=>$riverRow['latest_poll']];
     $roadTable=false;
-    return compact('outage','gas','metarCount','activeAlerts','activeAlertRecords','activeAlertEventTypes','roadTable');
+    return compact('outage','gas','metarCount','activeAlerts','activeAlertRecords','activeAlertEventTypes','rivers','roadTable');
 });

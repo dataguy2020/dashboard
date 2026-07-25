@@ -1,3 +1,22 @@
+## 4.3.2
+- Made the Regular Gas KPI clickable.
+- Added a Maryland gas-price history modal.
+- Added selectable 30-day, 90-day, 6-month, 1-year, 3-year, and all-data ranges.
+- Graphed Regular, Mid-grade, Premium, and Diesel prices together.
+- Updated the gas API to return historical records for the selected range.
+
+# 4.3.1
+
+- Corrected Maryland river timestamps by treating NWPS/MariaDB values as UTC before displaying them in America/New_York.
+- Added automatic EDT/EST labels based on daylight-saving time.
+- Added river trend indicators, WFO, waterbody name, forecast crest, and expanded observation/forecast timestamps.
+- Added expandable recent observation and forecast history for each gauge.
+
+# 4.3.0
+
+- Added Maryland NWPS river gauges API, map layer, KPI, status filtering, and river intelligence tab.
+- Displays current stage, flow, forecast stage, flood category, thresholds, observation time, and latest poll time.
+
 ## 4.2.3 — Aviation time correction
 
 ### Fixed
