@@ -1,3 +1,12 @@
+# 4.4.0
+
+- Added active Maryland road closures from `md_road_closures_current`.
+- Added a Road Closures KPI with incident count and latest poll time.
+- Added a selectable road-closure map layer and legend.
+- Added a Roads intelligence tab with search and category filtering.
+- Displays road name, jurisdiction, ZIP code, cross streets, direction, lanes, closure period, source details, flags, and UTC-to-Eastern timestamps.
+- Categorizes closures as Incident, Weather, Construction, Event, or Other.
+
 # 4.3.3
 
 - Made the Statewide Customers Out KPI clickable.
