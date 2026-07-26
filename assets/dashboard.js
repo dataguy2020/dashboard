@@ -52,18 +52,28 @@ const map=L.map('map',{
   center:[39.0458,-76.6413],
   zoom:8,
   minZoom:6,
-  maxZoom:13,
+  maxZoom:19,
   maxBounds:midAtlanticPanBounds,
   maxBoundsViscosity:1.0,
   worldCopyJump:false
 });
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
-  attribution:'© OpenStreetMap © CARTO',
-  noWrap:true,
-  minZoom:6,
-  maxZoom:13
-}).addTo(map);
+map.createPane('basemapPane');
+map.getPane('basemapPane').style.zIndex=200;
+map.createPane('boundaryPane');
+map.getPane('boundaryPane').style.zIndex=350;
+map.createPane('operationalPane');
+map.getPane('operationalPane').style.zIndex=550;
+map.createPane('roadClosurePane');
+map.getPane('roadClosurePane').style.zIndex=650;
+const baseMaps={
+  streets:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{pane:'basemapPane',attribution:'&copy; OpenStreetMap contributors',noWrap:true,minZoom:6,maxZoom:19}),
+  satellite:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{pane:'basemapPane',attribution:'Tiles &copy; Esri and imagery providers',noWrap:true,minZoom:6,maxZoom:19}),
+  topo:L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{pane:'basemapPane',attribution:'Map data &copy; OpenStreetMap contributors, SRTM | Map style &copy; OpenTopoMap',noWrap:true,minZoom:6,maxZoom:17})
+};
+let activeBasemap='streets';
+baseMaps.streets.addTo(map);
 L.control.zoom({position:'topright'}).addTo(map);
+L.control.scale({position:'bottomleft',imperial:true,metric:true,maxWidth:160}).addTo(map);
 let marylandStateBounds=null;
 const airportMapLayer=L.layerGroup().addTo(map),faaMapLayer=L.layerGroup().addTo(map),aqiMapLayer=L.layerGroup(),riverMapLayer=L.layerGroup().addTo(map),roadMapLayer=L.layerGroup().addTo(map);
 const mapLegend=L.control({position:'bottomright'});
@@ -98,6 +108,18 @@ function showMaryland(){
     map.setMaxBounds(midAtlanticPanBounds);
   }else map.setView([39.0458,-76.6413],8);
 }
+
+function setBasemap(name){
+ Object.values(baseMaps).forEach(layer=>{if(map.hasLayer(layer))map.removeLayer(layer)});
+ activeBasemap=name;
+ if(baseMaps[name])baseMaps[name].addTo(map);
+ const label={streets:'OpenStreetMap Streets',satellite:'Esri Satellite',topo:'OpenTopoMap',none:'No basemap'}[name]||'Basemap';
+ $('#mapBasemapStatus').textContent=label;
+ savePreferences();
+}
+function updateCoordinateReadout(e){const el=$('#mapCoordinates');if(el)el.textContent=`${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)} · Zoom ${map.getZoom()}`}
+map.on('mousemove',updateCoordinateReadout);
+map.on('zoomend',()=>{const el=$('#mapCoordinates');if(el&&!el.textContent.includes('Zoom'))el.textContent=`Zoom ${map.getZoom()}`;else if(el)el.textContent=el.textContent.replace(/Zoom \d+/,`Zoom ${map.getZoom()}`)});
 
 const airMap=L.map('airMap').setView([39,-76.7],7); L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO'}).addTo(airMap); let airLayer=L.layerGroup().addTo(airMap);
 const api=async p=>{const r=await fetch('api/'+p+(p.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'}); const j=await r.json(); if(!r.ok||!j.ok)throw new Error(j.detail||j.error||r.statusText); return j.data};
@@ -136,7 +158,7 @@ function renderOperationalOverlays(){
   const icon=L.divIcon({className:'road-map-icon',html:`<span class="road-pin ${cls}">×</span>`,iconSize:[28,28],iconAnchor:[14,14]});
   const location=roadLocation(x),period=roadPeriod(x);
   const popup=`<div class="rich-popup road-popup"><h3>${esc(x.road_name||'Unnamed road')}</h3><p>${esc(location)}</p><div class="road-status ${cls}">${esc(category)}</div><p>${esc(x.closure_summary||x.type_summary||x.closure_type||'Active road closure')}</p><div class="rich-popup-grid"><span><b>${esc(x.direction||'—')}</b><br>direction</span><span><b>${esc(x.lanes||'—')}</b><br>lanes</span></div><small>${esc(period)}<br>Polled ${roadTime(x.source_polled_at||x.last_seen_at)}</small></div>`;
-  L.marker([lat,lon],{icon,zIndexOffset:900,title:`${x.road_name||'Road closure'} — ${category}`}).bindPopup(popup).addTo(roadMapLayer);
+  L.marker([lat,lon],{icon,pane:'roadClosurePane',zIndexOffset:900,title:`${x.road_name||'Road closure'} — ${category}`}).bindPopup(popup).addTo(roadMapLayer);
  })}
  if($('#layerOutages')&&!$('#layerOutages').checked&&countyLayer&&map.hasLayer(countyLayer))map.removeLayer(countyLayer);else if(countyLayer&&!map.hasLayer(countyLayer))countyLayer.addTo(map);renderZipOutages()
 }
@@ -165,6 +187,7 @@ async function renderCountyMap(latest){
  const md={...geo,features:geo.features.filter(f=>String(f.id).startsWith('24'))};
  if(countyLayer)countyLayer.remove();
  countyLayer=L.geoJSON(md,{
+  pane:'boundaryPane',
   style:f=>{const name=normalizeCounty(f.properties.NAME),x=by[name],n=Number(x?.[metric]||0),change=countyChanges[name];return{color:change?(change.current===0?'#39d27d':change.delta>0?'#ff5a64':'#4dd6ff'):(selectedCounty===name?'#fff':'#41546a'),weight:change?4:(selectedCounty===name?3:1),fillColor:outageColor(n,metric),fillOpacity:.82}},
   onEachFeature:(f,l)=>{
    const name=normalizeCounty(f.properties.NAME),x=by[name],change=countyChanges[name];
@@ -326,7 +349,8 @@ function renderRoads(){
  const q=($('#roadFilter')?.value||'').toLowerCase(),filter=$('#roadCategory')?.value||'ALL';
  const rows=roadData.filter(x=>{const c=roadCategoryName(x.dashboard_category);return (filter==='ALL'||c===filter)&&`${x.road_name} ${x.closure_type} ${x.closure_summary} ${x.comments} ${x.jurisdiction} ${x.zipcode} ${x.cross_street_1} ${x.cross_street_2} ${x.direction} ${x.lanes}`.toLowerCase().includes(q)});
  if($('#roadCount'))$('#roadCount').textContent=`${fmt(rows.length)} of ${fmt(roadData.length)} active Maryland closures · latest poll ${roadTime(roadSummary?.latest_poll)}`;
- $('#roadList').innerHTML=rows.map(x=>{const category=roadCategoryName(x.dashboard_category),cls=roadCategoryClass(category),flags=roadFlags(x);return `<details class="item road-card"><summary class="road-card-head"><div><strong>${esc(x.road_name||'Unnamed road')}</strong><small>${esc(roadLocation(x))}</small></div><span class="road-status ${cls}">${esc(category)}</span></summary><div class="road-detail"><p class="road-summary">${esc(x.closure_summary||x.type_summary||x.closure_type||'Active road closure')}</p>${x.comments?`<p>${esc(x.comments)}</p>`:''}<div class="road-metrics"><span><b>${esc(x.direction||'—')}</b><small>Direction</small></span><span><b>${esc(x.lanes||'—')}</b><small>Lanes</small></span><span><b>${esc(x.current_status||'ACTIVE')}</b><small>Status</small></span></div>${flags.length?`<div class="road-flags">${flags.map(f=>`<span>${esc(f)}</span>`).join('')}</div>`:''}<div class="road-times"><span><b>Closure period</b>${esc(roadPeriod(x))}</span><span><b>Last source edit</b>${roadTime(x.source_edited_utc)}</span><span><b>Database poll</b>${roadTime(x.source_polled_at||x.last_seen_at)}</span></div></div></details>`}).join('')||'<div class="empty">No active road closures match the selected filters.</div>';
+ $('#roadList').innerHTML=rows.map(x=>{const category=roadCategoryName(x.dashboard_category),cls=roadCategoryClass(category),flags=roadFlags(x),lat=Number(x.latitude),lon=Number(x.longitude),mapButton=Number.isFinite(lat)&&Number.isFinite(lon)?`<button type="button" class="road-map-focus" data-road-lat="${lat}" data-road-lon="${lon}" data-road-name="${esc(x.road_name||'Road closure')}">Show on street map</button>`:'';return `<details class="item road-card"><summary class="road-card-head"><div><strong>${esc(x.road_name||'Unnamed road')}</strong><small>${esc(roadLocation(x))}</small></div><span class="road-status ${cls}">${esc(category)}</span></summary><div class="road-detail"><p class="road-summary">${esc(x.closure_summary||x.type_summary||x.closure_type||'Active road closure')}</p>${x.comments?`<p>${esc(x.comments)}</p>`:''}<div class="road-metrics"><span><b>${esc(x.direction||'—')}</b><small>Direction</small></span><span><b>${esc(x.lanes||'—')}</b><small>Lanes</small></span><span><b>${esc(x.current_status||'ACTIVE')}</b><small>Status</small></span></div>${flags.length?`<div class="road-flags">${flags.map(f=>`<span>${esc(f)}</span>`).join('')}</div>`:''}<div class="road-times"><span><b>Closure period</b>${esc(roadPeriod(x))}</span><span><b>Last source edit</b>${roadTime(x.source_edited_utc)}</span><span><b>Database poll</b>${roadTime(x.source_polled_at||x.last_seen_at)}</span></div>${mapButton}</div></details>`}).join('')||'<div class="empty">No active road closures match the selected filters.</div>';
+ $$('.road-map-focus').forEach(btn=>btn.addEventListener('click',()=>{const lat=Number(btn.dataset.roadLat),lon=Number(btn.dataset.roadLon);if(!Number.isFinite(lat)||!Number.isFinite(lon))return;map.setView([lat,lon],17,{animate:true});setTimeout(()=>{let nearest=null,best=Infinity;roadMapLayer.eachLayer(layer=>{const p=layer.getLatLng?.();if(!p)return;const d=Math.abs(p.lat-lat)+Math.abs(p.lng-lon);if(d<best){best=d;nearest=layer}});nearest?.openPopup()},350);toast(`Zoomed to ${btn.dataset.roadName}.`)}));
 }
 async function roads(){const payload=await api('road_closures.php');roadData=payload.closures||[];roadSummary=payload.summary||{};renderRoads();renderOperationalOverlays()}
 
@@ -391,10 +415,10 @@ function notifyNewItems(){
 }
 function savePreferences(){
  const order=$$('#dashboardGrid>.panel').map(p=>p.id); const collapsed=$$('#dashboardGrid>.panel.collapsed').map(p=>p.id);
- localStorage.setItem('eocLayout',JSON.stringify({order,collapsed,theme:document.body.dataset.theme||'dark',auto:$('#autoRefresh').checked,interval:$('#refreshInterval').value}))
+ localStorage.setItem('eocLayout',JSON.stringify({order,collapsed,theme:document.body.dataset.theme||'dark',basemap:activeBasemap,auto:$('#autoRefresh').checked,interval:$('#refreshInterval').value}))
 }
 function restorePreferences(){
- try{const p=JSON.parse(localStorage.getItem('eocLayout')||'{}'),grid=$('#dashboardGrid');(p.order||[]).forEach(id=>{const el=$('#'+id);if(el)grid.appendChild(el)});(p.collapsed||[]).forEach(id=>{const el=$('#'+id);if(el){el.classList.add('collapsed');const b=el.querySelector('.collapse');if(b)b.textContent='+'}});if(p.theme==='light')setTheme('light');if(typeof p.auto==='boolean')$('#autoRefresh').checked=p.auto;if(p.interval)$('#refreshInterval').value=p.interval}catch(e){console.warn('Could not restore dashboard preferences',e)}
+ try{const p=JSON.parse(localStorage.getItem('eocLayout')||'{}'),grid=$('#dashboardGrid');(p.order||[]).forEach(id=>{const el=$('#'+id);if(el)grid.appendChild(el)});(p.collapsed||[]).forEach(id=>{const el=$('#'+id);if(el){el.classList.add('collapsed');const b=el.querySelector('.collapse');if(b)b.textContent='+'}});if(p.theme==='light')setTheme('light');if(typeof p.auto==='boolean')$('#autoRefresh').checked=p.auto;if(p.interval)$('#refreshInterval').value=p.interval;if(p.basemap&&['streets','satellite','topo','none'].includes(p.basemap)){const select=$('#basemapSelect');if(select)select.value=p.basemap;setBasemap(p.basemap)}}catch(e){console.warn('Could not restore dashboard preferences',e)}
 }
 function setTheme(theme){document.body.dataset.theme=theme;$('#themeBtn').textContent=theme==='light'?'Dark mode':'Light mode';savePreferences(); if(gasData)renderGasChart();if(outageHistoryChart)loadOutageHistory().catch(console.error)}
 function exportJson(){
@@ -409,6 +433,9 @@ window.addEventListener('resize',()=>{clearTimeout(window.__mdMapResize);window.
 $$('[data-faa-area]').forEach(b=>b.addEventListener('click',()=>setFaaArea(b.dataset.faaArea)));$('#faaHistoryRange')?.addEventListener('change',()=>faa().catch(console.error));$('#faaFilter')?.addEventListener('input',renderFaa);$('#faaAirportFilter')?.addEventListener('change',renderFaa);$('#faaStatusFilter')?.addEventListener('change',renderFaa);$('#faaViewAll')?.addEventListener('click',()=>{$('#faaFilter').value='';$('#faaAirportFilter').value='ALL';$('#faaStatusFilter').value='ALL';renderFaa();$('#faaList').scrollIntoView({behavior:'smooth',block:'nearest'})});$('#faaList')?.addEventListener('click',e=>{const details=e.target.closest('[data-faa-details]'),zoom=e.target.closest('[data-faa-zoom]');if(details){e.stopPropagation();openFaaAdvisory(details.dataset.faaDetails)}else if(zoom){e.stopPropagation();zoomToFaaAirport(zoom.dataset.faaZoom)}});$('#faaList')?.addEventListener('keydown',e=>{const card=e.target.closest('[data-faa-index]');if(card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openFaaAdvisory(card.dataset.faaIndex)}});$('#faaModalClose')?.addEventListener('click',closeFaaModal);$$('[data-close-faa-modal]').forEach(el=>el.addEventListener('click',closeFaaModal));$('#faaZoomAirport')?.addEventListener('click',()=>zoomToFaaAirport($('#faaModal')?.dataset.faaIndex));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#faaModal')?.hidden)closeFaaModal()});
 $('#gasKpi')?.addEventListener('click',openGasModal);$('#gasKpi')?.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openGasModal()}});$('#gasModalClose')?.addEventListener('click',closeGasModal);$$('[data-close-gas-modal]').forEach(x=>x.addEventListener('click',closeGasModal));$('#gasHistoryRange')?.addEventListener('change',()=>loadGasHistory().catch(e=>{toast('Gas price history could not be loaded.','warning');console.error(e)}));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#gasModal')?.hidden)closeGasModal()});
 $('#outageKpi')?.addEventListener('click',openOutageModal);$('#outageKpi')?.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openOutageModal()}});$('#outageModalClose')?.addEventListener('click',closeOutageModal);$$('[data-close-outage-modal]').forEach(x=>x.addEventListener('click',closeOutageModal));$('#statewideOutageRange')?.addEventListener('change',()=>loadStatewideOutageHistory().catch(e=>{toast('Statewide outage history could not be loaded.','warning');console.error(e)}));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#outageModal')?.hidden)closeOutageModal()});
+$('#basemapSelect').addEventListener('change',e=>setBasemap(e.target.value));
+$('#mapFullscreen').addEventListener('click',async()=>{const stage=document.querySelector('.map-stage');try{if(!document.fullscreenElement)await stage.requestFullscreen();else await document.exitFullscreen();setTimeout(()=>map.invalidateSize(),250)}catch(e){toast('Fullscreen mode is not available in this browser.','warning')}});
+document.addEventListener('fullscreenchange',()=>setTimeout(()=>map.invalidateSize(),250));
 $('#refreshBtn').onclick=refresh; $('#autoRefresh').onchange=()=>{resetTimer();savePreferences()}; $('#refreshInterval').onchange=()=>{resetTimer();savePreferences()}; $('#countyFilter').oninput=renderOutageTable; $('#clearCounty').onclick=()=>{selectedCounty=null;$('#countyDetail').textContent='Select a county on the map or table.';renderOutageTable();renderCountyMap()}; $('#outageMetric').onchange=()=>{updateMapLegend();renderCountyMap()}; $('#outageHistoryScope').onchange=()=>loadOutageHistory().catch(e=>{toast('Outage history could not be loaded.','warning');console.error(e)}); $('#outageHistoryRange').onchange=()=>loadOutageHistory().catch(e=>{toast('Outage history could not be loaded.','warning');console.error(e)}); $('#gasMetric').onchange=renderGasCardsAndChart; $('#airportFilter').oninput=renderMetar; $('#flightFilter').onchange=renderMetar; $('#alertFilter').oninput=renderAlerts; $('#severityFilter').onchange=renderAlerts; $('#newsFilter').oninput=renderNews; $('#newsDepartment').onchange=renderNews; $('#riverFilter').oninput=renderRivers; $('#riverCategory').onchange=renderRivers; $('#roadFilter').oninput=renderRoads; $('#roadCategory').onchange=renderRoads; $('#globalSearch').oninput=applyGlobalSearch;
 $$('th[data-sort]').forEach(th=>th.onclick=()=>{if(sortKey===th.dataset.sort)sortDir*=-1;else{sortKey=th.dataset.sort;sortDir=sortKey==='area'?1:-1}renderOutageTable()});
 $$('.collapse').forEach(b=>b.onclick=()=>{const panel=b.closest('.panel');panel.classList.toggle('collapsed');b.textContent=panel.classList.contains('collapsed')?'+':'−';savePreferences();setTimeout(()=>{map.invalidateSize();airMap.invalidateSize()},250)});

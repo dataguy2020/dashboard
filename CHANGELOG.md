@@ -1,3 +1,14 @@
+# Changelog
+
+## 4.5.0
+- Added OpenStreetMap Streets as the default detailed roadway basemap.
+- Added Esri Satellite, OpenTopoMap, and No Basemap options.
+- Increased maximum map zoom from 13 to 19 for street-level operational viewing.
+- Added dedicated Leaflet panes so basemaps, county boundaries, and road-closure markers maintain correct visual order.
+- Added map scale, live coordinate/zoom readout, and fullscreen map control.
+- Added a Show on street map action to road-closure cards that zooms to level 17 and opens the corresponding marker popup.
+- Preserved the selected basemap in local dashboard preferences.
+
 # 4.4.0
 
 - Added active Maryland road closures from `md_road_closures_current`.
@@ -116,7 +127,6 @@
 - FAA rows are now consolidated by airport, reason, and effective period before a display title is assigned.
 - Preserves average and maximum delay values from the matching companion record.
 
-# Changelog
 
 ## 4.0.5 - 2026-07-18
 

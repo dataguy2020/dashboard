@@ -247,3 +247,16 @@ body[data-theme="light"] .faa-pin {
 .road-stack{max-height:54vh;overflow-y:auto}.road-card>summary{cursor:pointer;list-style:none}.road-card>summary::-webkit-details-marker{display:none}.road-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.road-card-head>div{min-width:0}.road-card-head strong,.road-card-head small{display:block}.road-status{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:4px 7px;border-radius:10px;color:#fff;font-size:8px;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
 .road-detail{display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--line)}.road-summary{font-weight:700}.road-metrics,.road-times{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.road-metrics span,.road-times span{padding:7px;border-radius:7px;background:rgba(255,255,255,.04)}.road-metrics b,.road-metrics small,.road-times b{display:block}.road-metrics small,.road-times b{margin-top:2px;font-size:8px;text-transform:uppercase;color:var(--muted)}.road-flags{display:flex;flex-wrap:wrap;gap:4px}.road-flags span{padding:3px 6px;border:1px solid var(--line);border-radius:9px;font-size:8px;color:var(--muted)}.road-popup .road-status{margin:6px 0;width:max-content}
 @media(max-width:760px){.road-stack{max-height:none;overflow:visible}.road-metrics,.road-times{grid-template-columns:1fr}}
+
+
+/* Version 4.5.0 GIS basemap controls */
+.basemap-controls{display:grid;grid-template-columns:1fr auto;gap:7px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+.basemap-controls label,.basemap-controls small{grid-column:1/-1}
+.basemap-controls select{min-width:0;width:100%}
+.basemap-controls small{color:var(--muted);font-size:10px}
+.road-map-focus{margin-top:10px;width:100%;background:rgba(71,167,255,.12);border-color:var(--accent)}
+.map-stage:fullscreen{background:#071018}
+.map-stage:fullscreen #map{position:absolute;inset:0}
+.leaflet-control-scale-line{background:rgba(7,16,24,.78);color:#fff;border-color:#fff}
+body[data-theme="light"] .leaflet-control-scale-line{background:rgba(255,255,255,.88);color:#162535;border-color:#162535}
+@media(max-width:760px){.basemap-controls{grid-template-columns:1fr}.basemap-controls label,.basemap-controls small{grid-column:auto}.basemap-controls button{width:100%}}

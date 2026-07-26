@@ -65,3 +65,7 @@ Version 4.3.1 reads `md_nwps_gauges` and `md_nwps_stageflow_current` through `ap
 ## Statewide outage history
 
 Click the **Customers Out** KPI to open statewide outage history. Choose 24 hours, 7 days, 30 days, 90 days, 6 months, 1 year, 3 years, or all available data. The graph shows customers without power and the statewide outage percentage.
+
+
+## Version 4.5.0 map basemaps
+The primary operational map now opens with OpenStreetMap Streets and supports Esri Satellite, OpenTopoMap, or no basemap. Public tile services require internet access and their required attribution must remain visible.
