@@ -145,6 +145,8 @@ deploy_production:
 
 sonarcloud-check:
   stage: validate
+  needs: 
+    - php_syntax
   image:
     name: sonarsource/sonar-scanner-cli:latest
     entrypoint: [""]
