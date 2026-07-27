@@ -8,6 +8,8 @@ default:
 variables:
   GIT_STRATEGY: fetch
   DEPLOY_KEEP_RELEASES: "10"
+  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Defines the location of the analysis task cache
+  GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
 
 php_syntax:
   stage: validate
@@ -141,10 +143,8 @@ deploy_production:
     - if: '$CI_COMMIT_BRANCH == "main"'
 
 
-variables:
-  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Defines the location of the analysis task cache
-  GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
 sonarcloud-check:
+  stage: validate
   image:
     name: sonarsource/sonar-scanner-cli:latest
     entrypoint: [""]
@@ -156,6 +156,6 @@ sonarcloud-check:
     - sonar-scanner
   only:
     - merge_requests
-    - master
+    - main
     - develop
 
