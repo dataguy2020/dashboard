@@ -1,4 +1,4 @@
-# ParkPulse Disney Operations Dashboard 2.0
+# ParkPulse Disney Operations Dashboard 2.1
 
 Responsive PHP/MariaDB dashboard for Walt Disney World operational and wait-time data.
 
@@ -43,6 +43,13 @@ The package does not include or overwrite `config.php`. Replace the application 
 
 The System Health page detects optional forecast, weather, and transportation tables. Their absence does not break the dashboard. Those sections can be activated when the NiFi flow begins populating matching data sources.
 
-## Version 2.0.0
+## Version 2.1.0
 
 This release expands the original Overview, Attractions, Trends, Reliability, and Schedules interface into a broader operations dashboard with detail views, change tracking, favorites, health scoring, mobile improvements, and collection monitoring.
+
+
+## Schedule-aware statistics
+
+Version 2.1.0 uses `disney_park_schedules` to determine whether each park is currently open. Normal overnight closures are excluded from live health, crowd, change-feed, attraction-detail, trend, reliability, and downtime calculations. Closed parks display their next scheduled opening instead of appearing operationally unhealthy.
+
+Schedule records must contain a park ID, schedule date, opening time, and closing time. The application timezone should remain `America/New_York` for Walt Disney World. Raw overnight observations remain in `disney_live_history`; they are simply excluded from operational statistics.
