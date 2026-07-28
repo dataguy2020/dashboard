@@ -1,286 +1,39 @@
-const API = 'api/dashboard.php';
-const state = { parks: [], attractions: [], charts: {}, activeView: 'overview' };
-
-const $ = (id) => document.getElementById(id);
-const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
-const num = (value, fallback = '—') => value === null || value === undefined || value === '' ? fallback : Number(value).toLocaleString();
-const minutes = (value) => value === null || value === undefined || value === '' ? '—' : `${Number(value)} min`;
-const pct = (value) => value === null || value === undefined ? '—' : `${Number(value).toFixed(1)}%`;
-const dateTime = (value) => value ? new Date(value.replace(' ', 'T') + 'Z').toLocaleString() : '—';
-const timeOnly = (value) => value ? new Date(value.replace(' ', 'T') + 'Z').toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}) : '—';
-
-async function api(params) {
-    const url = new URL(API, window.location.href);
-    Object.entries(params).forEach(([k,v]) => {
-        if (v !== '' && v !== null && v !== undefined) url.searchParams.set(k, v);
-    });
-    const response = await fetch(url, {cache: 'no-store'});
-    const payload = await response.json();
-    if (!response.ok || !payload.ok) throw new Error(payload.error || 'Request failed');
-    return payload;
-}
-
-function toast(message) {
-    const node = $('toast');
-    node.textContent = message;
-    node.classList.add('show');
-    clearTimeout(node._timer);
-    node._timer = setTimeout(() => node.classList.remove('show'), 3200);
-}
-
-function statusBadge(status) {
-    const value = status || 'UNKNOWN';
-    const cls = value === 'OPERATING' ? 'good' : ['DOWN','TEMPORARILY_CLOSED'].includes(value) ? 'bad' : 'warn';
-    return `<span class="badge ${cls}">${esc(value.replaceAll('_',' '))}</span>`;
-}
-
-function destroyChart(name) {
-    if (state.charts[name]) {
-        state.charts[name].destroy();
-        delete state.charts[name];
-    }
-}
-
-function chart(name, canvasId, config) {
-    destroyChart(name);
-    const canvas = $(canvasId);
-    if (!canvas || !window.Chart) return;
-    state.charts[name] = new Chart(canvas, config);
-}
-
-async function loadParks() {
-    const payload = await api({action: 'parks'});
-    state.parks = payload.parks;
-    ['attractionPark', 'trendPark'].forEach(id => {
-        const select = $(id);
-        const current = select.value;
-        select.innerHTML = `<option value="">All parks</option>` + state.parks.map(p =>
-            `<option value="${esc(p.park_entity_id)}">${esc(p.park_name)}</option>`
-        ).join('');
-        select.value = current;
-    });
-}
-
-async function loadOverview() {
-    const payload = await api({action: 'summary'});
-    const s = payload.summary || {};
-    $('metricAverageWait').textContent = minutes(s.average_wait);
-    $('metricOperating').textContent = num(s.operating_count, '0');
-    $('metricDown').textContent = num(s.down_count, '0');
-    $('metricLongest').textContent = minutes(s.longest_wait);
-    $('latestPoll').textContent = s.latest_poll ? `Latest poll ${dateTime(s.latest_poll)}` : 'No current records';
-    $('dataStatus').textContent = s.latest_poll ? 'Database connected' : 'No live data';
-    $('parkCards').innerHTML = payload.parks.length ? payload.parks.map(p => `
-        <div class="park-card">
-            <h3>${esc(p.park_name)}</h3>
-            <div class="park-stats">
-                <div><strong>${minutes(p.average_wait)}</strong><span>Avg wait</span></div>
-                <div><strong>${num(p.operating_count, '0')}</strong><span>Operating</span></div>
-                <div><strong>${minutes(p.longest_wait)}</strong><span>Longest</span></div>
-            </div>
-        </div>`).join('') : `<div class="empty">No parks found</div>`;
-
-    $('topWaitsBody').innerHTML = payload.top_waits.length ? payload.top_waits.map(r => `
-        <tr><td>${esc(r.entity_name)}</td><td>${statusBadge(r.operating_status)}</td><td><strong>${minutes(r.standby_wait_minutes)}</strong></td></tr>
-    `).join('') : `<tr><td colspan="3" class="empty">No wait-time records</td></tr>`;
-
-    const trend = await api({action: 'trend', period: 'daily', limit: 30});
-    chart('overview', 'overviewTrendChart', {
-        type: 'line',
-        data: {
-            labels: trend.trend.map(r => r.bucket_label),
-            datasets: [{
-                label: 'Average wait',
-                data: trend.trend.map(r => r.avg_wait_minutes),
-                borderColor: '#6ea8fe',
-                backgroundColor: 'rgba(110,168,254,.15)',
-                fill: true,
-                tension: .3
-            }]
-        },
-        options: chartOptions('Minutes')
-    });
-}
-
-async function loadAttractions() {
-    const payload = await api({
-        action: 'attractions',
-        park: $('attractionPark').value,
-        status: $('attractionStatus').value,
-        search: $('attractionSearch').value,
-        limit: 500
-    });
-    state.attractions = payload.attractions;
-    $('attractionsBody').innerHTML = state.attractions.length ? state.attractions.map(r => `
-        <tr>
-            <td><strong>${esc(r.entity_name)}</strong><br><small>${esc(r.entity_type || '')}</small></td>
-            <td>${esc(r.park_name || 'Unknown')}</td>
-            <td>${statusBadge(r.operating_status)}</td>
-            <td>${minutes(r.standby_wait_minutes)}</td>
-            <td>${minutes(r.single_rider_wait_minutes)}</td>
-            <td>${r.return_start_time ? `${timeOnly(r.return_start_time)}–${timeOnly(r.return_end_time)}` : '—'}</td>
-            <td>${dateTime(r.source_polled_at)}</td>
-        </tr>
-    `).join('') : `<tr><td colspan="7" class="empty">No attractions match these filters</td></tr>`;
-    populateTrendAttractions();
-}
-
-function populateTrendAttractions() {
-    const select = $('trendAttraction');
-    const park = $('trendPark').value;
-    const rows = state.attractions.filter(r => !park || r.park_entity_id === park);
-    const current = select.value;
-    select.innerHTML = `<option value="">Park-wide average</option>` + rows.map(r =>
-        `<option value="${esc(r.entity_id)}">${esc(r.entity_name)}</option>`
-    ).join('');
-    if ([...select.options].some(o => o.value === current)) select.value = current;
-}
-
-function chartOptions(yTitle) {
-    return {
-        responsive: true,
-        maintainAspectRatio: false,
-        interaction: {mode: 'index', intersect: false},
-        plugins: {legend: {labels: {color: '#eef5ff'}}},
-        scales: {
-            x: {ticks: {color: '#94a7bf'}, grid: {color: 'rgba(148,167,191,.10)'}},
-            y: {
-                beginAtZero: true,
-                title: {display: true, text: yTitle, color: '#94a7bf'},
-                ticks: {color: '#94a7bf'}, grid: {color: 'rgba(148,167,191,.10)'}
-            }
-        }
-    };
-}
-
-async function loadTrends() {
-    const payload = await api({
-        action: 'trend',
-        period: $('trendPeriod').value,
-        park_id: $('trendPark').value,
-        entity_id: $('trendAttraction').value,
-        limit: 120
-    });
-    const rows = payload.trend;
-    const labels = rows.map(r => r.bucket_label);
-
-    chart('trend', 'trendChart', {
-        type: 'line',
-        data: {labels, datasets: [
-            {label: 'Average wait', data: rows.map(r => r.avg_wait_minutes), borderColor: '#6ea8fe', tension: .25},
-            {label: 'Maximum wait', data: rows.map(r => r.max_wait_minutes), borderColor: '#9b8cff', tension: .25}
-        ]},
-        options: chartOptions('Minutes')
-    });
-
-    chart('range', 'rangeChart', {
-        type: 'line',
-        data: {labels, datasets: [
-            {label: 'Minimum', data: rows.map(r => r.min_wait_minutes), borderColor: '#4ed39a', tension: .25},
-            {label: 'Average', data: rows.map(r => r.avg_wait_minutes), borderColor: '#6ea8fe', tension: .25},
-            {label: 'Maximum', data: rows.map(r => r.max_wait_minutes), borderColor: '#ff7d8b', tension: .25}
-        ]},
-        options: chartOptions('Minutes')
-    });
-
-    chart('availability', 'availabilityChart', {
-        type: 'bar',
-        data: {labels, datasets: [
-            {label: 'Operating %', data: rows.map(r => r.open_percentage), backgroundColor: 'rgba(78,211,154,.70)'}
-        ]},
-        options: chartOptions('Percent')
-    });
-}
-
-async function loadReliability() {
-    const days = $('reliabilityDays').value;
-    const [reliability, events] = await Promise.all([
-        api({action: 'reliability', days}),
-        api({action: 'status_events', days})
-    ]);
-    $('reliabilityBody').innerHTML = reliability.reliability.length ? reliability.reliability.map(r => `
-        <tr>
-            <td>${esc(r.entity_name)}</td><td>${esc(r.park_name || 'Unknown')}</td>
-            <td>${pct(r.operating_percentage)}</td><td>${minutes(r.average_wait)}</td><td>${num(r.downtime_samples, '0')}</td>
-        </tr>
-    `).join('') : `<tr><td colspan="5" class="empty">No reliability data yet</td></tr>`;
-
-    $('eventsList').innerHTML = events.events.length ? events.events.map(e => `
-        <div class="event-item">
-            <strong>${esc(e.entity_name)} ${statusBadge(e.status_value)}</strong>
-            <span>${esc(e.park_name || 'Unknown park')} · ${num(e.duration_minutes, '0')} minutes · ${e.is_active == 1 ? 'Active' : dateTime(e.event_started_at)}</span>
-        </div>
-    `).join('') : `<div class="empty">No recent status events</div>`;
-}
-
-async function loadSchedules() {
-    const payload = await api({action: 'schedules', days: 21});
-    $('schedulesBody').innerHTML = payload.schedules.length ? payload.schedules.map(r => `
-        <tr>
-            <td>${esc(r.schedule_date)}</td><td>${esc(r.park_name)}</td><td>${esc(r.schedule_type || 'Operating')}</td>
-            <td>${timeOnly(r.opening_time)}</td><td>${timeOnly(r.closing_time)}</td><td>${esc(r.description || '')}</td>
-        </tr>
-    `).join('') : `<tr><td colspan="6" class="empty">No upcoming schedule records</td></tr>`;
-}
-
-async function refreshActive() {
-    try {
-        $('refreshButton').disabled = true;
-        if (state.activeView === 'overview') await loadOverview();
-        if (state.activeView === 'attractions') await loadAttractions();
-        if (state.activeView === 'trends') await loadTrends();
-        if (state.activeView === 'reliability') await loadReliability();
-        if (state.activeView === 'schedules') await loadSchedules();
-        toast('Dashboard refreshed');
-    } catch (error) {
-        toast(error.message);
-        $('dataStatus').textContent = 'Database error';
-    } finally {
-        $('refreshButton').disabled = false;
-    }
-}
-
-function showView(name) {
-    state.activeView = name;
-    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${name}`));
-    document.querySelectorAll('.nav-link').forEach(v => v.classList.toggle('active', v.dataset.view === name));
-    const titles = {
-        overview: ['Overview', 'Live conditions across Walt Disney World'],
-        attractions: ['Attractions', 'Current wait times, status, and queue information'],
-        trends: ['Trends', 'Hourly, daily, weekly, monthly, and yearly analysis'],
-        reliability: ['Reliability', 'Downtime, status events, and operating percentage'],
-        schedules: ['Schedules', 'Upcoming park operating hours']
-    };
-    $('pageTitle').textContent = titles[name][0];
-    $('pageSubtitle').textContent = titles[name][1];
-    $('sidebar').classList.remove('open');
-    refreshActive();
-}
-
-document.addEventListener('DOMContentLoaded', async () => {
-    document.querySelectorAll('.nav-link').forEach(button =>
-        button.addEventListener('click', () => showView(button.dataset.view))
-    );
-    $('menuButton').addEventListener('click', () => $('sidebar').classList.toggle('open'));
-    $('refreshButton').addEventListener('click', refreshActive);
-
-    let searchTimer;
-    ['attractionPark','attractionStatus'].forEach(id => $(id).addEventListener('change', loadAttractions));
-    $('attractionSearch').addEventListener('input', () => {
-        clearTimeout(searchTimer);
-        searchTimer = setTimeout(loadAttractions, 300);
-    });
-    $('trendPark').addEventListener('change', () => { populateTrendAttractions(); loadTrends(); });
-    $('trendAttraction').addEventListener('change', loadTrends);
-    $('trendPeriod').addEventListener('change', loadTrends);
-    $('reliabilityDays').addEventListener('change', loadReliability);
-
-    try {
-        await loadParks();
-        await loadAttractions();
-        await loadOverview();
-    } catch (error) {
-        toast(error.message);
-        $('dataStatus').textContent = 'Configuration required';
-    }
-});
+const API='api/dashboard.php';
+const state={parks:[],attractions:[],charts:{},activeView:'overview',refreshTimer:null,favorites:new Set(JSON.parse(localStorage.getItem('disneyFavorites')||'[]'))};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+const num=(v,f='—')=>v===null||v===undefined||v===''?f:Number(v).toLocaleString();
+const minutes=v=>v===null||v===undefined||v===''?'—':`${Number(v)} min`;
+const pct=v=>v===null||v===undefined?'—':`${Number(v).toFixed(1)}%`;
+const dateTime=v=>v?new Date(v.replace(' ','T')+'Z').toLocaleString():'—';
+const timeOnly=v=>v?new Date(v.replace(' ','T')+'Z').toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'—';
+async function api(params){const url=new URL(API,location.href);Object.entries(params).forEach(([k,v])=>{if(v!==''&&v!==null&&v!==undefined)url.searchParams.set(k,v)});const r=await fetch(url,{cache:'no-store'});const p=await r.json();if(!r.ok||!p.ok)throw new Error(p.error||'Request failed');return p}
+function toast(m){const n=$('toast');n.textContent=m;n.classList.add('show');clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('show'),3200)}
+function statusBadge(s){const v=s||'UNKNOWN',c=v==='OPERATING'?'good':['DOWN','TEMPORARILY_CLOSED'].includes(v)?'bad':'warn';return `<span class="badge ${c}">${esc(v.replaceAll('_',' '))}</span>`}
+function destroyChart(n){if(state.charts[n]){state.charts[n].destroy();delete state.charts[n]}}
+function chart(n,id,c){destroyChart(n);const cv=$(id);if(cv&&window.Chart)state.charts[n]=new Chart(cv,c)}
+function chartOptions(y){return{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:'#eef5ff'}}},scales:{x:{ticks:{color:'#94a7bf'},grid:{color:'rgba(148,167,191,.10)'}},y:{beginAtZero:true,title:{display:true,text:y,color:'#94a7bf'},ticks:{color:'#94a7bf'},grid:{color:'rgba(148,167,191,.10)'}}}}}
+function favoriteButton(id){return `<button class="star ${state.favorites.has(id)?'active':''}" data-favorite="${esc(id)}" aria-label="Favorite">★</button>`}
+function saveFavorites(){localStorage.setItem('disneyFavorites',JSON.stringify([...state.favorites]))}
+function healthClass(v){return v>=85?'good-text':v>=65?'warn-text':'bad-text'}
+async function loadParks(){const p=await api({action:'parks'});state.parks=p.parks;['attractionPark','trendPark','changePark'].forEach(id=>{const s=$(id),cur=s.value;s.innerHTML='<option value="">All parks</option>'+state.parks.map(p=>`<option value="${esc(p.park_entity_id)}">${esc(p.park_name)}</option>`).join('');s.value=cur})}
+async function loadOverview(){const p=await api({action:'summary'}),s=p.summary||{};$('metricAverageWait').textContent=minutes(s.average_wait);$('metricOperating').textContent=num(s.operating_count,'0');$('metricOperatingSub').textContent=`of ${num(s.attraction_count,'0')} tracked`;$('metricDown').textContent=num(s.down_count,'0');$('metricLongest').textContent=minutes(s.longest_wait);$('metricLongestName').textContent=p.top_waits[0]?.entity_name||'Current maximum';$('metricHealth').textContent=`${num(s.health_score,'0')}%`;$('metricCrowd').textContent=`${num(s.crowd_level,'1')}/10`;$('latestPoll').textContent=s.latest_poll?`Latest poll ${dateTime(s.latest_poll)}`:'No current records';$('dataStatus').textContent=s.latest_poll?'Database connected':'No live data';$('statusDot').classList.toggle('stale',!s.latest_poll);
+$('parkCards').innerHTML=p.parks.length?p.parks.map(r=>`<button class="park-card" data-park="${esc(r.park_entity_id)}"><div class="park-head"><h3>${esc(r.park_name)}</h3><strong class="${healthClass(Number(r.health_score))}">${num(r.health_score)}%</strong></div><div class="health-track"><span style="width:${Number(r.health_score)||0}%"></span></div><div class="park-stats"><div><strong>${minutes(r.average_wait)}</strong><span>Avg wait</span></div><div><strong>${num(r.operating_count,'0')}/${num(r.attraction_count,'0')}</strong><span>Operating</span></div><div><strong>${num(r.crowd_level)}/10</strong><span>Crowd</span></div></div></button>`).join(''):'<div class="empty">No parks found</div>';
+$('topWaitsBody').innerHTML=p.top_waits.length?p.top_waits.map(r=>`<tr class="clickable" data-detail="${esc(r.entity_id)}"><td><strong>${esc(r.entity_name)}</strong></td><td>${esc(r.park_name||'Unknown')}</td><td>${statusBadge(r.operating_status)}</td><td><strong>${minutes(r.standby_wait_minutes)}</strong></td></tr>`).join(''):'<tr><td colspan="4" class="empty">No wait records</td></tr>';
+chart('parkCompare','parkCompareChart',{type:'bar',data:{labels:p.parks.map(r=>r.park_name),datasets:[{label:'Average wait',data:p.parks.map(r=>r.average_wait),backgroundColor:'rgba(110,168,254,.72)'}]},options:chartOptions('Minutes')});
+const [trend,changes]=await Promise.all([api({action:'trend',period:'daily',limit:30}),api({action:'changes',hours:6,threshold:10})]);chart('overview','overviewTrendChart',{type:'line',data:{labels:trend.trend.map(r=>r.bucket_label),datasets:[{label:'Average wait',data:trend.trend.map(r=>r.avg_wait_minutes),borderColor:'#6ea8fe',backgroundColor:'rgba(110,168,254,.15)',fill:true,tension:.3}]},options:chartOptions('Minutes')});renderChanges(changes.changes.slice(0,8),'overviewChanges')}
+async function loadAttractions(){const p=await api({action:'attractions',park:$('attractionPark').value,status:$('attractionStatus').value,search:$('attractionSearch').value,sort:$('attractionSort').value,limit:700});state.attractions=p.attractions;$('attractionsBody').innerHTML=p.attractions.length?p.attractions.map(r=>`<tr class="clickable"><td>${favoriteButton(r.entity_id)}</td><td data-detail="${esc(r.entity_id)}"><strong>${esc(r.entity_name)}</strong><br><small>${esc(r.entity_type||'')}</small></td><td>${esc(r.park_name||'Unknown')}</td><td>${statusBadge(r.operating_status)}</td><td><strong>${minutes(r.standby_wait_minutes)}</strong></td><td>${minutes(r.estimated_wait_minutes)}</td><td>${minutes(r.single_rider_wait_minutes)}</td><td>${r.return_start_time?`${timeOnly(r.return_start_time)}–${timeOnly(r.return_end_time)}`:'—'}</td><td>${dateTime(r.source_polled_at)}</td></tr>`).join(''):'<tr><td colspan="9" class="empty">No attractions match these filters</td></tr>';populateTrendAttractions()}
+function populateTrendAttractions(){const s=$('trendAttraction'),park=$('trendPark').value,rows=state.attractions.filter(r=>!park||r.park_entity_id===park),cur=s.value;s.innerHTML='<option value="">Park-wide average</option>'+rows.map(r=>`<option value="${esc(r.entity_id)}">${esc(r.entity_name)}</option>`).join('');if([...s.options].some(o=>o.value===cur))s.value=cur}
+async function loadTrends(){const p=await api({action:'trend',period:$('trendPeriod').value,park_id:$('trendPark').value,entity_id:$('trendAttraction').value,limit:120}),r=p.trend,l=r.map(x=>x.bucket_label);chart('trend','trendChart',{type:'line',data:{labels:l,datasets:[{label:'Average wait',data:r.map(x=>x.avg_wait_minutes),borderColor:'#6ea8fe',tension:.25},{label:'Maximum wait',data:r.map(x=>x.max_wait_minutes),borderColor:'#9b8cff',tension:.25}]},options:chartOptions('Minutes')});chart('range','rangeChart',{type:'line',data:{labels:l,datasets:[{label:'Minimum',data:r.map(x=>x.min_wait_minutes),borderColor:'#4ed39a',tension:.25},{label:'Average',data:r.map(x=>x.avg_wait_minutes),borderColor:'#6ea8fe',tension:.25},{label:'Maximum',data:r.map(x=>x.max_wait_minutes),borderColor:'#ff7d8b',tension:.25}]},options:chartOptions('Minutes')});chart('availability','availabilityChart',{type:'bar',data:{labels:l,datasets:[{label:'Operating %',data:r.map(x=>x.open_percentage),backgroundColor:'rgba(78,211,154,.70)'}]},options:chartOptions('Percent')})}
+function renderChanges(rows,id){$(id).innerHTML=rows.length?rows.map(x=>{const status=x.previous_status&&x.previous_status!==x.operating_status?`${statusBadge(x.previous_status)} → ${statusBadge(x.operating_status)}`:'';const delta=x.previous_wait!==null&&x.standby_wait_minutes!==null?Number(x.standby_wait_minutes)-Number(x.previous_wait):0;return `<div class="event-item clickable" data-detail="${esc(x.entity_id)}"><strong>${esc(x.entity_name)}</strong><span>${esc(x.park_name||'Unknown')} · ${dateTime(x.source_polled_at)}</span><div class="change-detail">${status||`${minutes(x.previous_wait)} → ${minutes(x.standby_wait_minutes)} <b class="${delta>0?'bad-text':'good-text'}">(${delta>0?'+':''}${delta})</b>`}</div></div>`}).join(''):'<div class="empty">No material changes detected in this window.</div>'}
+async function loadChanges(){const p=await api({action:'changes',hours:$('changeHours').value,park:$('changePark').value,threshold:$('changeThreshold').value});renderChanges(p.changes,'changesList')}
+async function loadReliability(){const d=$('reliabilityDays').value,[r,e]=await Promise.all([api({action:'reliability',days:d}),api({action:'status_events',days:d})]);$('reliabilityBody').innerHTML=r.reliability.length?r.reliability.map(x=>`<tr class="clickable" data-detail="${esc(x.entity_id)}"><td>${esc(x.entity_name)}</td><td>${esc(x.park_name||'Unknown')}</td><td><strong class="${healthClass(Number(x.operating_percentage))}">${pct(x.operating_percentage)}</strong></td><td>${minutes(x.average_wait)}</td><td>${num(x.downtime_hours)} hr</td></tr>`).join(''):'<tr><td colspan="5" class="empty">No reliability data</td></tr>';$('eventsList').innerHTML=e.events.length?e.events.map(x=>`<div class="event-item clickable" data-detail="${esc(x.entity_id)}"><strong>${esc(x.entity_name)} ${statusBadge(x.status_value)}</strong><span>${esc(x.park_name||'Unknown')} · ${num(x.duration_minutes,'0')} minutes · ${x.is_active==1?'Active':dateTime(x.event_started_at)}</span></div>`).join(''):'<div class="empty">No recent status events</div>'}
+async function loadSchedules(){const p=await api({action:'schedules',days:21});$('schedulesBody').innerHTML=p.schedules.length?p.schedules.map(r=>`<tr><td>${esc(r.schedule_date)}</td><td>${esc(r.park_name)}</td><td>${esc(r.schedule_type||'Operating')}</td><td>${timeOnly(r.opening_time)}</td><td>${timeOnly(r.closing_time)}</td><td>${esc(r.description||'')}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">No upcoming schedules</td></tr>'}
+function loadFavorites(){const rows=state.attractions.filter(r=>state.favorites.has(r.entity_id));$('favoritesGrid').innerHTML=rows.length?rows.map(r=>`<article class="favorite-card clickable" data-detail="${esc(r.entity_id)}"><div><span>${esc(r.park_name||'Unknown')}</span><h3>${esc(r.entity_name)}</h3></div><strong>${minutes(r.standby_wait_minutes)}</strong><div>${statusBadge(r.operating_status)}</div></article>`).join(''):'<div class="empty">Star attractions from the Attractions page to build a personal live board.</div>'}
+async function loadSystem(){const p=await api({action:'system_health'});$('systemMetrics').innerHTML=`<article class="metric-card"><span>Current records</span><strong>${num(p.latest.current_records,'0')}</strong><small>Live snapshot</small></article><article class="metric-card"><span>Records in 24h</span><strong>${num(p.history.records_24h,'0')}</strong><small>Historical samples</small></article><article class="metric-card"><span>Entities in 24h</span><strong>${num(p.history.entities_24h,'0')}</strong><small>Unique attractions</small></article><article class="metric-card"><span>Latest poll</span><strong class="small-value">${dateTime(p.latest.latest_poll)}</strong><small>Collection freshness</small></article>`;$('capabilityList').innerHTML=p.capabilities.map(c=>`<div class="capability"><span>${esc(c.name)}</span><strong class="${c.available?'good-text':'muted'}">${c.available?'Available':'Not detected'}</strong></div>`).join('');chart('pollHealth','pollHealthChart',{type:'bar',data:{labels:p.polls.map(x=>x.bucket),datasets:[{label:'Records collected',data:p.polls.map(x=>x.records),backgroundColor:'rgba(110,168,254,.72)'}]},options:chartOptions('Records')})}
+async function showDetail(id){try{const p=await api({action:'attraction_detail',entity_id:id,hours:24}),c=p.current,s=p.stats;$('detailContent').innerHTML=`<div class="detail-title"><div><span>${esc(c.park_name||'Unknown park')}</span><h2>${esc(c.entity_name)}</h2></div>${favoriteButton(c.entity_id)}</div><div class="metric-grid detail-metrics"><article class="metric-card"><span>Current wait</span><strong>${minutes(c.standby_wait_minutes)}</strong></article><article class="metric-card"><span>Status</span><strong class="status-large">${statusBadge(c.operating_status)}</strong></article><article class="metric-card"><span>30-day average</span><strong>${minutes(s.average_wait)}</strong></article><article class="metric-card"><span>Reliability</span><strong>${pct(s.operating_percentage)}</strong></article></div><div class="panel inset"><div class="panel-heading"><div><h2>Last 24 hours</h2><p>Observed wait and estimated wait</p></div></div><div class="chart-wrap"><canvas id="detailChart"></canvas></div></div><div class="detail-grid"><div><span>Minimum</span><strong>${minutes(s.minimum_wait)}</strong></div><div><span>Maximum</span><strong>${minutes(s.maximum_wait)}</strong></div><div><span>Single rider</span><strong>${minutes(c.single_rider_wait_minutes)}</strong></div><div><span>Last updated</span><strong>${dateTime(c.source_polled_at)}</strong></div></div>`;$('detailModal').classList.add('open');$('detailModal').setAttribute('aria-hidden','false');chart('detail','detailChart',{type:'line',data:{labels:p.history.map(x=>new Date(x.source_polled_at.replace(' ','T')+'Z').toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})),datasets:[{label:'Standby wait',data:p.history.map(x=>x.standby_wait_minutes),borderColor:'#6ea8fe',tension:.25},{label:'Estimated wait',data:p.history.map(x=>x.estimated_wait_minutes),borderColor:'#9b8cff',tension:.25}]},options:chartOptions('Minutes')})}catch(e){toast(e.message)}}
+async function refreshActive(){try{$('refreshButton').disabled=true;const fn={overview:loadOverview,attractions:loadAttractions,changes:loadChanges,trends:loadTrends,reliability:loadReliability,schedules:loadSchedules,favorites:loadFavorites,system:loadSystem}[state.activeView];if(fn)await fn()}catch(e){toast(e.message);$('dataStatus').textContent='Database error'}finally{$('refreshButton').disabled=false}}
+function showView(n){state.activeView=n;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===`view-${n}`));document.querySelectorAll('.nav-link').forEach(v=>v.classList.toggle('active',v.dataset.view===n));const t={overview:['Overview','Live conditions across Walt Disney World'],attractions:['Attractions','Current waits, status, queues, and favorites'],changes:['What changed','Recent status and material wait-time movements'],trends:['Trends','Hourly through yearly wait analytics'],reliability:['Reliability','Downtime, uptime, and closure history'],schedules:['Schedules','Upcoming operating hours'],favorites:['Favorites','Your personalized attraction watchlist'],system:['System health','Collection freshness and feature availability']}[n];$('pageTitle').textContent=t[0];$('pageSubtitle').textContent=t[1];$('sidebar').classList.remove('open');refreshActive()}
+function setRefresh(){clearInterval(state.refreshTimer);const sec=Number($('refreshInterval').value);if(sec>0)state.refreshTimer=setInterval(refreshActive,sec*1000);localStorage.setItem('disneyRefresh',String(sec))}
+document.addEventListener('click',e=>{const fav=e.target.closest('[data-favorite]');if(fav){e.stopPropagation();const id=fav.dataset.favorite;state.favorites.has(id)?state.favorites.delete(id):state.favorites.add(id);saveFavorites();document.querySelectorAll(`[data-favorite="${CSS.escape(id)}"]`).forEach(b=>b.classList.toggle('active',state.favorites.has(id)));if(state.activeView==='favorites')loadFavorites();return}const d=e.target.closest('[data-detail]');if(d)showDetail(d.dataset.detail);const go=e.target.closest('[data-go]');if(go)showView(go.dataset.go)});
+document.addEventListener('DOMContentLoaded',async()=>{document.querySelectorAll('.nav-link').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));$('menuButton').onclick=()=>$('sidebar').classList.toggle('open');$('refreshButton').onclick=refreshActive;$('modalClose').onclick=()=>$('detailModal').classList.remove('open');$('detailModal').onclick=e=>{if(e.target===$('detailModal'))$('detailModal').classList.remove('open')};['attractionPark','attractionStatus','attractionSort'].forEach(id=>$(id).onchange=loadAttractions);let timer;$('attractionSearch').oninput=()=>{clearTimeout(timer);timer=setTimeout(loadAttractions,300)};$('trendPark').onchange=()=>{populateTrendAttractions();loadTrends()};$('trendAttraction').onchange=loadTrends;$('trendPeriod').onchange=loadTrends;$('reliabilityDays').onchange=loadReliability;['changeHours','changePark','changeThreshold'].forEach(id=>$(id).onchange=loadChanges);$('refreshInterval').value=localStorage.getItem('disneyRefresh')||'60';$('refreshInterval').onchange=setRefresh;setRefresh();$('enableAlerts').onclick=async()=>{if(!('Notification'in window))return toast('Browser notifications are not supported');const r=await Notification.requestPermission();toast(r==='granted'?'Browser alerts enabled':'Notification permission was not granted')};try{await loadParks();await loadAttractions();await loadOverview()}catch(e){toast(e.message);$('dataStatus').textContent='Configuration required'}});

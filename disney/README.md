@@ -1,95 +1,48 @@
-# Walt Disney World Wait-Time Dashboard
+# ParkPulse Disney Operations Dashboard 2.0
 
-Responsive PHP dashboard for the NiFi v4.1 Walt Disney World flow and MariaDB schema.
+Responsive PHP/MariaDB dashboard for Walt Disney World operational and wait-time data.
 
-## Included views
+## Major features
 
-- Overview
-- Current attraction waits and operating status
-- Park summaries
-- Hourly, daily, weekly, monthly, and yearly trend charts
-- Reliability and downtime analysis
-- Status-event history
+- Resort-wide executive summary, health score, and crowd indicator
+- Park comparison and health cards
+- Current attraction waits, status, estimated waits, return windows, and favorites
+- Attraction detail modal with 24-hour history and 30-day statistics
+- “What changed” feed for status transitions and material wait changes
+- Hourly, daily, weekly, monthly, and yearly analytics
+- Reliability rankings and downtime timeline
 - Upcoming park schedules
+- Browser-local favorites and notification permission support
+- System-health page with feed freshness, record volume, and optional-table detection
+- Mobile-first responsive behavior
 
 ## Requirements
 
-- PHP 8.1 or newer
+- PHP 8.1+
 - PDO MySQL extension
-- MariaDB with the v4.1 schema installed
-- Web server such as Apache or nginx with PHP-FPM
-- NiFi v4.1 flow writing data to the same database
+- MariaDB 10.2+ (window functions are used by the change feed)
+- Existing Disney schema used by the NiFi flow
 
 ## Installation
 
-1. Extract this folder into the web root.
-2. Copy `config.example.php` to `config.php`.
-3. Update the database host, database name, username, and password.
-4. Ensure the web server can read the files.
-5. Open `index.php` in a browser.
-
-Example:
+1. Extract to the web root.
+2. Preserve your existing `config.php`, or copy `config.example.php` to `config.php`.
+3. Update database credentials.
+4. Confirm the dashboard database user has `SELECT` access.
+5. Open `index.php`.
 
 ```bash
 cp config.example.php config.php
-nano config.php
 ```
 
-## Apache example
+## Safe upgrade
 
-```apache
-<VirtualHost *:80>
-    ServerName disney.example.com
-    DocumentRoot /var/www/disney-dashboard
+The package does not include or overwrite `config.php`. Replace the application files while preserving your production configuration.
 
-    <Directory /var/www/disney-dashboard>
-        AllowOverride None
-        Require all granted
-        DirectoryIndex index.php
-    </Directory>
-</VirtualHost>
-```
+## Optional data
 
-## nginx example
+The System Health page detects optional forecast, weather, and transportation tables. Their absence does not break the dashboard. Those sections can be activated when the NiFi flow begins populating matching data sources.
 
-```nginx
-server {
-    listen 80;
-    server_name disney.example.com;
-    root /var/www/disney-dashboard;
-    index index.php;
+## Version 2.0.0
 
-    location / {
-        try_files $uri $uri/ /index.php?$query_string;
-    }
-
-    location ~ \.php$ {
-        include snippets/fastcgi-php.conf;
-        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
-    }
-
-    location ~ /config\.php$ {
-        deny all;
-    }
-}
-```
-
-## Database user example
-
-```sql
-CREATE USER 'dashboard_user'@'localhost' IDENTIFIED BY 'strong-password';
-GRANT SELECT ON dashboard.* TO 'dashboard_user'@'localhost';
-FLUSH PRIVILEGES;
-```
-
-The dashboard only needs `SELECT` permission because NiFi performs all inserts and updates.
-
-## Notes
-
-- Chart.js is loaded from jsDelivr.
-- Database timestamps are treated as UTC and displayed in the browser's local timezone.
-- The aggregate tables must be populated by the NiFi aggregate branches before longer-period charts contain data.
-
-## Version 1.0.1
-
-Fixed trend queries so hourly tables use `open_samples`/`downtime_samples`, while daily, weekly, monthly, and yearly tables use `open_percentage`/`downtime_minutes`.
+This release expands the original Overview, Attractions, Trends, Reliability, and Schedules interface into a broader operations dashboard with detail views, change tracking, favorites, health scoring, mobile improvements, and collection monitoring.
