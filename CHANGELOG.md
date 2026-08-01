@@ -1,6 +1,13 @@
+# 4.6.0
+
+- Added Maryland ZCTA polygon import and database migration.
+- Added county/ZIP outage view switch, ZIP choropleth, search, opacity control, leaderboards, census context, and historical ZIP charts.
+- Corrected the ZIP API to use `md_power_outages_zip_current`.
+- Added estimated affected-population analytics with clear derived-data labeling.
+
 # Changelog
 
-## 4.5.0
+## 4.6.0
 - Added OpenStreetMap Streets as the default detailed roadway basemap.
 - Added Esri Satellite, OpenTopoMap, and No Basemap options.
 - Increased maximum map zoom from 13 to 19 for street-level operational viewing.
@@ -198,3 +205,8 @@ All notable changes to the Maryland EOC Dashboard are documented here.
 - Added visible contributing factors for Elevated, High, and Emergency operational states.
 - Added a normal-state explanation when no monitored threshold is met.
 - Added statewide outage percentage, county impact, weather severity, FAA advisory, and flight-category inputs.
+
+## 4.6.0.1 Phase 1
+
+- Corrected the ZIP boundary importer for the production `geometry_json` schema.
+- Added safe migration, validation, rollback, metadata tracking, centroid calculation, and GeoJSON optimization tools.

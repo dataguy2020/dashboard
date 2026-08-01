@@ -1,3 +1,7 @@
+# Maryland EOC Dashboard 4.6.0.1 Phase 1
+
+> ZIP-boundary database/import stabilization. Start with `docs/ZIP_BOUNDARY_PHASE1.md`.
+
 # Maryland EOC Dashboard 4.2.1.1
 
 A PHP 8.4, MariaDB, Leaflet and Chart.js common operating picture for Maryland emergency operations.
@@ -67,5 +71,10 @@ Version 4.3.1 reads `md_nwps_gauges` and `md_nwps_stageflow_current` through `ap
 Click the **Customers Out** KPI to open statewide outage history. Choose 24 hours, 7 days, 30 days, 90 days, 6 months, 1 year, 3 years, or all available data. The graph shows customers without power and the statewide outage percentage.
 
 
-## Version 4.5.0 map basemaps
+## Version 4.6.0 map basemaps
 The primary operational map now opens with OpenStreetMap Streets and supports Esri Satellite, OpenTopoMap, or no basemap. Public tile services require internet access and their required attribution must remain visible.
+
+
+## 4.6.0 ZIP outage setup
+
+See `docs/RELEASE-4.6.0.md`. Run the migration, then import `data/Maryland_ZCTAs.geojson` with the included CLI importer. The dashboard joins ZIP boundaries to live and historical ZIP outage tables.
