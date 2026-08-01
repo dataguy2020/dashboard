@@ -210,3 +210,18 @@ All notable changes to the Maryland EOC Dashboard are documented here.
 
 - Corrected the ZIP boundary importer for the production `geometry_json` schema.
 - Added safe migration, validation, rollback, metadata tracking, centroid calculation, and GeoJSON optimization tools.
+
+## 4.6.0.1 Phase 3
+
+- Added schema-tolerant ZIP outage GeoJSON API.
+- Added ZIP statistics, search, history, and leaderboard endpoints.
+- Added idempotent ZIP API indexes.
+- Added command-line Phase 2 validation.
+- Removed API dependency on `zip_name`, `arcgis_oid`, and spatial `geom` columns.
+
+## 4.6.0.1 Phase 3
+- Connected ZIP choropleth rendering to the Phase 2 GeoJSON endpoint.
+- Added statistics endpoint integration with frontend fallback behavior.
+- Added Enter-to-search and zoom for ZIP filters.
+- Added empty-state feedback for unmatched ZIP searches.
+- Added Phase 3 deployment and release documentation.
