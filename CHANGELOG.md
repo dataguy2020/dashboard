@@ -1,3 +1,13 @@
+# 4.6.0.3 - 2026-08-11
+
+- Made ZIP-code outages the default outage view and map layer.
+- Routed dashboard ZIP outage requests through the compatibility endpoint.
+- Added a legacy-deployment fallback to the ZIP outage endpoint while preserving the application repository path for complete deployments.
+- Corrected dashboard initialization so the selected outage view is applied before the first refresh.
+- Corrected the default deployment directory from `dashbord` to `dashboard`.
+- Removed the SonarCloud validation job and its related CI variables.
+- Synchronized visible version labels, asset cache keys, README, and health-check version metadata with release 4.6.0.3.
+
 # 4.6.0
 
 - Added Maryland ZCTA polygon import and database migration.

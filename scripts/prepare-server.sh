@@ -3,7 +3,7 @@ set -euo pipefail
 
 DEPLOY_USER="${DEPLOY_USER:-michael}"
 DEPLOY_GROUP="${DEPLOY_GROUP:-www-data}"
-DEPLOY_PATH="${DEPLOY_PATH:-/var/www/html/dashbord}"
+DEPLOY_PATH="${DEPLOY_PATH:-/var/www/html/dashboard}"
 BACKUP_ROOT="${DEPLOY_PATH%/}-deploy-backups"
 
 if [[ ${EUID} -ne 0 ]]; then

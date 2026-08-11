@@ -166,7 +166,7 @@ function applyLayoutMode(mode){const visible={operations:['outagesPanel','outage
 function playAlertTone(){if(!$('#soundAlerts')?.checked)return;try{const ctx=new (window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=740;g.gain.setValueAtTime(.05,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.3);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.3)}catch(e){}}
 
 async function zipOutages(){
- const payload=await api('outages_zip_geojson.php');zipOutageData=payload;renderZipOutages();renderZipAnalytics();renderZipIntelligence();
+ const payload=await api('outages_zip.php');zipOutageData=payload;renderZipOutages();renderZipAnalytics();renderZipIntelligence();
  const summary=payload?.summary||{};$('#kpiZipAffected').textContent=fmt(summary.affected_zip_count||0);$('#kpiZipDetail').textContent=`${fmt(summary.total_outages||0)} customers out`;
  try{const stats=await api('zip_statistics.php');if(stats){$('#kpiZipAffected').textContent=fmt(stats.affected_zips||summary.affected_zip_count||0);$('#kpiZipDetail').textContent=`${fmt(stats.customers_out||summary.total_outages||0)} customers out`;}}catch(e){console.warn('ZIP statistics unavailable',e)}
 }
@@ -454,7 +454,7 @@ $$('.fullscreen').forEach(b=>b.onclick=()=>{const el=$('#'+b.dataset.target);el.
 $$('[data-jump]').forEach(k=>k.onclick=()=>$('#'+k.dataset.jump).scrollIntoView({behavior:'smooth',block:'start'}));
 ['layerOutages','layerZipOutages','layerAirports','layerFaa','layerAqi','layerRivers','layerRoads'].forEach(id=>$('#'+id)?.addEventListener('change',()=>{renderOperationalOverlays();if(id==='layerZipOutages')renderZipOutages()}));
 $('#layoutMode').value=localStorage.getItem('eocLayoutMode')||'operations';$('#layoutMode').onchange=e=>applyLayoutMode(e.target.value);$('#soundAlerts').checked=localStorage.getItem('eocSoundAlerts')==='1';$('#soundAlerts').onchange=e=>localStorage.setItem('eocSoundAlerts',e.target.checked?'1':'0');
-$('#themeBtn').onclick=()=>setTheme(document.body.dataset.theme==='light'?'dark':'light');$('#exportBtn').onclick=exportJson;$('#printBtn').onclick=()=>window.print();$('#resetLayoutBtn').onclick=()=>{localStorage.removeItem('eocLayout');location.reload()};restorePreferences();applyLayoutMode($('#layoutMode').value);enablePanelDrag();refresh();resetTimer();
+$('#themeBtn').onclick=()=>setTheme(document.body.dataset.theme==='light'?'dark':'light');$('#exportBtn').onclick=exportJson;$('#printBtn').onclick=()=>window.print();$('#resetLayoutBtn').onclick=()=>{localStorage.removeItem('eocLayout');location.reload()};restorePreferences();applyLayoutMode($('#layoutMode').value);enablePanelDrag();setOutageView(document.querySelector("#outageView").value);refresh();resetTimer();
 
 /* Polished V3 header bridge */
 (() => {
