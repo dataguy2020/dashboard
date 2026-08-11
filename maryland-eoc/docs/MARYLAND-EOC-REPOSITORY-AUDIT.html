@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maryland EOC Dashboard 5.0.0 — Repository and MySQL Architecture Audit</title>
+<style>
+  @page { size: Letter; margin: .7in; }
+  :root { --navy:#102a43; --blue:#1769aa; --pale:#edf5fb; --ink:#17212b; --muted:#536575; --line:#cad6df; --red:#a61b1b; --amber:#9a5b00; --green:#176b43; }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--ink); background:#fff; font:10.5pt/1.48 Arial, Helvetica, sans-serif; }
+  h1,h2,h3 { color:var(--navy); line-height:1.18; break-after:avoid; }
+  h1 { margin:0 0 12px; font-size:27pt; }
+  h2 { margin:25px 0 10px; padding-bottom:5px; border-bottom:2px solid var(--blue); font-size:17pt; }
+  h3 { margin:16px 0 6px; font-size:12.5pt; }
+  p { margin:6px 0 10px; }
+  ul,ol { margin:6px 0 12px; padding-left:22px; }
+  li { margin:3px 0; }
+  code { font:9pt Consolas, monospace; color:#243b53; overflow-wrap:anywhere; }
+  a { color:var(--blue); text-decoration:none; }
+  table { width:100%; border-collapse:collapse; margin:10px 0 16px; font-size:9.2pt; }
+  th,td { padding:7px 8px; border:1px solid var(--line); vertical-align:top; text-align:left; }
+  th { color:#fff; background:var(--navy); }
+  tr:nth-child(even) td { background:#f7fafc; }
+  .cover { min-height:8.2in; display:flex; flex-direction:column; justify-content:center; page-break-after:always; }
+  .eyebrow { color:var(--blue); font-size:11pt; font-weight:bold; letter-spacing:.12em; text-transform:uppercase; }
+  .subtitle { max-width:6.7in; color:var(--muted); font-size:15pt; }
+  .meta { margin-top:40px; padding:14px 18px; border-left:5px solid var(--blue); background:var(--pale); }
+  .callout { margin:12px 0; padding:10px 13px; border-left:4px solid var(--blue); background:var(--pale); break-inside:avoid; }
+  .critical { border-left-color:var(--red); background:#fff1f1; }
+  .warning { border-left-color:var(--amber); background:#fff8e8; }
+  .good { border-left-color:var(--green); background:#eefaf4; }
+  .priority { display:inline-block; min-width:54px; margin-right:6px; padding:2px 7px; border-radius:10px; color:#fff; font-size:8pt; font-weight:bold; text-align:center; }
+  .p0 { background:var(--red); } .p1 { background:var(--amber); } .p2 { background:var(--blue); }
+  .toc a { color:var(--ink); }
+  .small { color:var(--muted); font-size:9pt; }
+  .page-break { page-break-before:always; }
+  .avoid { break-inside:avoid; }
+  footer { margin-top:28px; padding-top:8px; border-top:1px solid var(--line); color:var(--muted); font-size:8.5pt; }
+</style>
+</head>
+<body>
+<section class="cover">
+  <div class="eyebrow">Technical assessment</div>
+  <h1>Maryland EOC Dashboard 5.0.0</h1>
+  <p class="subtitle">Repository, PHP application, MySQL schema, API, security, performance, usability, accessibility, testing, deployment, and documentation audit</p>
+  <div class="meta">
+    <p><strong>Assessment date:</strong> August 1, 2026</p>
+    <p><strong>Scope:</strong> Entire available repository and configured MySQL schema, with detailed focus on tables used by the EOC dashboards.</p>
+    <p><strong>Method:</strong> Read-only source inspection, PHP syntax validation, and read-only MySQL metadata/index inspection.</p>
+    <p><strong>Change status:</strong> No application files or database objects were modified during the audit.</p>
+  </div>
+</section>
+
+<h2>Executive summary</h2>
+<p>The dashboard delivers substantial operational capability in a compact codebase, including current and historical power outages, aviation, weather alerts, rivers, road closures, news, fuel prices, Leaflet layers, and mobile navigation. Prepared statements are used for user-controlled values, the statewide API generally returns generic errors, and the responsive layout has a solid foundation.</p>
+<p>The primary risks are architectural concentration, duplicated and overridden JavaScript, inconsistent statewide and county implementations, avoidable database and map workload, incomplete deployment validation, missing schema migrations, and insufficient testing and accessibility coverage.</p>
+
+<div class="callout critical"><strong>Immediate attention:</strong> The Anne Arundel API refers to table names absent from the current schema and returns raw exception details to clients. The air-quality endpoint queries a nonexistent table. ZIP boundary geometry is unnecessarily transferred and rebuilt during routine refreshes.</div>
+
+<h3>Top priorities</h3>
+<ol>
+  <li>Fix the Anne Arundel schema mismatch and remove public exception details.</li>
+  <li>Separate static map geometry from frequently refreshed operational metrics.</li>
+  <li>Introduce version-controlled schema migrations and rationalize indexes.</li>
+  <li>Consolidate PHP data access and remove duplicate JavaScript implementations.</li>
+  <li>Adopt resource-specific caching, structured errors, request IDs, and feed freshness metadata.</li>
+  <li>Add security headers, least-privilege database grants, and a clear authentication decision.</li>
+  <li>Build automated API, database, browser, mobile, and accessibility tests.</li>
+  <li>Move to atomic, health-checked deployments and align documentation with CI behavior.</li>
+</ol>
+
+<h2>Priority findings</h2>
+<table>
+  <thead><tr><th>Priority</th><th>Finding</th><th>Impact</th><th>Recommended response</th></tr></thead>
+  <tbody>
+    <tr><td><span class="priority p0">P0</span></td><td>Anne Arundel API uses obsolete/missing ZIP, airport, and road table names.</td><td>Feeds appear empty or unavailable despite valid current-schema data.</td><td>Use shared repositories and canonical current tables.</td></tr>
+    <tr><td><span class="priority p0">P0</span></td><td>County API returns raw exception messages.</td><td>Potential database and internal implementation disclosure.</td><td>Return generic errors with a request ID; log internal details.</td></tr>
+    <tr><td><span class="priority p0">P0</span></td><td><code>api/air.php</code> queries absent <code>purpleair_measurements</code>.</td><td>AQI requests fail with HTTP 500.</td><td>Provision through a migration or disable via explicit capability configuration.</td></tr>
+    <tr><td><span class="priority p1">P1</span></td><td>ZIP geometry is joined, decoded, transferred, and recreated on refresh.</td><td>Excess database I/O, bandwidth, JSON parsing, and Leaflet rendering.</td><td>Serve versioned static simplified geometry and refresh only metrics.</td></tr>
+    <tr><td><span class="priority p1">P1</span></td><td>Global <code>no-store</code> plus timestamp cache busting.</td><td>Prevents browser, proxy, and conditional caching for all resources.</td><td>Define TTL/ETag policy by endpoint and data volatility.</td></tr>
+    <tr><td><span class="priority p1">P1</span></td><td>Duplicate JS function declarations override earlier behavior.</td><td>Source-order coupling, dead code, regressions, and difficult testing.</td><td>Split into modules and retain one implementation per operation.</td></tr>
+    <tr><td><span class="priority p1">P1</span></td><td>No committed schema or migrations.</td><td>Environment drift and non-reproducible deployments.</td><td>Commit forward-only migrations; ignore dumps rather than all SQL.</td></tr>
+    <tr><td><span class="priority p1">P1</span></td><td>CI documentation promises checks and steps not present in the pipeline.</td><td>False deployment assurance and unverified releases.</td><td>Add documented checks or correct documentation immediately.</td></tr>
+  </tbody>
+</table>
+
+<h2>Architecture and PHP organization</h2>
+<p>The browser application is concentrated in a roughly 98 KB JavaScript file. It owns API access, global state, Leaflet maps, charts, modal behavior, filters, refresh scheduling, mobile navigation, and incident scoring. Multiple functions—including outage loading, ZIP rendering, history rendering, and historical playback—are declared more than once, with later version blocks overriding earlier declarations.</p>
+<p>PHP organization is similarly inconsistent. Some endpoints are readable and documented, while outage endpoints are compressed into single lines. The statewide and Anne Arundel dashboards implement separate database discovery, error handling, API formats, and frontend patterns.</p>
+<div class="callout"><strong>Target architecture:</strong> A single application bootstrap; PSR-4 services; typed request validation; repositories per operational feed; shared response/error middleware; separate statewide and county presentation controllers; frontend modules for API, state, map layers, panels, charts, and accessibility.</div>
+<p>Suggested structure:</p>
+<pre><code>public/
+  index.php
+  api/index.php
+src/
+  Http/
+  Application/
+  Repository/
+  Domain/
+  Infrastructure/
+assets/js/
+  api.js
+  store.js
+  map/
+  panels/
+database/migrations/
+tests/</code></pre>
+
+<h2>Database access, schema, and SQL performance</h2>
+<h3>Scope and least privilege</h3>
+<p>The configured database includes EOC data alongside authentication, Disney, federal vote, and unrelated datasets. A user granted <code>SELECT ON database.*</code> can read far more than the dashboard requires, including user password hashes and audit information. Use a dedicated EOC schema or explicit grants/views limited to required columns and tables.</p>
+
+<h3>Index findings</h3>
+<ul>
+  <li><code>md_power_outages_zip_current</code> has three indexes on <code>observed_at</code>, two on <code>zip_code</code>, and other prefix-equivalent indexes.</li>
+  <li><code>md_power_outages_zip_history</code> duplicates both <code>observed_at</code> and <code>(zip_code, observed_at)</code> indexes.</li>
+  <li><code>md_zip_code_shapes</code> duplicates <code>(center_latitude, center_longitude)</code>.</li>
+  <li><code>weather_alerts</code> has only its primary key despite active-alert filtering and ordering by time/status fields.</li>
+  <li><code>usa_state_gas_prices</code> lacks an efficient <code>(state_code, price_date)</code> access path and queries use an avoidable <code>OR</code>.</li>
+</ul>
+<p>Before dropping or adding indexes, capture representative queries and use <code>EXPLAIN ANALYZE</code>. Remove confirmed duplicate indexes to reduce ingestion cost and buffer-pool pressure.</p>
+
+<h3>Non-sargable expressions</h3>
+<p>Regular expressions and functions are applied to indexed identifiers and timestamps, including ZIP validation, <code>UPPER(TRIM())</code> airport joins, <code>LOWER(AREA)</code>, <code>COALESCE</code> over river timestamps, and <code>STR_TO_DATE</code> for news. Normalize these fields during ingestion and query canonical indexed columns.</p>
+
+<h3>Oversized current-state storage</h3>
+<p><code>md_nwps_stageflow_current</code> occupies approximately 133 MB for about 198 rows because it retains a <code>LONGTEXT raw_json</code> payload. Keep operational columns in the current table and move raw payloads to compressed archival storage or a separate content-addressed table with retention.</p>
+
+<h3>History queries</h3>
+<p>Outage history loads all grouped results and downsamples in PHP after the database has performed the full work. Use range-dependent SQL time buckets or rollup tables, preserving operational peaks. River history loads seven days for all gauges and keeps only 24 rows per gauge in PHP; a window function can constrain this in SQL.</p>
+
+<h3>Schema lifecycle</h3>
+<p>No SQL schema or migration files are committed, and <code>*.sql</code> is globally ignored. Commit sanitized migrations, required views, indexes, retention policies, and reference-data procedures. Continue excluding database dumps and secrets.</p>
+
+<h2>API design and caching</h2>
+<ul>
+  <li>Standardize all endpoints—including radar, health, and county—on one response and error contract.</li>
+  <li>Introduce <code>/api/v1</code> and publish an OpenAPI description.</li>
+  <li>Return <code>400</code> for invalid parameters instead of silently changing them.</li>
+  <li>Include per-feed timestamps, <code>age_seconds</code>, and explicit <code>fresh</code>, <code>stale</code>, or <code>unavailable</code> status.</li>
+  <li>Add pagination or limits to potentially growing history, advisory, and news responses.</li>
+  <li>Avoid global <code>JSON_NUMERIC_CHECK</code>; explicitly cast numeric response fields.</li>
+  <li>Prevent overlapping refreshes with an abort controller or refresh lock.</li>
+</ul>
+<table>
+  <thead><tr><th>Resource</th><th>Suggested cache behavior</th></tr></thead>
+  <tbody>
+    <tr><td>Current operational metrics</td><td>15–60 seconds plus <code>stale-while-revalidate</code></td></tr>
+    <tr><td>FAA, news, and bounded history</td><td>1–10 minutes, depending on source cadence</td></tr>
+    <tr><td>Static ZIP/county geometry</td><td>Versioned URL, long-lived immutable cache</td></tr>
+    <tr><td>Health/readiness</td><td><code>no-store</code></td></tr>
+  </tbody>
+</table>
+
+<h2>Security</h2>
+<ul>
+  <li>Move secrets outside the document root or inject them using controlled environment/secret management.</li>
+  <li>Use a read-only account with explicit EOC table/view grants.</li>
+  <li>Add CSP, HSTS, <code>X-Content-Type-Options</code>, <code>Referrer-Policy</code>, and restrictive <code>Permissions-Policy</code>.</li>
+  <li>Self-host pinned Leaflet and Chart.js files or add Subresource Integrity and a matching CSP.</li>
+  <li>Remove generated inline <code>onclick</code> handlers and use delegated event listeners.</li>
+  <li>Decide explicitly whether the operational dashboard requires authentication. RBAC tables exist but are not used by either dashboard.</li>
+  <li>Add nginx rate limiting and request/runtime limits.</li>
+  <li>Validate ingested external URLs before emitting them as links.</li>
+  <li>Remove the editor swap file <code>aacounty/.config.php.swp</code> after verifying it contains nothing needed.</li>
+</ul>
+
+<h2>Error handling, logging, and observability</h2>
+<p>Replace plain text <code>error_log()</code> entries and silently swallowed exceptions with centralized structured logging. Generate an <code>X-Request-ID</code> and log endpoint, duration, database timing, feed, exception class, deployment version, and request ID. Responses should distinguish a genuinely empty feed from an unavailable or stale feed.</p>
+<p>Create separate liveness and readiness checks. Readiness should verify database access, required objects, and critical feed freshness without exposing sensitive deployment metadata. Track latency, errors, payload size, feed age, refresh failure, and database connection/query metrics.</p>
+
+<h2>Leaflet and browser performance</h2>
+<ul>
+  <li>Keep map objects keyed by stable IDs and update only changed markers/features instead of clearing every layer.</li>
+  <li>Load optional AQI and history data only when requested.</li>
+  <li>Host a pinned local Maryland county boundary file rather than repeatedly fetching an unversioned GitHub resource.</li>
+  <li>Delay creation of the hidden secondary air-quality map until it is visible.</li>
+  <li>Use canvas rendering or clustering if point layers grow.</li>
+  <li>Pause refresh and animation while the document is hidden.</li>
+  <li>Debounce filters and timeline requests; avoid overlapping asynchronous interval callbacks.</li>
+  <li>Cache date/time formatter instances.</li>
+  <li>Replace the hard-coded Eastern <code>-04:00</code> offset with timezone-aware timestamp handling because winter observations require <code>-05:00</code>.</li>
+</ul>
+
+<h2>Mobile usability</h2>
+<p>The mobile dock, large controls, bottom-sheet modals, scrollable panels, and use of dynamic viewport units are good foundations. Remaining work includes consolidating conflicting appended media rules, accommodating the soft keyboard and enlarged text, and providing mobile access to settings hidden from the command bar.</p>
+<ul>
+  <li>Expose global search, auto-refresh, interval, theme, and status through a mobile settings view.</li>
+  <li>Retain timeline range and selected timestamp context on mobile.</li>
+  <li>Increase 8–10 px operational text.</li>
+  <li>Verify safe-area layout and dock height on notched devices.</li>
+  <li>Test at 320 px, landscape, tablet split-screen, browser zoom 200%, and large system text.</li>
+</ul>
+
+<h2>Accessibility</h2>
+<ul>
+  <li>Provide a structured textual/list equivalent for map features and visible layers.</li>
+  <li>Make selectable table rows keyboard operable; implement sortable header buttons with <code>aria-sort</code>.</li>
+  <li>Implement proper tabs with <code>role="tab"</code>, <code>aria-selected</code>, <code>aria-controls</code>, and tab panels.</li>
+  <li>For modals, move focus on open, trap focus, support Escape, and restore focus to the opener.</li>
+  <li>Add names and <code>aria-expanded</code> to collapse controls.</li>
+  <li>Label symbol-only timeline and map buttons.</li>
+  <li>Use persistent labels instead of placeholders alone.</li>
+  <li>Do not rely solely on color for operational severity or choropleth meaning.</li>
+  <li>Provide table/text alternatives for charts.</li>
+  <li>Add a skip link, a primary heading, consistent visible focus, and <code>prefers-reduced-motion</code> support.</li>
+</ul>
+<p>Target WCAG 2.2 AA, combining automated axe checks with keyboard and screen-reader testing.</p>
+
+<h2>Testing strategy</h2>
+<table>
+  <thead><tr><th>Layer</th><th>Recommended coverage</th></tr></thead>
+  <tbody>
+    <tr><td>PHP unit tests</td><td>Validation, transformation, freshness status, aggregation, and incident scoring.</td></tr>
+    <tr><td>Database integration</td><td>Disposable MariaDB, migrations, repository queries, empty/stale/error cases, and representative volumes.</td></tr>
+    <tr><td>API contract</td><td>Response schema, status codes, parameter bounds, unavailable feeds, and error IDs.</td></tr>
+    <tr><td>JavaScript</td><td>Formatting, filtering, state transitions, range selection, and layer updates.</td></tr>
+    <tr><td>Browser</td><td>Playwright desktop/mobile flows, timeline, modals, refresh failures, and layers.</td></tr>
+    <tr><td>Accessibility</td><td>axe-core plus manual keyboard and screen-reader checks.</td></tr>
+    <tr><td>Performance</td><td>SQL <code>EXPLAIN ANALYZE</code>, payload budgets, map update time, and long-range history.</td></tr>
+  </tbody>
+</table>
+<p>Add PHPStan or Psalm, PHP-CS-Fixer, ESLint, Stylelint, dependency audits, and test execution to CI.</p>
+
+<h2>Deployment and operations</h2>
+<p>The deployment guide states that the pipeline checks JavaScript, writes <code>version.json</code>, verifies production health, and supports associated metadata. The actual GitLab pipeline only runs PHP syntax checks and synchronizes files. This mismatch should be treated as an operational defect.</p>
+<ul>
+  <li>Build and test one immutable release artifact, then deploy that exact artifact.</li>
+  <li>Use release directories and an atomic <code>current</code> symlink rather than synchronizing the live directory.</li>
+  <li>Run pre-switch and post-switch readiness checks, automatically rolling back on failure.</li>
+  <li>Run migrations as a separate guarded step with compatibility rules.</li>
+  <li>Resolve rollback exclusions: deployment preserves top-level <code>logs/cache/tmp</code>, while rollback excludes <code>storage/...</code>.</li>
+  <li>Avoid hard-coded personal usernames and deployment paths in reusable documentation.</li>
+  <li>Back up and restore the database independently; filesystem release copies do not protect operational data.</li>
+</ul>
+
+<h2>Documentation improvements</h2>
+<p>The current architecture and configuration documents are too brief to reproduce, secure, or operate the system reliably. Add:</p>
+<ul>
+  <li>Component and data-flow diagrams.</li>
+  <li>Required table/view and column contracts.</li>
+  <li>Migration, retention, backup, restore, and disaster-recovery procedures.</li>
+  <li>Feed freshness SLAs and degraded-state behavior.</li>
+  <li>OpenAPI documentation and sample responses.</li>
+  <li>Local development and test setup.</li>
+  <li>Security boundary and threat-model notes.</li>
+  <li>Map provider terms, quotas, attribution, and fallback behavior.</li>
+  <li>Accessibility and browser support statements.</li>
+  <li>Runbooks for stale feeds, database failure, CDN failure, and rollback.</li>
+</ul>
+
+<h2>Recommended delivery roadmap</h2>
+<table>
+  <thead><tr><th>Phase</th><th>Objectives</th><th>Expected result</th></tr></thead>
+  <tbody>
+    <tr><td>1 — Stabilize</td><td>County schema correction, safe errors, AQI capability handling, request IDs, feed status.</td><td>Known failures become visible, secure, and recoverable.</td></tr>
+    <tr><td>2 — Performance</td><td>Static geometry, metric-only refreshes, cache policy, SQL bucketing, index cleanup.</td><td>Lower database, network, and browser load.</td></tr>
+    <tr><td>3 — Refactor</td><td>Shared PHP repositories/services, frontend modules, removal of overridden/dead code.</td><td>Maintainable and testable application boundaries.</td></tr>
+    <tr><td>4 — Quality</td><td>Migrations, unit/integration/browser/accessibility tests, static analysis.</td><td>Reproducible environments and safer releases.</td></tr>
+    <tr><td>5 — Operations</td><td>Atomic deployment, readiness checks, rollback automation, monitoring and runbooks.</td><td>Predictable production delivery and recovery.</td></tr>
+  </tbody>
+</table>
+
+<h2>Evidence references</h2>
+<ul class="small">
+  <li><code>assets/dashboard.js</code>: global API cache busting around line 126; layer recreation around 129; repeated county boundary fetch around 185; duplicate version 5 outage functions around 540.</li>
+  <li><code>config.example.php</code>: PDO configuration and global no-store response policy around lines 19–69.</li>
+  <li><code>api/outages_zip.php</code>: geometry join and GeoJSON construction around lines 4–8.</li>
+  <li><code>api/alerts_data.php</code>: dynamic schema discovery and active alert query around lines 15–85.</li>
+  <li><code>api/metar.php</code>: function-wrapped OR join around lines 49–60.</li>
+  <li><code>api/rivers.php</code>: seven-day history fetch and PHP truncation around lines 50–77.</li>
+  <li><code>aacounty/api/dashboard.php</code>: obsolete schema candidates around lines 21–35 and exception disclosure at line 49.</li>
+  <li><code>.gitlab-ci.yml</code>: PHP-only validation and direct rsync deployment.</li>
+  <li><code>docs/DEPLOYMENT.md</code>: documented JavaScript checks, build metadata, and health verification absent from CI.</li>
+</ul>
+
+<footer>Maryland EOC Dashboard 5.0.0 technical audit · Generated August 1, 2026 · Read-only assessment</footer>
+</body>
+</html>

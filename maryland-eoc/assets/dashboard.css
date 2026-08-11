@@ -1,0 +1,272 @@
+:root{--bg:#071018;--panel:rgba(10,20,29,.94);--panel2:#101d28;--text:#edf5fb;--muted:#9fb0bf;--line:#2a3a48;--accent:#47a7ff;--accent-soft:rgba(71,167,255,.12);--danger:#ff625f;--warning:#ffb23d;--good:#42cf89;--shadow:0 12px 35px rgba(0,0,0,.45)}*{box-sizing:border-box}html,body{height:100%;margin:0}body{font:14px/1.4 Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}button,input,select{font:inherit;color:inherit;background:#111f2b;border:1px solid var(--line);border-radius:7px;padding:7px 9px}button{cursor:pointer}button:hover{border-color:var(--accent)}.command-bar{height:58px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 14px;background:rgba(5,13,20,.96);border-bottom:1px solid var(--line);position:relative;z-index:1000}.brand{display:flex;align-items:center;gap:9px}.brand strong{font-size:19px}.brand span{padding:3px 7px;border-radius:10px;background:var(--accent);color:#071018;font-size:10px;font-weight:800}.command-status,.command-actions{display:flex;align-items:center;gap:8px}.command-status{color:var(--muted);font-size:12px}.live-dot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px rgba(66,207,137,.13)}#globalSearch{width:210px}.cop-shell{position:relative;height:calc(100vh - 58px)}.map-stage,#map{position:absolute;inset:0}.map-title{position:absolute;z-index:500;top:14px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;padding:8px 15px;border:1px solid var(--line);border-radius:9px;background:var(--panel);box-shadow:var(--shadow);pointer-events:none}.map-title span{color:var(--muted);font-size:11px}.map-home{position:absolute;z-index:500;top:14px;left:370px}.floating-panel{position:absolute;z-index:600;top:14px;bottom:82px;width:340px;background:var(--panel);border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow);backdrop-filter:blur(12px);overflow:hidden;transition:width .25s,transform .25s}.left-panel{left:14px}.right-panel{right:14px}.float-head{height:43px;display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--line);background:rgba(18,32,43,.9)}.float-collapse{padding:3px 9px}.float-body{height:calc(100% - 43px);overflow:auto;padding:10px}.floating-panel.collapsed{width:45px}.floating-panel.collapsed .float-head strong,.floating-panel.collapsed .float-body{display:none}.incident-summary{border:1px solid var(--line);border-radius:9px;padding:10px;background:rgba(16,29,40,.78)}h2,h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em}.risk-state{display:inline-block;padding:4px 8px;border-radius:12px;background:var(--warning);color:#111;font-weight:900;font-size:11px}.risk-state.normal{background:var(--good)}.risk-state.high{background:var(--danger);color:white}.incident-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px}.incident-row:last-child{border:0}.kpis{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px 0}.kpis article{padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}.kpis span,.kpis small{display:block;color:var(--muted);font-size:9px;text-transform:uppercase}.kpis strong{font-size:20px}.section-head{display:flex;justify-content:space-between;align-items:center}.snapshot-time,.selection-card{padding:8px;margin:7px 0;border:1px solid var(--line);border-radius:7px;background:var(--panel2);font-size:11px}.snapshot-time span{display:block;color:var(--muted)}.table-wrap{max-height:260px;overflow:auto;margin-top:7px}table{width:100%;border-collapse:collapse;font-size:11px}th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line)}tr{cursor:pointer}tr:hover,tr.selected{background:rgba(71,167,255,.14)}.layer-manager{display:grid;gap:5px}.layer-manager label{display:flex;gap:8px;padding:7px;border:1px solid var(--line);border-radius:7px;background:var(--panel2)}.tab-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:10px 0}.tab-buttons button.active{background:var(--accent);color:#071018;font-weight:800}.tab-pane{display:none}.tab-pane.active{display:block}.tab-pane>input,.tab-pane>select{width:100%;margin-bottom:6px}.stack{display:grid;gap:7px;margin-top:7px}.item{padding:9px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:7px;background:var(--panel2)}.item summary{cursor:pointer}.item strong,.item small{display:block}.item small{color:var(--muted);font-size:10px}.badge,.faa-status,.airport-advisory-badge{display:inline-block;margin-right:5px;padding:2px 5px;border-radius:8px;background:var(--good);color:#071018;font-size:9px;font-weight:900}.badge.warn,.faa-status.upcoming{background:var(--warning)}.badge.danger{background:var(--danger);color:white}.raw,.alert-detail,.faa-detail,.news-detail{margin-top:7px;padding-top:7px;border-top:1px solid var(--line);font-size:11px}.timeline-console{position:absolute;z-index:700;left:50%;bottom:14px;transform:translateX(-50%);width:min(780px,calc(100% - 760px));display:grid;grid-template-columns:auto auto auto 1fr auto auto;align-items:center;gap:7px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);box-shadow:var(--shadow)}#timelineSlider{width:100%;padding:0}#timelineTimestamp{min-width:150px;color:var(--muted);font-size:11px}.operational-map-legend{min-width:175px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);box-shadow:var(--shadow);font-size:10px}.legend-title{font-weight:900}.legend-section{display:grid;gap:3px;margin-top:6px}.legend-section span{display:flex;align-items:center;gap:5px}.legend-swatch{width:17px;height:9px;border:1px solid white}.legend-dot,.legend-aqi{width:10px;height:10px;border-radius:50%;border:1px solid white}.legend-dot.vfr{background:#35d07f}.legend-dot.mvfr{background:#4aa3ff}.legend-dot.ifr{background:#ff5d6c}.legend-dot.lifr{background:#c76cff}.legend-dot.unk{background:#8b98a8}.legend-faa{background:#ffb020;color:#111;padding:1px 3px}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel2);color:var(--text)}.rich-popup{min-width:230px}.rich-popup h3{font-size:14px;text-transform:none}.rich-popup-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}.rich-popup-grid span{padding:5px;border-radius:5px;background:rgba(255,255,255,.06)}.toast-region{position:fixed;z-index:2000;top:70px;left:50%;transform:translateX(-50%)}.toast{opacity:0;transition:.2s;padding:9px 13px;border-radius:8px;background:var(--panel2);box-shadow:var(--shadow)}.toast.show{opacity:1}.hidden-support{position:absolute;left:-99999px;width:500px;height:400px}.global-hidden{display:none!important}body[data-theme="light"]{--bg:#e8eef4;--panel:rgba(255,255,255,.95);--panel2:#f4f7fa;--text:#162535;--muted:#52677a;--line:#afbecb;--accent:#1269b0;--accent-soft:rgba(18,105,176,.12);--shadow:0 12px 32px rgba(36,52,71,.22)}body[data-theme="light"] .command-bar{background:rgba(248,251,253,.97)}body[data-theme="light"] button,body[data-theme="light"] input,body[data-theme="light"] select{background:#fff}body[data-theme="light"] .float-head{background:rgba(238,244,249,.96)}body[data-theme="light"] .incident-summary{background:rgba(255,255,255,.82)}body[data-theme="light"] .rich-popup-grid span,body[data-theme="light"] .faa-delay-grid span,body[data-theme="light"] .aviation-metrics span,body[data-theme="light"] .county-detail-grid>span,body[data-theme="light"] .river-metrics span,body[data-theme="light"] .river-times span,body[data-theme="light"] .road-metrics span,body[data-theme="light"] .road-times span,body[data-theme="light"] .gas-current-grid article,body[data-theme="light"] .outage-current-grid article{background:rgba(18,105,176,.055)}body[data-theme="light"] .faa-raw pre,body[data-theme="light"] .aviation-raw pre{background:rgba(22,37,53,.06)}.mobile-open{}#mobilePanelsBtn{display:none}@media(max-width:1100px){.right-panel{transform:translateX(calc(100% + 20px))}.right-panel.mobile-open{transform:none}.timeline-console{width:calc(100% - 390px);left:auto;right:14px;transform:none}.map-home{left:auto;right:14px}#mobilePanelsBtn{display:inline-block}}@media(max-width:760px){body{overflow:auto}.command-bar{height:auto;min-height:58px;flex-wrap:wrap}.command-status{display:none}.command-actions{width:100%;flex-wrap:wrap}.command-actions #globalSearch{flex:1}.cop-shell{height:calc(100vh - 106px)}.floating-panel{top:8px;bottom:76px;width:calc(100% - 16px);transform:translateX(calc(-100% - 20px))}.left-panel{left:8px}.left-panel.mobile-open{transform:none}.right-panel{right:8px;transform:translateX(calc(100% + 20px))}.right-panel.mobile-open{transform:none}.timeline-console{left:8px;right:8px;bottom:8px;width:auto;grid-template-columns:auto auto 1fr auto;transform:none}.timeline-console select:first-of-type,#timelineTimestamp{display:none}.map-title{top:8px;max-width:70%;text-align:center}.map-home{top:8px;right:8px}.operational-map-legend{display:none!important}}
+
+/* Operational map marker icons */
+.airport-map-icon,
+.faa-map-icon {
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.airport-map-icon {
+  z-index: 650 !important;
+}
+
+.airport-pin {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  border-radius: 50% 50% 50% 8px;
+  transform: rotate(-45deg);
+  box-shadow: 0 2px 8px rgba(0,0,0,.65);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgba(0,0,0,.75);
+  white-space: nowrap;
+}
+
+.airport-pin::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(255,255,255,.4);
+  border-radius: inherit;
+}
+
+.airport-pin.vfr,
+.airport-pin > * { }
+
+.airport-pin.vfr { background: #178a4e; }
+.airport-pin.mvfr { background: #1875d1; }
+.airport-pin.ifr { background: #c82f3e; }
+.airport-pin.lifr { background: #8f36bd; }
+.airport-pin.unk,
+.airport-pin.unknown,
+.airport-pin.undefined { background: #657382; }
+
+/* Keep the station text upright inside the rotated pin. */
+.airport-pin {
+  text-indent: 0;
+}
+.airport-pin::after {
+  content: attr(data-label);
+}
+
+.faa-pin {
+  display: inline-flex;
+  min-width: 42px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border: 2px solid #fff;
+  border-radius: 12px;
+  background: #ffb020;
+  color: #111;
+  box-shadow: 0 2px 8px rgba(0,0,0,.65);
+  font-size: 9px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+body[data-theme="light"] .airport-pin,
+body[data-theme="light"] .faa-pin {
+  border-color: #fff;
+  box-shadow: 0 2px 7px rgba(27,43,58,.45);
+}
+.airport-pin-label {
+  position: relative;
+  z-index: 1;
+  display: block;
+  transform: rotate(45deg);
+}
+
+/* Keep Leaflet controls clear of the floating dashboard panels. */
+#map .leaflet-top.leaflet-right{top:58px;right:370px}
+#map .leaflet-control-zoom{margin:0}
+@media(max-width:1100px){#map .leaflet-top.leaflet-right{top:58px;right:14px}}
+@media(max-width:760px){#map .leaflet-top.leaflet-right{top:62px;right:8px}}
+
+
+/* Version 4.0.7 — FAA delay data and version-label corrections */
+.faa-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.faa-section-head h3{margin-bottom:2px}.faa-section-head small{color:var(--muted);font-size:10px}.faa-controls{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}.faa-controls input{grid-column:1/-1;width:100%}.faa-controls select{width:100%}.faa-stack{max-height:520px;overflow:auto;padding-right:2px}.faa-card{border-left-width:4px}.faa-card.severity-high{border-left-color:var(--danger)}.faa-card.severity-moderate{border-left-color:var(--warning)}.faa-card.severity-info{border-left-color:var(--accent)}.faa-card:focus{outline:2px solid var(--accent);outline-offset:1px}.faa-card-top,.faa-card-actions{display:flex;align-items:center;justify-content:space-between;gap:7px}.faa-severity{display:inline-block;padding:2px 6px;border-radius:9px;font-size:9px;font-weight:900}.faa-severity.high{background:var(--danger);color:#fff}.faa-severity.moderate{background:var(--warning);color:#111}.faa-severity.info{background:var(--accent);color:#071018}.faa-title{margin-top:7px;font-size:13px}.faa-title span{display:inline-block;min-width:34px}.faa-airport-name{margin-top:2px}.faa-reason{margin:8px 0;font-size:11px;line-height:1.4}.faa-delay-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}.faa-delay-grid span{padding:6px;border-radius:6px;background:rgba(255,255,255,.045);font-size:10px}.faa-delay-grid b{display:block;color:var(--muted);font-size:8px;text-transform:uppercase}.faa-card-actions button{flex:1;padding:5px 7px;font-size:10px}.faa-countdown{color:var(--muted);font-size:10px}.faa-popup-row{display:flex;width:100%;flex-direction:column;align-items:flex-start;margin:4px 0;padding:6px;text-align:left;background:rgba(255,255,255,.06)}.faa-popup-row span{font-size:10px;color:var(--muted)}.modal[hidden]{display:none}.modal{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:18px}.modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}.modal-card{position:relative;width:min(680px,100%);max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel2);box-shadow:var(--shadow)}.modal-head,.modal-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border-bottom:1px solid var(--line)}.modal-head h2{margin:3px 0 0;font-size:18px;text-transform:none}.modal-eyebrow{color:var(--accent);font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em}.modal-head button{font-size:23px;line-height:1;padding:3px 9px}.modal-body{padding:15px}.modal-actions{justify-content:flex-end;border-top:1px solid var(--line);border-bottom:0}.faa-modal-summary h3{margin:10px 0 3px;font-size:18px;text-transform:none}.faa-modal-summary p{margin:0;color:var(--muted)}.faa-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}.faa-detail-grid div{padding:10px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.035)}.faa-detail-grid dt{color:var(--muted);font-size:9px;text-transform:uppercase}.faa-detail-grid dd{margin:4px 0 0;font-size:12px;line-height:1.4}.faa-modal-note{padding:10px;border-left:3px solid var(--warning);background:rgba(255,176,32,.08);font-size:10px;line-height:1.5}.modal-open{overflow:hidden}@media(max-width:760px){.faa-controls{grid-template-columns:1fr}.faa-controls input{grid-column:auto}.faa-detail-grid{grid-template-columns:1fr}.modal{padding:8px}.faa-card-actions{flex-direction:column}.faa-card-actions button{width:100%}}
+
+/* Version 4.1.0 — separate FAA current and historical areas */
+.faa-area-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}.faa-area-tabs button{padding:7px}.faa-area-tabs button.active{background:var(--accent);color:#071018;font-weight:900}.faa-status.cleared{background:#718096;color:#fff}.faa-status.historical-active{background:#7c3aed;color:#fff}.faa-history-time{color:var(--muted);font-size:10px}.faa-controls #faaHistoryRange{grid-column:1/-1}
+
+/* Version 4.1.1 — aviation card and airport-name presentation */
+.metar-item.aviation-card{border-left-width:4px;overflow:hidden}.aviation-card>summary{list-style:none}.aviation-card>summary::-webkit-details-marker{display:none}.aviation-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.aviation-status-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.airport-advisory-badge.none{background:var(--good);opacity:.82}.observation-age{color:var(--muted);font-size:9px}.airport-heading{display:flex;align-items:flex-start;gap:8px;margin:9px 0 4px}.airport-icon{font-size:17px;line-height:1.15}.airport-heading>span:last-child{display:grid;gap:1px;min-width:0}.airport-heading .station-code{display:block;font-size:16px;line-height:1.1}.airport-heading .airport-name{display:block;color:var(--text);font-size:11px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.aviation-detail{margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}.aviation-metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px}.aviation-metrics span{min-width:0;padding:7px;border-radius:6px;background:rgba(255,255,255,.045);font-size:10px;overflow-wrap:anywhere}.aviation-metrics b{display:block;margin-bottom:2px;color:var(--muted);font-size:8px;text-transform:uppercase;letter-spacing:.04em}.aviation-raw{margin-top:8px}.aviation-raw summary{cursor:pointer;color:var(--accent);font-size:10px;font-weight:800}.aviation-raw pre{margin:7px 0 0;padding:8px;border:1px solid var(--line);border-radius:6px;background:rgba(0,0,0,.18);white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}@media(max-width:760px){.aviation-metrics{grid-template-columns:1fr}.airport-heading .airport-name{font-size:12px}}
+
+
+/* Version 4.1.1.1 — county selection card formatting */
+.selection-card>strong,.selection-card>span,.selection-card>small{display:block}.selection-card>span{margin-top:2px}.selection-card>small{margin-top:2px;color:var(--muted)}
+.selection-card .county-detail-heading{display:flex;align-items:baseline;gap:5px;margin-bottom:7px}.selection-card .county-detail-heading strong{font-size:14px;line-height:1.2}.selection-card .county-detail-heading span{color:var(--muted);font-size:10px;text-transform:uppercase}.county-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.county-detail-grid>span{display:block;min-width:0;padding:7px;border-radius:6px;background:rgba(255,255,255,.045)}.county-detail-grid b,.county-detail-grid small{display:block}.county-detail-grid b{font-size:14px;line-height:1.2}.county-detail-grid small{margin-top:2px;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.03em}.county-detail-served{grid-column:1/-1}@media(max-width:760px){.county-detail-grid{grid-template-columns:1fr}.county-detail-served{grid-column:auto}}
+.outage-view-controls{display:flex;align-items:center;gap:6px}.outage-view-controls label{color:var(--muted);font-size:10px;text-transform:uppercase}.outage-view-controls select{min-width:92px}
+
+.data-source-map-copy span:nth-child(2)::before,.data-source-map-copy span:nth-child(4)::before{content:"";width:24px;height:24px;flex:0 0 24px;border-radius:5px;background-color:#fff;background-position:center;background-repeat:no-repeat;background-size:20px 20px}.data-source-map-copy span:nth-child(2)::before{background-image:url('logos/esri.svg')}.data-source-map-copy span:nth-child(4)::before{background-image:url('logos/rainviewer.svg')}
+
+/* Version 4.2.0 — complete FAA operational advisories and Zulu time */
+.faa-period{display:grid;gap:2px;margin:7px 0;padding:7px;border-left:3px solid var(--accent);background:rgba(70,210,255,.07);font-size:10px}.faa-period b{color:var(--muted);font-size:8px;text-transform:uppercase}.faa-extension{display:inline-block;margin-left:4px;padding:3px 6px;border-radius:9px;background:#64748b;color:#fff;font-size:8px;font-weight:900;text-transform:uppercase}.faa-extension.high{background:#ef4444}.faa-extension.medium{background:#f59e0b;color:#111}.faa-extension.low{background:#22c55e;color:#071018}.faa-delay-comparison{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}.faa-delay-comparison>div{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:7px;border:1px solid var(--line);border-radius:7px;background:rgba(255,255,255,.035)}.faa-delay-comparison b{grid-column:1/-1;color:var(--muted);font-size:8px;text-transform:uppercase}.faa-delay-comparison span{font-size:9px}.faa-delay-comparison .current{border-color:rgba(255,176,32,.55);background:rgba(255,176,32,.08)}.faa-detail-grid .wide{grid-column:1/-1}.faa-modal-section{margin:14px 0}.faa-modal-section h4{margin:0 0 7px;color:var(--accent);font-size:11px;text-transform:uppercase;letter-spacing:.05em}.faa-delay-table{display:grid;gap:2px}.faa-delay-table>div{display:grid;grid-template-columns:1.2fr repeat(3,1fr);gap:5px;padding:7px;border-radius:6px;background:rgba(255,255,255,.035);font-size:10px}.faa-delay-table>div:first-child{color:var(--muted);font-size:8px;text-transform:uppercase}.faa-delay-table .current{border-left:3px solid var(--warning);background:rgba(255,176,32,.08)}.faa-facilities{display:flex;flex-wrap:wrap;gap:5px}.faa-facilities span{padding:4px 7px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.05);font:9px ui-monospace,SFMono-Regular,Consolas,monospace}.faa-comments p{margin:0;padding:11px;border-left:3px solid var(--warning);background:rgba(255,176,32,.08);white-space:pre-wrap;line-height:1.55}.faa-raw summary{cursor:pointer;color:var(--accent);font-size:10px;font-weight:800}.faa-raw pre{padding:10px;border:1px solid var(--line);border-radius:7px;background:rgba(0,0,0,.22);white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}@media(max-width:760px){.faa-delay-comparison{grid-template-columns:1fr}.faa-detail-grid .wide{grid-column:auto}}
+
+/* Version 4.2.1 — ZIP outage overlay */
+.leaflet-overlay-pane path{transition:fill-opacity .15s ease,stroke-width .15s ease}
+.layer-manager label:has(#layerZipOutages){border-left:3px solid var(--accent);padding-left:7px}
+
+/* Version 4.2.1.1 — transparent, data-driven operational status */
+.risk-state.elevated{background:var(--warning);color:#111}
+.risk-state.emergency{background:#9b1c1c;color:#fff;box-shadow:0 0 0 3px rgba(255,98,95,.18)}
+.incident-meaning{margin:8px 0;color:var(--muted);font-size:11px;line-height:1.45}
+.incident-factors{margin:8px 0;padding:8px;border:1px solid rgba(255,178,61,.45);border-radius:7px;background:rgba(255,178,61,.08)}
+.incident-factors.clear{border-color:rgba(66,207,137,.42);background:rgba(66,207,137,.07)}
+.incident-factors>strong{display:block;margin-bottom:4px;font-size:9px;text-transform:uppercase;letter-spacing:.05em}
+.incident-factors ul{margin:0;padding-left:17px}
+.incident-factors li{margin:3px 0;font-size:11px;line-height:1.35}
+.incident-factors p{margin:0;font-size:11px;line-height:1.4}
+.incident-metrics{margin-top:5px}
+
+
+/* Version 4.2.3 — mobile-first command layout */
+.mobile-dock{display:none}
+@media(max-width:760px){
+  html,body{height:100%;min-height:100%;overflow:hidden}
+  body{padding-bottom:64px;background:var(--bg)}
+  .command-bar{height:58px;min-height:58px;flex-wrap:nowrap;padding:7px 10px;gap:8px}
+  .brand{min-width:0;gap:6px}
+  .brand strong{font-size:16px;white-space:nowrap}
+  .brand span{font-size:8px;padding:2px 5px}
+  .command-status{display:none}
+  .command-actions{width:auto;margin-left:auto;display:flex;flex-wrap:nowrap;gap:5px}
+  .command-actions #globalSearch,.command-actions label,.command-actions select,#themeBtn,#mobilePanelsBtn{display:none}
+  .command-actions button{min-width:44px;min-height:42px;padding:8px;font-size:0}
+  #refreshBtn::before{content:'↻';font-size:22px;line-height:1}#dataSourcesBtn::before{content:'ⓘ';font-size:20px;line-height:1}
+  .cop-shell{height:calc(100dvh - 122px);min-height:360px}
+  .map-stage{inset:0}
+  #map{inset:0}
+  .map-title{top:8px;left:50%;max-width:calc(100% - 112px);padding:6px 10px;border-radius:8px;text-align:center}
+  .map-title strong{font-size:11px;line-height:1.2}
+  .map-title span{display:none}
+  .map-home{top:8px;right:8px;min-height:40px;padding:7px 9px;font-size:11px}
+  #map .leaflet-top.leaflet-left{top:54px;left:4px}
+  #map .leaflet-top.leaflet-right{top:54px;right:4px}
+  #map .leaflet-bottom.leaflet-right{bottom:6px;right:5px}
+  .operational-map-legend{display:none!important}
+  .timeline-console{left:8px;right:8px;bottom:8px;width:auto;grid-template-columns:42px 48px 1fr 54px;gap:5px;padding:7px;transform:none;border-radius:9px}
+  .timeline-console button,.timeline-console select{min-height:40px;padding:6px;font-size:10px}
+  .timeline-console select:first-of-type,#timelineTimestamp{display:none}
+  #timelineSlider{min-width:0;height:40px}
+
+  .floating-panel{position:absolute;z-index:1100;inset:0;width:100%;height:100%;border:0;border-radius:0;background:var(--bg);box-shadow:none;backdrop-filter:none;transform:translateY(105%);transition:transform .22s ease;overflow:hidden}
+  .left-panel,.right-panel{left:0;right:0;top:0;bottom:0;transform:translateY(105%)}
+  .floating-panel.mobile-open{transform:translateY(0)}
+  .floating-panel.collapsed{width:100%}
+  .floating-panel.collapsed .float-head strong,.floating-panel.collapsed .float-body{display:initial}
+  .float-head{height:52px;padding:9px 12px;background:var(--panel2);position:sticky;top:0;z-index:2}
+  .float-head strong{font-size:15px}
+  .float-collapse{display:none}
+  .float-body{height:calc(100% - 52px);padding:10px 10px 30px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .incident-summary{padding:12px;border-radius:10px}
+  .incident-summary h2{font-size:11px}
+  .risk-state{font-size:12px;padding:6px 10px}
+  .incident-meaning,.incident-factors li,.incident-factors p{font-size:12px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpis article{min-height:76px;padding:11px}
+  .kpis article:first-child{grid-column:1/-1}
+  .kpis strong{font-size:24px}
+  .section-head{align-items:flex-end;gap:8px}
+  .section-head select{max-width:145px;min-height:42px}
+  .snapshot-time,.selection-card{padding:11px;font-size:12px}
+  #countyFilter,#clearCounty,.tab-pane>input,.tab-pane>select,.faa-controls input,.faa-controls select{min-height:44px;font-size:16px}
+  #clearCounty{width:100%;margin-top:6px}
+  .table-wrap{max-height:none;overflow-x:auto}
+  table{font-size:12px;min-width:350px}
+  th,td{padding:10px 7px}
+  .layer-manager{grid-template-columns:1fr 1fr;gap:8px}
+  .layer-manager h2{grid-column:1/-1}
+  .layer-manager label{min-height:52px;align-items:center;padding:10px;font-size:12px}
+  .layer-manager input{width:20px;height:20px;flex:0 0 auto}
+  .tab-buttons{position:sticky;top:-10px;z-index:3;margin:10px -10px;padding:8px 10px;background:var(--bg)}
+  .tab-buttons button{min-height:44px;font-size:12px}
+  .stack{gap:9px}
+  .item{padding:11px;font-size:12px}
+  .item small{font-size:11px}
+  .faa-card-actions{flex-direction:column}
+  .faa-card-actions button{width:100%;min-height:42px}
+  .aviation-metrics,.county-detail-grid,.faa-delay-comparison,.faa-detail-grid{grid-template-columns:1fr}
+  .county-detail-served,.faa-detail-grid .wide{grid-column:auto}
+  .modal{padding:0;align-items:end}
+  .modal-card{width:100%;max-height:92dvh;border-radius:14px 14px 0 0}
+  .modal-head,.modal-actions{padding:12px}
+  .modal-actions button{min-height:44px;flex:1}
+  .toast-region{top:66px;width:calc(100% - 20px)}
+  .toast{width:100%;text-align:center}
+  .mobile-dock{position:fixed;z-index:2500;left:0;right:0;bottom:0;height:64px;display:grid;grid-template-columns:repeat(4,1fr);padding:5px max(6px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));border-top:1px solid var(--line);background:rgba(5,13,20,.98);box-shadow:0 -8px 22px rgba(0,0,0,.35)}
+  body[data-theme="light"] .mobile-dock{background:rgba(248,251,253,.98)}
+  .mobile-dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;padding:3px;border:0;background:transparent;color:var(--muted);font-size:17px}
+  .mobile-dock button b{font-size:10px;line-height:1.15}
+  .mobile-dock button.active{color:var(--accent);background:rgba(71,167,255,.1)}
+  .mobile-dock button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+}
+@media(max-width:390px){
+  .brand strong{font-size:14px}
+  .brand span{display:none}
+  .kpis{grid-template-columns:1fr 1fr}
+  .layer-manager{grid-template-columns:1fr}
+  .layer-manager h2{grid-column:auto}
+}
+
+/* Version 4.2.3 — aviation time standardization */
+.aviation-time-stack{display:grid;gap:2px}.aviation-time-stack span:first-child{font-weight:800;color:var(--text)}.aviation-time-stack span:last-child,.aviation-local-time{display:block;margin-top:2px;color:var(--muted);font-size:9px;font-weight:500}.faa-period .aviation-local-time{margin-top:4px}
+
+
+/* Version 4.3.0 — Maryland NWPS river gauges */
+.layer-manager label:has(#layerRivers){border-left:3px solid #38bdf8;padding-left:7px}
+.legend-river{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;border:2px solid rgba(255,255,255,.8)}
+.legend-river.major,.river-pin.major,.river-status.major{background:#dc2626}.legend-river.minor,.river-pin.minor,.river-status.minor{background:#f59e0b;color:#111}.legend-river.normal,.river-pin.normal,.river-status.normal{background:#22c55e;color:#071018}.legend-river.unknown,.river-pin.unknown,.river-status.unknown{background:#64748b}
+.river-map-icon{background:transparent;border:0}.river-pin{display:flex;width:25px;height:25px;align-items:center;justify-content:center;border:2px solid #fff;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.5);color:#fff;font-size:17px;font-weight:900}
+.river-card{display:grid;gap:8px}.river-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.river-card-head>div{min-width:0}.river-card-head strong,.river-card-head small{display:block}.river-status{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:4px 7px;border-radius:10px;color:#fff;font-size:8px;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
+.river-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.river-metrics span{padding:7px;border-radius:7px;background:rgba(255,255,255,.04)}.river-metrics b,.river-metrics small{display:block}.river-metrics b{font-size:12px}.river-metrics small{margin-top:2px;font-size:8px;text-transform:uppercase;color:var(--muted)}
+.river-thresholds{display:flex;flex-wrap:wrap;gap:4px}.river-thresholds span{padding:3px 6px;border:1px solid var(--line);border-radius:9px;font-size:8px;color:var(--muted)}
+.river-popup .river-status{margin:6px 0;width:max-content}.river-stack{max-height:54vh;overflow-y:auto}
+@media(max-width:760px){.river-metrics{grid-template-columns:1fr}.river-stack{max-height:none;overflow:visible}}
+
+/* Version 4.3.1 — UTC river timestamps, trends, and recent history */
+.river-card>summary{cursor:pointer;list-style:none}.river-card>summary::-webkit-details-marker{display:none}.river-card-badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}.river-trend{display:inline-flex;padding:4px 7px;border:1px solid var(--line);border-radius:10px;font-size:8px;font-weight:900;letter-spacing:.04em}.river-trend.rising{color:#fca5a5}.river-trend.falling{color:#93c5fd}.river-trend.steady{color:#86efac}.river-trend.unknown{color:var(--muted)}
+.river-detail{display:grid;gap:9px;padding-top:8px;border-top:1px solid var(--line)}.river-times{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.river-times span{padding:7px;border-radius:7px;background:rgba(255,255,255,.04);font-size:9px}.river-times b{display:block;margin-bottom:3px;color:var(--muted);font-size:8px;text-transform:uppercase}.river-history h4{margin:2px 0 7px;font-size:11px}.river-history table{width:100%;border-collapse:collapse;font-size:9px}.river-history th,.river-history td{padding:5px;border-bottom:1px solid var(--line);text-align:left}.river-history th{color:var(--muted);text-transform:uppercase}.table-scroll{overflow-x:auto}
+@media(max-width:760px){.river-times{grid-template-columns:1fr}.river-card-head{align-items:flex-start}.river-card-badges{justify-content:flex-start}}
+
+/* Version 4.3.2 gas price history */
+.clickable-kpi{cursor:pointer;transition:border-color .15s ease,background .15s ease}.clickable-kpi:hover,.clickable-kpi:focus{border-color:var(--accent);background:var(--accent-soft);outline:none}.clickable-kpi small{display:block;margin-top:3px;color:var(--muted);font-size:9px}.gas-modal-card{width:min(960px,100%)}.gas-modal-controls{display:grid;grid-template-columns:auto minmax(180px,260px) 1fr;align-items:center;gap:10px;margin-bottom:12px}.gas-modal-controls label{font-size:11px;font-weight:800}.gas-modal-controls select{width:100%}.gas-modal-controls span{color:var(--muted);font-size:10px;text-align:right}.gas-current-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.gas-current-grid article{padding:10px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.035)}.gas-current-grid span{display:block;color:var(--muted);font-size:9px;text-transform:uppercase}.gas-current-grid strong{display:block;margin-top:4px;font-size:18px}.gas-chart-wrap{height:420px;position:relative}@media(max-width:760px){.gas-modal-controls{grid-template-columns:1fr}.gas-modal-controls span{text-align:left}.gas-current-grid{grid-template-columns:repeat(2,1fr)}.gas-chart-wrap{height:340px}}
+
+.outage-modal-card{width:min(1040px,100%)}.outage-modal-controls{display:grid;grid-template-columns:auto minmax(180px,260px) 1fr;align-items:center;gap:10px;margin-bottom:12px}.outage-modal-controls label{font-size:11px;font-weight:800}.outage-modal-controls select{width:100%}.outage-modal-controls span{color:var(--muted);font-size:10px;text-align:right}.outage-current-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.outage-current-grid article{padding:10px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.035)}.outage-current-grid span{display:block;color:var(--muted);font-size:9px;text-transform:uppercase}.outage-current-grid strong{display:block;margin-top:4px;font-size:18px}.outage-current-grid small{display:block;margin-top:3px;color:var(--muted);font-size:9px}.outage-chart-wrap{height:440px;position:relative}@media(max-width:760px){.outage-modal-controls{grid-template-columns:1fr}.outage-modal-controls span{text-align:left}.outage-current-grid{grid-template-columns:repeat(2,1fr)}.outage-chart-wrap{height:350px}}
+
+
+/* Version 4.4.0 — Maryland road closures */
+.legend-road{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;border:2px solid rgba(255,255,255,.8)}
+.legend-road.incident,.road-pin.incident,.road-status.incident{background:#dc2626}.legend-road.weather,.road-pin.weather,.road-status.weather{background:#2563eb}.legend-road.construction,.road-pin.construction,.road-status.construction{background:#f59e0b;color:#111}.legend-road.event,.road-pin.event,.road-status.event,.road-pin.other,.road-status.other{background:#8b5cf6}
+.road-map-icon{background:transparent;border:0}.road-pin{display:flex;width:27px;height:27px;align-items:center;justify-content:center;border:2px solid #fff;border-radius:7px;box-shadow:0 2px 9px rgba(0,0,0,.55);color:#fff;font-size:20px;font-weight:900;line-height:1}
+.road-stack{max-height:54vh;overflow-y:auto}.road-card>summary{cursor:pointer;list-style:none}.road-card>summary::-webkit-details-marker{display:none}.road-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.road-card-head>div{min-width:0}.road-card-head strong,.road-card-head small{display:block}.road-status{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:4px 7px;border-radius:10px;color:#fff;font-size:8px;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
+.road-detail{display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--line)}.road-summary{font-weight:700}.road-metrics,.road-times{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.road-metrics span,.road-times span{padding:7px;border-radius:7px;background:rgba(255,255,255,.04)}.road-metrics b,.road-metrics small,.road-times b{display:block}.road-metrics small,.road-times b{margin-top:2px;font-size:8px;text-transform:uppercase;color:var(--muted)}.road-flags{display:flex;flex-wrap:wrap;gap:4px}.road-flags span{padding:3px 6px;border:1px solid var(--line);border-radius:9px;font-size:8px;color:var(--muted)}.road-popup .road-status{margin:6px 0;width:max-content}
+@media(max-width:760px){.road-stack{max-height:none;overflow:visible}.road-metrics,.road-times{grid-template-columns:1fr}}
+
+
+/* Version 5.0.0 GIS basemap controls */
+.basemap-controls{display:grid;grid-template-columns:1fr auto;gap:7px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+.basemap-controls label,.basemap-controls small{grid-column:1/-1}
+.basemap-controls select{min-width:0;width:100%}
+.basemap-controls small{color:var(--muted);font-size:10px}
+.road-map-focus{margin-top:10px;width:100%;background:rgba(71,167,255,.12);border-color:var(--accent)}
+.map-stage:fullscreen{background:#071018}
+.map-stage:fullscreen #map{position:absolute;inset:0}
+.leaflet-control-scale-line{background:rgba(7,16,24,.78);color:#fff;border-color:#fff}
+body[data-theme="light"] .leaflet-control-scale-line{background:rgba(255,255,255,.88);color:#162535;border-color:#162535}
+@media(max-width:760px){.basemap-controls{grid-template-columns:1fr}.basemap-controls label,.basemap-controls small{grid-column:auto}.basemap-controls button{width:100%}}
+.data-sources-card{width:min(780px,100%)}.data-sources-intro{margin:0 0 14px;color:var(--muted)}.data-source-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.data-source-grid article{padding:11px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.035)}.data-source-grid strong,.data-source-grid span{display:block}.data-source-grid span{margin-top:4px;color:var(--muted);font-size:11px}.data-source-map-title{margin:16px 0 4px}.data-source-map-copy{margin:0;color:var(--muted);font-size:11px}@media(max-width:760px){.data-source-grid{grid-template-columns:1fr}}
+.data-source-heading{display:flex;align-items:center;gap:9px}.data-source-heading img,.data-source-map-copy img{width:30px;height:30px;object-fit:contain;border-radius:5px;background:#fff;padding:2px}.data-source-heading+span{margin-top:7px}.data-source-map-copy{display:flex;flex-wrap:wrap;gap:7px}.data-source-map-copy span{display:flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid var(--line);border-radius:7px}.data-source-map-copy img{width:24px;height:24px}.data-source-disclaimer{margin-top:16px;padding:11px;border:1px solid var(--warning);border-left:4px solid var(--warning);border-radius:8px;background:rgba(255,178,61,.08)}.data-source-disclaimer strong{color:var(--warning);font-size:11px;text-transform:uppercase}.data-source-disclaimer p{margin:5px 0 0;font-size:11px;line-height:1.5}
+.data-source-heading img.data-source-flag{width:42px;height:28px;padding:0;border:1px solid rgba(255,255,255,.35);border-radius:3px}
+.data-source-heading img.data-source-logo-wide{width:64px;height:30px;padding:2px 4px;object-fit:contain}
+.data-source-provider-logos{display:flex;align-items:center;gap:5px}.data-source-heading .data-source-provider-logos img{width:30px;height:30px}.data-source-heading .data-source-provider-logos img.data-source-aaa{width:52px;height:30px}
+.risk-state.loading{background:var(--accent);color:#071018}.risk-state.incomplete{background:var(--warning);color:#111}
