@@ -6,7 +6,7 @@ safe_endpoint(function (): array {
     $latest = $pdo->query("SELECT MAX(observed_at) FROM md_power_outages_zip_current WHERE CHAR_LENGTH(zip_code)=5 AND zip_code NOT REGEXP '[^0-9]'")->fetchColumn();
     $outage = ['outages'=>0,'customers'=>0,'percent'=>null,'dt_stamp'=>$latest,'source'=>'zip'];
     if ($latest) {
-        $s=$pdo->prepare("SELECT COALESCE(SUM(outages),0) outages, COALESCE(SUM(customers),0) customers FROM md_power_outages_zip_current WHERE CHAR_LENGTH(zip_code)=5 AND zip_code NOT REGEXP '[^0-9]'");
+        $s=$pdo->prepare("SELECT COALESCE(SUM(current_zip.outages),0) outages, COALESCE(SUM(current_zip.customers),0) customers FROM (SELECT zip_code, MAX(outages) outages, MAX(customers) customers FROM md_power_outages_zip_current WHERE CHAR_LENGTH(zip_code)=5 AND zip_code NOT REGEXP '[^0-9]' AND last_seen_at >= (SELECT MAX(last_seen_at) - INTERVAL 5 MINUTE FROM md_power_outages_zip_current) GROUP BY zip_code) current_zip");
         $s->execute(); $r=$s->fetch();
         $outage=['outages'=>(int)$r['outages'],'customers'=>(int)$r['customers'],'percent'=>(float)$r['customers']>0?(float)$r['outages']/(float)$r['customers']*100:null,'dt_stamp'=>$latest,'source'=>'zip'];
     }

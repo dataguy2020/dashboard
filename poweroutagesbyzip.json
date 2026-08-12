@@ -1,0 +1,2533 @@
+{
+  "externalControllerServices": {},
+  "flow": {
+    "createdTimestamp": 1785514457431,
+    "description": "Power outages by ZIP Code with stable composite source_uid, record validation, safe numeric handling, epoch conversion, and separate current/history SQL branches.",
+    "identifier": "poweroutageszipcode",
+    "lastModifiedTimestamp": 1785804061051,
+    "name": "power_outages_zip_code_v2_0_fixed",
+    "versionCount": 0
+  },
+  "flowContents": {
+    "comments": "Polls Maryland Power Outages by ZIP Code once. Validates each feature, builds a stable source_uid from ZIPCODE1 and area (falling back to UNKNOWN), then generates current upsert and history insert SQL FlowFiles. Invalid ZIP records are logged and dropped.",
+    "componentType": "PROCESS_GROUP",
+    "connections": [
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "6c19b007-7e44-43d3-bb63-0d50f4d49e9c",
+          "name": "Split ZIP Feature Attributes",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "19cdff25-00a7-477a-a5f4-25e6bb18629a",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "Response"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "da4eab26-99dc-4230-bcaf-9278f8442b0e",
+          "name": "Fetch ZIP Outage Features",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 3
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "682eab28-5e10-469d-bb0d-ac752d836db4",
+          "name": "Set ArcGIS ZIP Outage URL",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "42875003-a491-4129-aaf0-abd0c93a9a36",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "67db07be-ea41-4594-bddb-9cc2346c297c",
+          "name": "Poll Maryland ZIP Outages",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 1
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "groupId": "flow-contents-group",
+          "id": "8b922177-b020-4418-9412-9f99ac11291d",
+          "name": "powerOutagesZipCurrentSql",
+          "type": "OUTPUT_PORT"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "498a487b-314a-4f2f-9e09-eeec12cec3e0",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "73da81e3-fe41-4bbe-be08-1ed9ecdf957a",
+          "name": "Log Generated ZIP Current SQL",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 13
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "73da81e3-fe41-4bbe-be08-1ed9ecdf957a",
+          "name": "Log Generated ZIP Current SQL",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "f3379dfe-ca8c-47dd-afee-18fb867ea096",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "07f15fdf-29ef-495a-a5da-a22db960c1bd",
+          "name": "Build ZIP Outage Current SQL",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 12
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "9eb6a2be-d123-425c-ac55-fbc63acbd5fb",
+          "name": "Funnel",
+          "type": "FUNNEL"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "7e72a8a3-e8f7-4cd4-88a9-18510a40297a",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "Failure"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "da4eab26-99dc-4230-bcaf-9278f8442b0e",
+          "name": "Fetch ZIP Outage Features",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 5
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "07f15fdf-29ef-495a-a5da-a22db960c1bd",
+          "name": "Build ZIP Outage Current SQL",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "14c4b4fa-34b8-4ffa-8b12-58cfdaad0c76",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "05dcd98b-6bb5-4b8a-b0fd-f2dcda57c1a3",
+          "name": "Prepare ZIP Current SQL Attributes",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 9
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [
+          {
+            "x": 104.0,
+            "y": -256.0
+          },
+          {
+            "x": 368.0,
+            "y": -256.0
+          }
+        ],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "da4eab26-99dc-4230-bcaf-9278f8442b0e",
+          "name": "Fetch ZIP Outage Features",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "ced9b0a0-a3c8-4750-8b0a-5c24a2bf357e",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "Retry"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "da4eab26-99dc-4230-bcaf-9278f8442b0e",
+          "name": "Fetch ZIP Outage Features",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 4
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "47d86f4e-76c6-499b-99ac-46e3fcab648e",
+          "name": "Funnel",
+          "type": "FUNNEL"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "11ed6bd0-5273-4ed9-bf96-7ca9db342a03",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "No Retry"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "da4eab26-99dc-4230-bcaf-9278f8442b0e",
+          "name": "Fetch ZIP Outage Features",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 6
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "5b58c686-8681-40c3-be9e-711bbc085515",
+          "name": "Extract ZIP Outage Fields",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "e8390385-8b65-4163-8960-884befafd9bf",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "split"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "6c19b007-7e44-43d3-bb63-0d50f4d49e9c",
+          "name": "Split ZIP Feature Attributes",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 7
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "da4eab26-99dc-4230-bcaf-9278f8442b0e",
+          "name": "Fetch ZIP Outage Features",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "9238a181-51b9-48b7-9778-a1fd5805cf0b",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "682eab28-5e10-469d-bb0d-ac752d836db4",
+          "name": "Set ArcGIS ZIP Outage URL",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 2
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "3ef4c09a-5322-4ddc-aaca-ae2e7d3ffb94",
+          "name": "Build ZIP Outage History SQL",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "c2bfa381-1100-4001-a639-676bf1d3edc1",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "122d8465-5615-49b1-b592-d6b4f78de21a",
+          "name": "Prepare ZIP History SQL Attributes",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 21
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "45c491cd-dfe8-41c5-a4e9-1c33e29b45c8",
+          "name": "Log Generated ZIP History SQL",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "9f8094be-96f6-4630-b7ba-899232ae0a21",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "3ef4c09a-5322-4ddc-aaca-ae2e7d3ffb94",
+          "name": "Build ZIP Outage History SQL",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 22
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "5dc0261a-c61a-45e6-8e1e-153b925995dc",
+          "name": "powerOutagesZipHistorySql",
+          "type": "OUTPUT_PORT"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "feedee41-6f6f-4809-8cf2-f53d7938b076",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "45c491cd-dfe8-41c5-a4e9-1c33e29b45c8",
+          "name": "Log Generated ZIP History SQL",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 23
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "Only records with a five-digit ZIP code continue. Invalid records are logged instead of repeatedly failing in PutSQL.",
+          "groupId": "flow-contents-group",
+          "id": "26a4889c-e030-4a21-acf1-ce821b9d3c5a",
+          "name": "Validate ZIP Outage Record",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "9d4ab3f5-e0a7-40a6-8e01-022976be22a5",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "matched"
+        ],
+        "source": {
+          "comments": "Extracts ZIP outage attributes from each ArcGIS feature. Blank area values are handled downstream.",
+          "groupId": "flow-contents-group",
+          "id": "5b58c686-8681-40c3-be9e-711bbc085515",
+          "name": "Extract ZIP Outage Fields",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 24
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "Builds escaped SQL attributes. source_uid is stable and never NULL: ZIPCODE1|area, with UNKNOWN used only when the source area is blank.",
+          "groupId": "flow-contents-group",
+          "id": "05dcd98b-6bb5-4b8a-b0fd-f2dcda57c1a3",
+          "name": "Prepare ZIP Current SQL Attributes",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "5c0b1a9b-02fa-4576-964d-2885336c0aa2",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "valid_record"
+        ],
+        "source": {
+          "comments": "Only records with a five-digit ZIP code continue. Invalid records are logged instead of repeatedly failing in PutSQL.",
+          "groupId": "flow-contents-group",
+          "id": "26a4889c-e030-4a21-acf1-ce821b9d3c5a",
+          "name": "Validate ZIP Outage Record",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 25
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "Builds escaped SQL attributes. source_uid is stable and never NULL: ZIPCODE1|area, with UNKNOWN used only when the source area is blank.",
+          "groupId": "flow-contents-group",
+          "id": "122d8465-5615-49b1-b592-d6b4f78de21a",
+          "name": "Prepare ZIP History SQL Attributes",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "5519c17d-9318-4487-9827-d20a53b0816d",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "valid_record"
+        ],
+        "source": {
+          "comments": "Only records with a five-digit ZIP code continue. Invalid records are logged instead of repeatedly failing in PutSQL.",
+          "groupId": "flow-contents-group",
+          "id": "26a4889c-e030-4a21-acf1-ce821b9d3c5a",
+          "name": "Validate ZIP Outage Record",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 26
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "Logs malformed source records. Success is auto-terminated so bad records do not enter SQL retry loops.",
+          "groupId": "flow-contents-group",
+          "id": "ca23d2f3-8d78-4e20-92e2-4110a2740956",
+          "name": "Log Invalid ZIP Outage Record",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "4ad8b957-4d25-4fc8-a515-25920661b632",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "unmatched"
+        ],
+        "source": {
+          "comments": "Only records with a five-digit ZIP code continue. Invalid records are logged instead of repeatedly failing in PutSQL.",
+          "groupId": "flow-contents-group",
+          "id": "26a4889c-e030-4a21-acf1-ce821b9d3c5a",
+          "name": "Validate ZIP Outage Record",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 27
+      }
+    ],
+    "controllerServices": [
+      {
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-record-serialization-services-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "",
+        "componentType": "CONTROLLER_SERVICE",
+        "controllerServiceApis": [
+          {
+            "bundle": {
+              "artifact": "nifi-standard-services-api-nar",
+              "group": "org.apache.nifi",
+              "version": "2.9.0"
+            },
+            "type": "org.apache.nifi.serialization.RecordSetWriterFactory"
+          }
+        ],
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "9b76af52-28bf-47ca-bba8-d075f27061cd",
+        "name": "JsonRecordSetWriter",
+        "properties": {
+          "Schema Text": "${avro.schema}",
+          "Allow Scientific Notation": "false",
+          "Compression Level": "1",
+          "Output Grouping": "output-oneline",
+          "Schema Access Strategy": "inherit-record-schema",
+          "Schema Name": "${schema.name}",
+          "Pretty Print JSON": "false",
+          "Suppress Null Values": "never-suppress",
+          "Schema Write Strategy": "no-schema",
+          "Compression Format": "none"
+        },
+        "propertyDescriptors": {
+          "Schema Branch": {
+            "displayName": "Schema Branch",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Schema Branch",
+            "sensitive": false
+          },
+          "Schema Reference Reader": {
+            "displayName": "Schema Reference Reader",
+            "dynamic": false,
+            "identifiesControllerService": true,
+            "name": "Schema Reference Reader",
+            "sensitive": false
+          },
+          "Schema Text": {
+            "displayName": "Schema Text",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Schema Text",
+            "sensitive": false
+          },
+          "Allow Scientific Notation": {
+            "displayName": "Allow Scientific Notation",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Allow Scientific Notation",
+            "sensitive": false
+          },
+          "Compression Level": {
+            "displayName": "Compression Level",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Compression Level",
+            "sensitive": false
+          },
+          "Output Grouping": {
+            "displayName": "Output Grouping",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Output Grouping",
+            "sensitive": false
+          },
+          "Schema Registry": {
+            "displayName": "Schema Registry",
+            "dynamic": false,
+            "identifiesControllerService": true,
+            "name": "Schema Registry",
+            "sensitive": false
+          },
+          "Schema Access Strategy": {
+            "displayName": "Schema Access Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Schema Access Strategy",
+            "sensitive": false
+          },
+          "Schema Name": {
+            "displayName": "Schema Name",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Schema Name",
+            "sensitive": false
+          },
+          "Timestamp Format": {
+            "displayName": "Timestamp Format",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Timestamp Format",
+            "sensitive": false
+          },
+          "Date Format": {
+            "displayName": "Date Format",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Date Format",
+            "sensitive": false
+          },
+          "Pretty Print JSON": {
+            "displayName": "Pretty Print JSON",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Pretty Print JSON",
+            "sensitive": false
+          },
+          "Suppress Null Values": {
+            "displayName": "Suppress Null Values",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Suppress Null Values",
+            "sensitive": false
+          },
+          "Schema Write Strategy": {
+            "displayName": "Schema Write Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Schema Write Strategy",
+            "sensitive": false
+          },
+          "Compression Format": {
+            "displayName": "Compression Format",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Compression Format",
+            "sensitive": false
+          },
+          "Schema Cache": {
+            "displayName": "Schema Cache",
+            "dynamic": false,
+            "identifiesControllerService": true,
+            "name": "Schema Cache",
+            "sensitive": false
+          },
+          "Schema Version": {
+            "displayName": "Schema Version",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Schema Version",
+            "sensitive": false
+          },
+          "Time Format": {
+            "displayName": "Time Format",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Time Format",
+            "sensitive": false
+          },
+          "Schema Reference Writer": {
+            "displayName": "Schema Reference Writer",
+            "dynamic": false,
+            "identifiesControllerService": true,
+            "name": "Schema Reference Writer",
+            "sensitive": false
+          }
+        },
+        "scheduledState": "DISABLED",
+        "type": "org.apache.nifi.json.JsonRecordSetWriter"
+      },
+      {
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-record-serialization-services-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "",
+        "componentType": "CONTROLLER_SERVICE",
+        "controllerServiceApis": [
+          {
+            "bundle": {
+              "artifact": "nifi-standard-services-api-nar",
+              "group": "org.apache.nifi",
+              "version": "2.9.0"
+            },
+            "type": "org.apache.nifi.serialization.RecordReaderFactory"
+          }
+        ],
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "97721b1f-19dd-4b85-adaf-1303f1084bcb",
+        "name": "JsonTreeReader",
+        "properties": {
+          "Schema Text": "${avro.schema}",
+          "Max String Length": "20 MB",
+          "Starting Field Strategy": "ROOT_NODE",
+          "Schema Access Strategy": "infer-schema",
+          "Schema Name": "${schema.name}",
+          "Timestamp Format": "yyyy-MM-dd'T'HH:mm:ss.SSS",
+          "Date Format": "yyyy-MM-dd",
+          "Schema Application Strategy": "SELECTED_PART",
+          "Allow Comments": "false"
+        },
+        "propertyDescriptors": {
+          "Schema Branch": {
+            "displayName": "Schema Branch",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Schema Branch",
+            "sensitive": false
+          },
+          "Schema Reference Reader": {
+            "displayName": "Schema Reference Reader",
+            "dynamic": false,
+            "identifiesControllerService": true,
+            "name": "Schema Reference Reader",
+            "sensitive": false
+          },
+          "Schema Text": {
+            "displayName": "Schema Text",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Schema Text",
+            "sensitive": false
+          },
+          "Starting Field Name": {
+            "displayName": "Starting Field Name",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Starting Field Name",
+            "sensitive": false
+          },
+          "Max String Length": {
+            "displayName": "Max String Length",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Max String Length",
+            "sensitive": false
+          },
+          "Schema Inference Cache": {
+            "displayName": "Schema Inference Cache",
+            "dynamic": false,
+            "identifiesControllerService": true,
+            "name": "Schema Inference Cache",
+            "sensitive": false
+          },
+          "Starting Field Strategy": {
+            "displayName": "Starting Field Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Starting Field Strategy",
+            "sensitive": false
+          },
+          "Schema Registry": {
+            "displayName": "Schema Registry",
+            "dynamic": false,
+            "identifiesControllerService": true,
+            "name": "Schema Registry",
+            "sensitive": false
+          },
+          "Schema Access Strategy": {
+            "displayName": "Schema Access Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Schema Access Strategy",
+            "sensitive": false
+          },
+          "Schema Name": {
+            "displayName": "Schema Name",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Schema Name",
+            "sensitive": false
+          },
+          "Timestamp Format": {
+            "displayName": "Timestamp Format",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Timestamp Format",
+            "sensitive": false
+          },
+          "Date Format": {
+            "displayName": "Date Format",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Date Format",
+            "sensitive": false
+          },
+          "Schema Application Strategy": {
+            "displayName": "Schema Application Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Schema Application Strategy",
+            "sensitive": false
+          },
+          "Schema Version": {
+            "displayName": "Schema Version",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Schema Version",
+            "sensitive": false
+          },
+          "Time Format": {
+            "displayName": "Time Format",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Time Format",
+            "sensitive": false
+          },
+          "Allow Comments": {
+            "displayName": "Allow Comments",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Allow Comments",
+            "sensitive": false
+          }
+        },
+        "scheduledState": "DISABLED",
+        "type": "org.apache.nifi.json.JsonTreeReader"
+      }
+    ],
+    "defaultBackPressureDataSizeThreshold": "1 GB",
+    "defaultBackPressureObjectThreshold": 10000,
+    "defaultFlowFileExpiration": "0 sec",
+    "executionEngine": "INHERITED",
+    "externalControllerServiceReferences": {},
+    "flowFileConcurrency": "UNBOUNDED",
+    "flowFileOutboundPolicy": "STREAM_WHEN_AVAILABLE",
+    "funnels": [
+      {
+        "componentType": "FUNNEL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "47d86f4e-76c6-499b-99ac-46e3fcab648e",
+        "position": {
+          "x": 1448.0,
+          "y": -520.0
+        }
+      },
+      {
+        "componentType": "FUNNEL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "9eb6a2be-d123-425c-ac55-fbc63acbd5fb",
+        "position": {
+          "x": 704.0,
+          "y": -704.0
+        }
+      }
+    ],
+    "identifier": "flow-contents-group",
+    "inputPorts": [],
+    "labels": [],
+    "maxConcurrentTasks": 1,
+    "name": "poweroutagesbyZipCode",
+    "outputPorts": [
+      {
+        "allowRemoteAccess": false,
+        "componentType": "OUTPUT_PORT",
+        "concurrentlySchedulableTaskCount": 1,
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "8b922177-b020-4418-9412-9f99ac11291d",
+        "name": "powerOutagesZipCurrentSql",
+        "portFunction": "STANDARD",
+        "position": {
+          "x": 1800.0,
+          "y": -100.0
+        },
+        "scheduledState": "ENABLED",
+        "type": "OUTPUT_PORT",
+        "comments": "Generated SQL statements only. Connect this Output Port to the Database process group Input Port, then to PutSQL."
+      },
+      {
+        "allowRemoteAccess": false,
+        "componentType": "OUTPUT_PORT",
+        "concurrentlySchedulableTaskCount": 1,
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "5dc0261a-c61a-45e6-8e1e-153b925995dc",
+        "name": "powerOutagesZipHistorySql",
+        "portFunction": "STANDARD",
+        "position": {
+          "x": 1800.0,
+          "y": 300.0
+        },
+        "scheduledState": "ENABLED",
+        "type": "OUTPUT_PORT",
+        "comments": "Generated SQL statements only. Connect this Output Port to the Database process group Input Port, then to PutSQL."
+      }
+    ],
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "processGroups": [],
+    "processors": [
+      {
+        "autoTerminatedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-update-attribute-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Builds escaped SQL attributes. source_uid is stable and never NULL: ZIPCODE1|area, with UNKNOWN used only when the source area is blank.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "05dcd98b-6bb5-4b8a-b0fd-f2dcda57c1a3",
+        "maxBackoffPeriod": "10 mins",
+        "name": "Prepare ZIP Current SQL Attributes",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": 600.0,
+          "y": -100.0
+        },
+        "properties": {
+          "Store State": "Do not store state",
+          "sql.zip_code": "${zip_code:trim():replace(\"'\", \"''\")}",
+          "sql.uid": "${zip_code:trim():append('|'):append(${area:trim():isEmpty():ifElse('UNKNOWN',${area:trim()})}):replace(\"'\", \"''\")}",
+          "sql.dt_stamp": "${dt_stamp:trim():matches('^[0-9]{10,13}$'):ifElse(${dt_stamp:trim()},'')}",
+          "sql.outages": "${outages:trim():matches('^[0-9]+$'):ifElse(${outages:trim()},'0')}",
+          "sql.customers": "${customers:trim():matches('^[0-9]+$'):ifElse(${customers:trim()},'0')}",
+          "sql.percent_out": "${percent_out:trim():matches('^[0-9]+([.][0-9]+)?$'):ifElse(${percent_out:trim()},'0')}",
+          "Cache Value Lookup Cache Size": "100",
+          "sql.area": "${area:trim():isEmpty():ifElse('UNKNOWN',${area:trim()}):replace(\"'\", \"''\")}"
+        },
+        "propertyDescriptors": {
+          "Delete Attributes Expression": {
+            "displayName": "Delete Attributes Expression",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Delete Attributes Expression",
+            "sensitive": false
+          },
+          "sql.dt_stamp": {
+            "displayName": "sql.dt_stamp",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "sql.dt_stamp",
+            "sensitive": false
+          },
+          "Store State": {
+            "displayName": "Store State",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Store State",
+            "sensitive": false
+          },
+          "sql.area": {
+            "displayName": "sql.area",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "sql.area",
+            "sensitive": false
+          },
+          "sql.uid": {
+            "displayName": "sql.uid",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "sql.uid",
+            "sensitive": false
+          },
+          "Cache Value Lookup Cache Size": {
+            "displayName": "Cache Value Lookup Cache Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Cache Value Lookup Cache Size",
+            "sensitive": false
+          },
+          "Stateful Variables Initial Value": {
+            "displayName": "Stateful Variables Initial Value",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Stateful Variables Initial Value",
+            "sensitive": false
+          },
+          "sql.zip_code": {
+            "displayName": "sql.zip_code",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "sql.zip_code",
+            "sensitive": false
+          },
+          "sql.outages": {
+            "displayName": "sql.outages",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "sql.outages",
+            "sensitive": false
+          },
+          "sql.customers": {
+            "displayName": "sql.customers",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "sql.customers",
+            "sensitive": false
+          },
+          "sql.percent_out": {
+            "displayName": "sql.percent_out",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "sql.percent_out",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 25,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.attributes.UpdateAttribute",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Creates one trigger FlowFile every 15 minutes.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "67db07be-ea41-4594-bddb-9cc2346c297c",
+        "maxBackoffPeriod": "10 mins",
+        "name": "Poll Maryland ZIP Outages",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": -1600.0,
+          "y": -400.0
+        },
+        "properties": {
+          "File Size": "0B",
+          "Batch Size": "1",
+          "Unique FlowFiles": "false",
+          "Custom Text": "{}",
+          "Character Set": "UTF-8",
+          "Data Format": "Text"
+        },
+        "propertyDescriptors": {
+          "File Size": {
+            "displayName": "File Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "File Size",
+            "sensitive": false
+          },
+          "Batch Size": {
+            "displayName": "Batch Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Batch Size",
+            "sensitive": false
+          },
+          "Unique FlowFiles": {
+            "displayName": "Unique FlowFiles",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Unique FlowFiles",
+            "sensitive": false
+          },
+          "Mime Type": {
+            "displayName": "Mime Type",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Mime Type",
+            "sensitive": false
+          },
+          "Custom Text": {
+            "displayName": "Custom Text",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Custom Text",
+            "sensitive": false
+          },
+          "Character Set": {
+            "displayName": "Character Set",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Character Set",
+            "sensitive": false
+          },
+          "Data Format": {
+            "displayName": "Data Format",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Data Format",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "15 min",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.GenerateFlowFile",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [
+          "failure",
+          "original"
+        ],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "6c19b007-7e44-43d3-bb63-0d50f4d49e9c",
+        "maxBackoffPeriod": "10 mins",
+        "name": "Split ZIP Feature Attributes",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": -400.0,
+          "y": -400.0
+        },
+        "properties": {
+          "Max String Length": "20 MB",
+          "Null Value Representation": "empty string",
+          "JsonPath Expression": "$.features[*].attributes"
+        },
+        "propertyDescriptors": {
+          "Max String Length": {
+            "displayName": "Max String Length",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Max String Length",
+            "sensitive": false
+          },
+          "Null Value Representation": {
+            "displayName": "Null Value Representation",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Null Value Representation",
+            "sensitive": false
+          },
+          "JsonPath Expression": {
+            "displayName": "JsonPath Expression",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "JsonPath Expression",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.SplitJson",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [
+          "failure",
+          "unmatched"
+        ],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Extracts ZIP outage attributes from each ArcGIS feature. Blank area values are handled downstream.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "5b58c686-8681-40c3-be9e-711bbc085515",
+        "maxBackoffPeriod": "10 mins",
+        "name": "Extract ZIP Outage Fields",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": 0.0,
+          "y": -400.0
+        },
+        "properties": {
+          "Destination": "flowfile-attribute",
+          "Max String Length": "20 MB",
+          "Return Type": "auto-detect",
+          "Null Value Representation": "empty string",
+          "Path Not Found Behavior": "ignore",
+          "zip_code": "$.ZIPCODE1",
+          "area": "$.area",
+          "outages": "$.outages",
+          "customers": "$.customers",
+          "percent_out": "$.percent_out",
+          "dt_stamp": "$.dt_stamp"
+        },
+        "propertyDescriptors": {
+          "area": {
+            "displayName": "area",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "area",
+            "sensitive": false
+          },
+          "Destination": {
+            "displayName": "Destination",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Destination",
+            "sensitive": false
+          },
+          "Max String Length": {
+            "displayName": "Max String Length",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Max String Length",
+            "sensitive": false
+          },
+          "Return Type": {
+            "displayName": "Return Type",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Return Type",
+            "sensitive": false
+          },
+          "outages": {
+            "displayName": "outages",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "outages",
+            "sensitive": false
+          },
+          "Null Value Representation": {
+            "displayName": "Null Value Representation",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Null Value Representation",
+            "sensitive": false
+          },
+          "customers": {
+            "displayName": "customers",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "customers",
+            "sensitive": false
+          },
+          "dt_stamp": {
+            "displayName": "dt_stamp",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "dt_stamp",
+            "sensitive": false
+          },
+          "percent_out": {
+            "displayName": "percent_out",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "percent_out",
+            "sensitive": false
+          },
+          "Path Not Found Behavior": {
+            "displayName": "Path Not Found Behavior",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Path Not Found Behavior",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.EvaluateJsonPath",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-update-attribute-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "682eab28-5e10-469d-bb0d-ac752d836db4",
+        "maxBackoffPeriod": "10 mins",
+        "name": "Set ArcGIS ZIP Outage URL",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": -1200.0,
+          "y": -400.0
+        },
+        "properties": {
+          "Store State": "Do not store state",
+          "arcgis.url": "https://services.arcgis.com/njFNhDsUCentVYJW/ArcGIS/rest/services/PowerOutage_ZIP_Codes_5_DigitDEV_Join/FeatureServer/0/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+          "mime.type": "application/json",
+          "Cache Value Lookup Cache Size": "100"
+        },
+        "propertyDescriptors": {
+          "Delete Attributes Expression": {
+            "displayName": "Delete Attributes Expression",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Delete Attributes Expression",
+            "sensitive": false
+          },
+          "Store State": {
+            "displayName": "Store State",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Store State",
+            "sensitive": false
+          },
+          "soda.url": {
+            "displayName": "soda.url",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "soda.url",
+            "sensitive": false
+          },
+          "mime.type": {
+            "displayName": "mime.type",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "mime.type",
+            "sensitive": false
+          },
+          "Cache Value Lookup Cache Size": {
+            "displayName": "Cache Value Lookup Cache Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Cache Value Lookup Cache Size",
+            "sensitive": false
+          },
+          "Stateful Variables Initial Value": {
+            "displayName": "Stateful Variables Initial Value",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Stateful Variables Initial Value",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 25,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.attributes.UpdateAttribute",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [
+          "Original"
+        ],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Queries layer 0 of the Maryland iMAP ZIP-code outage FeatureServer. The response relationship carries the JSON payload.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "da4eab26-99dc-4230-bcaf-9278f8442b0e",
+        "maxBackoffPeriod": "10 mins",
+        "name": "Fetch ZIP Outage Features",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": -800.0,
+          "y": -400.0
+        },
+        "properties": {
+          "Request Content-Encoding": "DISABLED",
+          "Request Multipart Form-Data Filename Enabled": "true",
+          "Request Chunked Transfer-Encoding Enabled": "false",
+          "HTTP/2 Disabled": "False",
+          "Connection Timeout": "5 secs",
+          "Response Cookie Strategy": "DISABLED",
+          "Socket Read Timeout": "15 secs",
+          "Socket Idle Connections": "5",
+          "Request Body Enabled": "false",
+          "OAuth2 Access Token Refresh Strategy": "ON_TOKEN_EXPIRATION",
+          "HTTP URL": "${arcgis.url}",
+          "Socket Idle Timeout": "5 mins",
+          "Response Redirects Enabled": "True",
+          "Accept": "application/json",
+          "Socket Write Timeout": "15 secs",
+          "Response FlowFile Naming Strategy": "RANDOM",
+          "Response Cache Enabled": "false",
+          "Request Date Header Enabled": "True",
+          "Request Failure Penalization Enabled": "false",
+          "Response Body Attribute Size": "256",
+          "Response Generation Required": "false",
+          "Response Header Request Attributes Enabled": "false",
+          "HTTP Method": "GET",
+          "Request Content-Type": "${mime.type}",
+          "Request Digest Authentication Enabled": "false",
+          "Response Cache Size": "10MB",
+          "Response Body Ignored": "false"
+        },
+        "propertyDescriptors": {
+          "Request Content-Encoding": {
+            "displayName": "Request Content-Encoding",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Content-Encoding",
+            "sensitive": false
+          },
+          "Request Multipart Form-Data Filename Enabled": {
+            "displayName": "Request Multipart Form-Data Filename Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Multipart Form-Data Filename Enabled",
+            "sensitive": false
+          },
+          "Request Chunked Transfer-Encoding Enabled": {
+            "displayName": "Request Chunked Transfer-Encoding Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Chunked Transfer-Encoding Enabled",
+            "sensitive": false
+          },
+          "Response Header Request Attributes Prefix": {
+            "displayName": "Response Header Request Attributes Prefix",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Header Request Attributes Prefix",
+            "sensitive": false
+          },
+          "Proxy Configuration Service": {
+            "displayName": "Proxy Configuration Service",
+            "dynamic": false,
+            "identifiesControllerService": true,
+            "name": "Proxy Configuration Service",
+            "sensitive": false
+          },
+          "HTTP/2 Disabled": {
+            "displayName": "HTTP/2 Disabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "HTTP/2 Disabled",
+            "sensitive": false
+          },
+          "Connection Timeout": {
+            "displayName": "Connection Timeout",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Connection Timeout",
+            "sensitive": false
+          },
+          "Response Cookie Strategy": {
+            "displayName": "Response Cookie Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Cookie Strategy",
+            "sensitive": false
+          },
+          "Request Password": {
+            "displayName": "Request Password",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Password",
+            "sensitive": true
+          },
+          "Socket Read Timeout": {
+            "displayName": "Socket Read Timeout",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Socket Read Timeout",
+            "sensitive": false
+          },
+          "Socket Idle Connections": {
+            "displayName": "Socket Idle Connections",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Socket Idle Connections",
+            "sensitive": false
+          },
+          "Request Body Enabled": {
+            "displayName": "Request Body Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Body Enabled",
+            "sensitive": false
+          },
+          "OAuth2 Access Token Refresh Strategy": {
+            "displayName": "OAuth2 Access Token Refresh Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "OAuth2 Access Token Refresh Strategy",
+            "sensitive": false
+          },
+          "HTTP URL": {
+            "displayName": "HTTP URL",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "HTTP URL",
+            "sensitive": false
+          },
+          "Request OAuth2 Access Token Provider": {
+            "displayName": "Request OAuth2 Access Token Provider",
+            "dynamic": false,
+            "identifiesControllerService": true,
+            "name": "Request OAuth2 Access Token Provider",
+            "sensitive": false
+          },
+          "X-App-Token": {
+            "displayName": "X-App-Token",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "X-App-Token",
+            "sensitive": false
+          },
+          "Socket Idle Timeout": {
+            "displayName": "Socket Idle Timeout",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Socket Idle Timeout",
+            "sensitive": false
+          },
+          "Response Redirects Enabled": {
+            "displayName": "Response Redirects Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Redirects Enabled",
+            "sensitive": false
+          },
+          "Accept": {
+            "displayName": "Accept",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "Accept",
+            "sensitive": false
+          },
+          "Socket Write Timeout": {
+            "displayName": "Socket Write Timeout",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Socket Write Timeout",
+            "sensitive": false
+          },
+          "Request Header Attributes Pattern": {
+            "displayName": "Request Header Attributes Pattern",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Header Attributes Pattern",
+            "sensitive": false
+          },
+          "Response FlowFile Naming Strategy": {
+            "displayName": "Response FlowFile Naming Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response FlowFile Naming Strategy",
+            "sensitive": false
+          },
+          "Response Cache Enabled": {
+            "displayName": "Response Cache Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Cache Enabled",
+            "sensitive": false
+          },
+          "Request Date Header Enabled": {
+            "displayName": "Request Date Header Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Date Header Enabled",
+            "sensitive": false
+          },
+          "Request Failure Penalization Enabled": {
+            "displayName": "Request Failure Penalization Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Failure Penalization Enabled",
+            "sensitive": false
+          },
+          "Response Body Attribute Size": {
+            "displayName": "Response Body Attribute Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Body Attribute Size",
+            "sensitive": false
+          },
+          "SSL Context Service": {
+            "displayName": "SSL Context Service",
+            "dynamic": false,
+            "identifiesControllerService": true,
+            "name": "SSL Context Service",
+            "sensitive": false
+          },
+          "Response Generation Required": {
+            "displayName": "Response Generation Required",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Generation Required",
+            "sensitive": false
+          },
+          "Request User-Agent": {
+            "displayName": "Request User-Agent",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request User-Agent",
+            "sensitive": false
+          },
+          "Response Header Request Attributes Enabled": {
+            "displayName": "Response Header Request Attributes Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Header Request Attributes Enabled",
+            "sensitive": false
+          },
+          "HTTP Method": {
+            "displayName": "HTTP Method",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "HTTP Method",
+            "sensitive": false
+          },
+          "Request Username": {
+            "displayName": "Request Username",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Username",
+            "sensitive": false
+          },
+          "Request Content-Type": {
+            "displayName": "Request Content-Type",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Content-Type",
+            "sensitive": false
+          },
+          "Response Body Attribute Name": {
+            "displayName": "Response Body Attribute Name",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Body Attribute Name",
+            "sensitive": false
+          },
+          "Request Digest Authentication Enabled": {
+            "displayName": "Request Digest Authentication Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Digest Authentication Enabled",
+            "sensitive": false
+          },
+          "Request Multipart Form-Data Name": {
+            "displayName": "Request Multipart Form-Data Name",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Multipart Form-Data Name",
+            "sensitive": false
+          },
+          "Response Cache Size": {
+            "displayName": "Response Cache Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Cache Size",
+            "sensitive": false
+          },
+          "Response Body Ignored": {
+            "displayName": "Response Body Ignored",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Body Ignored",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.InvokeHTTP",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [
+          "failure"
+        ],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Generates a current-table upsert keyed by ZIP code. The database enforces one current row per ZIP; source_uid and metrics are refreshed on every poll.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "07f15fdf-29ef-495a-a5da-a22db960c1bd",
+        "maxBackoffPeriod": "10 mins",
+        "name": "Build ZIP Outage Current SQL",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": 1000.0,
+          "y": -100.0
+        },
+        "properties": {
+          "Replacement Value": "INSERT INTO md_power_outages_zip_current\n(\n    zip_code,\n    source_uid,\n    observed_at,\n    outages,\n    customers,\n    percent_out,\n    first_seen_at,\n    last_seen_at,\n    ingest_time\n)\nVALUES\n(\n    '${sql.zip_code}',\n    '${sql.uid}',\n    CASE\n        WHEN LENGTH('${sql.dt_stamp}') = 13 THEN FROM_UNIXTIME(CAST('${sql.dt_stamp}' AS UNSIGNED) / 1000)\n        WHEN LENGTH('${sql.dt_stamp}') = 10 THEN FROM_UNIXTIME(CAST('${sql.dt_stamp}' AS UNSIGNED))\n        ELSE UTC_TIMESTAMP()\n    END,\n    ${sql.outages},\n    ${sql.customers},\n    ${sql.percent_out},\n    UTC_TIMESTAMP(),\n    UTC_TIMESTAMP(),\n    UTC_TIMESTAMP()\n)\nON DUPLICATE KEY UPDATE\n    source_uid = VALUES(source_uid),\n    observed_at = VALUES(observed_at),\n    outages = VALUES(outages),\n    customers = VALUES(customers),\n    percent_out = VALUES(percent_out),\n    last_seen_at = UTC_TIMESTAMP(),\n    ingest_time = UTC_TIMESTAMP();",
+          "Search Value": "(?s)(^.*$)",
+          "Evaluation Mode": "Entire text",
+          "Line-by-Line Evaluation Mode": "All",
+          "Character Set": "UTF-8",
+          "Maximum Buffer Size": "1 MB",
+          "Replacement Strategy": "Always Replace"
+        },
+        "propertyDescriptors": {
+          "Replacement Value": {
+            "displayName": "Replacement Value",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Replacement Value",
+            "sensitive": false
+          },
+          "Search Value": {
+            "displayName": "Search Value",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Search Value",
+            "sensitive": false
+          },
+          "Evaluation Mode": {
+            "displayName": "Evaluation Mode",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Evaluation Mode",
+            "sensitive": false
+          },
+          "Text to Prepend": {
+            "displayName": "Text to Prepend",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Text to Prepend",
+            "sensitive": false
+          },
+          "Line-by-Line Evaluation Mode": {
+            "displayName": "Line-by-Line Evaluation Mode",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Line-by-Line Evaluation Mode",
+            "sensitive": false
+          },
+          "Character Set": {
+            "displayName": "Character Set",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Character Set",
+            "sensitive": false
+          },
+          "Maximum Buffer Size": {
+            "displayName": "Maximum Buffer Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Maximum Buffer Size",
+            "sensitive": false
+          },
+          "Replacement Strategy": {
+            "displayName": "Replacement Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Replacement Strategy",
+            "sensitive": false
+          },
+          "Text to Append": {
+            "displayName": "Text to Append",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Text to Append",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 25,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.ReplaceText",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Optional validation step. SQL content continues to the Output Port.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "73da81e3-fe41-4bbe-be08-1ed9ecdf957a",
+        "maxBackoffPeriod": "10 mins",
+        "name": "Log Generated ZIP Current SQL",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": 1400.0,
+          "y": -100.0
+        },
+        "properties": {
+          "Log FlowFile Properties": "true",
+          "Log Level": "info",
+          "Output Format": "Line per Attribute",
+          "Log Payload": "false",
+          "Character Set": "UTF-8",
+          "Attributes to Log Regular Expression": ".*"
+        },
+        "propertyDescriptors": {
+          "Log FlowFile Properties": {
+            "displayName": "Log FlowFile Properties",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Log FlowFile Properties",
+            "sensitive": false
+          },
+          "Log Level": {
+            "displayName": "Log Level",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Log Level",
+            "sensitive": false
+          },
+          "Attributes to Ignore": {
+            "displayName": "Attributes to Ignore",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Attributes to Ignore",
+            "sensitive": false
+          },
+          "Attributes to Log": {
+            "displayName": "Attributes to Log",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Attributes to Log",
+            "sensitive": false
+          },
+          "Attributes to Ignore Regular Expression": {
+            "displayName": "Attributes to Ignore Regular Expression",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Attributes to Ignore Regular Expression",
+            "sensitive": false
+          },
+          "Output Format": {
+            "displayName": "Output Format",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Output Format",
+            "sensitive": false
+          },
+          "Log Payload": {
+            "displayName": "Log Payload",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Log Payload",
+            "sensitive": false
+          },
+          "Log Prefix": {
+            "displayName": "Log Prefix",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Log Prefix",
+            "sensitive": false
+          },
+          "Character Set": {
+            "displayName": "Character Set",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Character Set",
+            "sensitive": false
+          },
+          "Attributes to Log Regular Expression": {
+            "displayName": "Attributes to Log Regular Expression",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Attributes to Log Regular Expression",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 25,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.LogAttribute",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-update-attribute-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Builds escaped SQL attributes. source_uid is stable and never NULL: ZIPCODE1|area, with UNKNOWN used only when the source area is blank.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "122d8465-5615-49b1-b592-d6b4f78de21a",
+        "maxBackoffPeriod": "10 mins",
+        "name": "Prepare ZIP History SQL Attributes",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": 600.0,
+          "y": 300.0
+        },
+        "properties": {
+          "Store State": "Do not store state",
+          "sql.zip_code": "${zip_code:trim():replace(\"'\", \"''\")}",
+          "sql.uid": "${zip_code:trim():append('|'):append(${area:trim():isEmpty():ifElse('UNKNOWN',${area:trim()})}):replace(\"'\", \"''\")}",
+          "sql.dt_stamp": "${dt_stamp:trim():matches('^[0-9]{10,13}$'):ifElse(${dt_stamp:trim()},'')}",
+          "sql.outages": "${outages:trim():matches('^[0-9]+$'):ifElse(${outages:trim()},'0')}",
+          "sql.customers": "${customers:trim():matches('^[0-9]+$'):ifElse(${customers:trim()},'0')}",
+          "sql.percent_out": "${percent_out:trim():matches('^[0-9]+([.][0-9]+)?$'):ifElse(${percent_out:trim()},'0')}",
+          "Cache Value Lookup Cache Size": "100",
+          "sql.area": "${area:trim():isEmpty():ifElse('UNKNOWN',${area:trim()}):replace(\"'\", \"''\")}"
+        },
+        "propertyDescriptors": {
+          "Delete Attributes Expression": {
+            "displayName": "Delete Attributes Expression",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Delete Attributes Expression",
+            "sensitive": false
+          },
+          "sql.dt_stamp": {
+            "displayName": "sql.dt_stamp",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "sql.dt_stamp",
+            "sensitive": false
+          },
+          "Store State": {
+            "displayName": "Store State",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Store State",
+            "sensitive": false
+          },
+          "sql.area": {
+            "displayName": "sql.area",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "sql.area",
+            "sensitive": false
+          },
+          "sql.uid": {
+            "displayName": "sql.uid",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "sql.uid",
+            "sensitive": false
+          },
+          "Cache Value Lookup Cache Size": {
+            "displayName": "Cache Value Lookup Cache Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Cache Value Lookup Cache Size",
+            "sensitive": false
+          },
+          "Stateful Variables Initial Value": {
+            "displayName": "Stateful Variables Initial Value",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Stateful Variables Initial Value",
+            "sensitive": false
+          },
+          "sql.zip_code": {
+            "displayName": "sql.zip_code",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "sql.zip_code",
+            "sensitive": false
+          },
+          "sql.outages": {
+            "displayName": "sql.outages",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "sql.outages",
+            "sensitive": false
+          },
+          "sql.customers": {
+            "displayName": "sql.customers",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "sql.customers",
+            "sensitive": false
+          },
+          "sql.percent_out": {
+            "displayName": "sql.percent_out",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "sql.percent_out",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 25,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.attributes.UpdateAttribute",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [
+          "failure"
+        ],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Generates an idempotent history insert using the same stable source_uid as the current branch.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "3ef4c09a-5322-4ddc-aaca-ae2e7d3ffb94",
+        "maxBackoffPeriod": "10 mins",
+        "name": "Build ZIP Outage History SQL",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": 1000.0,
+          "y": 300.0
+        },
+        "properties": {
+          "Replacement Value": "INSERT INTO md_power_outages_zip_history\n(\n    zip_code,\n    source_uid,\n    observed_at,\n    outages,\n    customers,\n    percent_out,\n    polled_at,\n    record_hash\n)\nVALUES\n(\n    '${sql.zip_code}',\n    '${sql.uid}',\n    CASE\n        WHEN LENGTH('${sql.dt_stamp}') = 13 THEN FROM_UNIXTIME(CAST('${sql.dt_stamp}' AS UNSIGNED) / 1000)\n        WHEN LENGTH('${sql.dt_stamp}') = 10 THEN FROM_UNIXTIME(CAST('${sql.dt_stamp}' AS UNSIGNED))\n        ELSE UTC_TIMESTAMP()\n    END,\n    ${sql.outages},\n    ${sql.customers},\n    ${sql.percent_out},\n    UTC_TIMESTAMP(),\n    SHA2(CONCAT_WS('|',\n        '${sql.zip_code}',\n        '${sql.uid}',\n        '${sql.dt_stamp}',\n        '${sql.outages}',\n        '${sql.customers}',\n        '${sql.percent_out}'\n    ), 256)\n)\nON DUPLICATE KEY UPDATE\n    polled_at = VALUES(polled_at);",
+          "Search Value": "(?s)(^.*$)",
+          "Evaluation Mode": "Entire text",
+          "Line-by-Line Evaluation Mode": "All",
+          "Character Set": "UTF-8",
+          "Maximum Buffer Size": "1 MB",
+          "Replacement Strategy": "Always Replace"
+        },
+        "propertyDescriptors": {
+          "Replacement Value": {
+            "displayName": "Replacement Value",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Replacement Value",
+            "sensitive": false
+          },
+          "Search Value": {
+            "displayName": "Search Value",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Search Value",
+            "sensitive": false
+          },
+          "Evaluation Mode": {
+            "displayName": "Evaluation Mode",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Evaluation Mode",
+            "sensitive": false
+          },
+          "Text to Prepend": {
+            "displayName": "Text to Prepend",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Text to Prepend",
+            "sensitive": false
+          },
+          "Line-by-Line Evaluation Mode": {
+            "displayName": "Line-by-Line Evaluation Mode",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Line-by-Line Evaluation Mode",
+            "sensitive": false
+          },
+          "Character Set": {
+            "displayName": "Character Set",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Character Set",
+            "sensitive": false
+          },
+          "Maximum Buffer Size": {
+            "displayName": "Maximum Buffer Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Maximum Buffer Size",
+            "sensitive": false
+          },
+          "Replacement Strategy": {
+            "displayName": "Replacement Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Replacement Strategy",
+            "sensitive": false
+          },
+          "Text to Append": {
+            "displayName": "Text to Append",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Text to Append",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 25,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.ReplaceText",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Optional validation step. SQL content continues to the Output Port.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "45c491cd-dfe8-41c5-a4e9-1c33e29b45c8",
+        "maxBackoffPeriod": "10 mins",
+        "name": "Log Generated ZIP History SQL",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": 1400.0,
+          "y": 300.0
+        },
+        "properties": {
+          "Log FlowFile Properties": "true",
+          "Log Level": "info",
+          "Output Format": "Line per Attribute",
+          "Log Payload": "false",
+          "Character Set": "UTF-8",
+          "Attributes to Log Regular Expression": ".*"
+        },
+        "propertyDescriptors": {
+          "Log FlowFile Properties": {
+            "displayName": "Log FlowFile Properties",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Log FlowFile Properties",
+            "sensitive": false
+          },
+          "Log Level": {
+            "displayName": "Log Level",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Log Level",
+            "sensitive": false
+          },
+          "Attributes to Ignore": {
+            "displayName": "Attributes to Ignore",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Attributes to Ignore",
+            "sensitive": false
+          },
+          "Attributes to Log": {
+            "displayName": "Attributes to Log",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Attributes to Log",
+            "sensitive": false
+          },
+          "Attributes to Ignore Regular Expression": {
+            "displayName": "Attributes to Ignore Regular Expression",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Attributes to Ignore Regular Expression",
+            "sensitive": false
+          },
+          "Output Format": {
+            "displayName": "Output Format",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Output Format",
+            "sensitive": false
+          },
+          "Log Payload": {
+            "displayName": "Log Payload",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Log Payload",
+            "sensitive": false
+          },
+          "Log Prefix": {
+            "displayName": "Log Prefix",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Log Prefix",
+            "sensitive": false
+          },
+          "Character Set": {
+            "displayName": "Character Set",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Character Set",
+            "sensitive": false
+          },
+          "Attributes to Log Regular Expression": {
+            "displayName": "Attributes to Log Regular Expression",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Attributes to Log Regular Expression",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 25,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.LogAttribute",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Only records with a five-digit ZIP code continue. Invalid records are logged instead of repeatedly failing in PutSQL.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "26a4889c-e030-4a21-acf1-ce821b9d3c5a",
+        "maxBackoffPeriod": "10 mins",
+        "name": "Validate ZIP Outage Record",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": 200.0,
+          "y": -400.0
+        },
+        "properties": {
+          "Routing Strategy": "Route to Property name",
+          "valid_record": "${zip_code:trim():matches('^[0-9]{5}$')}"
+        },
+        "propertyDescriptors": {
+          "Routing Strategy": {
+            "displayName": "Routing Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Routing Strategy",
+            "sensitive": false
+          },
+          "valid_record": {
+            "displayName": "valid_record",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "valid_record",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 25,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.RouteOnAttribute",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [
+          "success"
+        ],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Logs malformed source records. Success is auto-terminated so bad records do not enter SQL retry loops.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "ca23d2f3-8d78-4e20-92e2-4110a2740956",
+        "maxBackoffPeriod": "10 mins",
+        "name": "Log Invalid ZIP Outage Record",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": 400.0,
+          "y": -650.0
+        },
+        "properties": {
+          "Log FlowFile Properties": "true",
+          "Log Level": "warn",
+          "Output Format": "Line per Attribute",
+          "Log Payload": "true",
+          "Character Set": "UTF-8",
+          "Attributes to Log Regular Expression": "^(zip_code|area|outages|customers|percent_out|dt_stamp|fragment\\..*)$",
+          "Log Prefix": "INVALID ZIP OUTAGE RECORD"
+        },
+        "propertyDescriptors": {
+          "Log FlowFile Properties": {
+            "displayName": "Log FlowFile Properties",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Log FlowFile Properties",
+            "sensitive": false
+          },
+          "Log Level": {
+            "displayName": "Log Level",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Log Level",
+            "sensitive": false
+          },
+          "Attributes to Ignore": {
+            "displayName": "Attributes to Ignore",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Attributes to Ignore",
+            "sensitive": false
+          },
+          "Attributes to Log": {
+            "displayName": "Attributes to Log",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Attributes to Log",
+            "sensitive": false
+          },
+          "Attributes to Ignore Regular Expression": {
+            "displayName": "Attributes to Ignore Regular Expression",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Attributes to Ignore Regular Expression",
+            "sensitive": false
+          },
+          "Output Format": {
+            "displayName": "Output Format",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Output Format",
+            "sensitive": false
+          },
+          "Log Payload": {
+            "displayName": "Log Payload",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Log Payload",
+            "sensitive": false
+          },
+          "Log Prefix": {
+            "displayName": "Log Prefix",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Log Prefix",
+            "sensitive": false
+          },
+          "Character Set": {
+            "displayName": "Character Set",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Character Set",
+            "sensitive": false
+          },
+          "Attributes to Log Regular Expression": {
+            "displayName": "Attributes to Log Regular Expression",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Attributes to Log Regular Expression",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 25,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.LogAttribute",
+        "yieldDuration": "1 sec"
+      }
+    ],
+    "remoteProcessGroups": [],
+    "scheduledState": "ENABLED",
+    "statelessFlowTimeout": "1 min"
+  },
+  "flowEncodingVersion": "1.0",
+  "latest": false,
+  "parameterContexts": {},
+  "parameterProviders": {},
+  "snapshotMetadata": {
+    "author": "michael",
+    "flowIdentifier": "poweroutageszipcode",
+    "timestamp": 1785514459193
+  }
+}

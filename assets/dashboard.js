@@ -48,6 +48,16 @@ const airportCoordinates=(station,row=null)=>{
 };
 let gasChart, gasHistoryChart, outageHistoryChart, statewideOutageChart, countyLayer, regionalCountyLayer, zipOutageLayer, refreshTimer, snapshotTimer, outageData=[], previousOutageCounts=null, countyChanges={}, metarData=[], alertData=[], newsData=[], faaData=[], faaCurrentData=[], faaHistoryData=[], faaArea='current', airData=[], riverData=[], riverSummary=null, roadData=[], roadSummary=null, zipOutageData=null, countyOutageData=null, outageView='zip', gasData=null, selectedCounty=null, sortKey='outages', sortDir=-1, snapshotEpoch=null, snapshotCompact=false,initialDataLoadComplete=false,assessmentFailures=[];
 const countyBoundaryData=fetch('assets/data/mid-atlantic-counties.geojson').then(r=>{if(!r.ok)throw new Error(`County boundaries: ${r.status}`);return r.json()});
+let municipalBordersLayer=null,municipalBoundaryData=null;
+async function renderMunicipalBorders(){
+ if(municipalBordersLayer){map.removeLayer(municipalBordersLayer);municipalBordersLayer=null}
+ if(!$('#layerMunicipalBorders')?.checked)return;
+ if(!municipalBoundaryData){const response=await fetch('assets/data/mid-atlantic-municipalities.geojson');if(!response.ok)throw new Error(`Municipal boundaries: ${response.status}`);municipalBoundaryData=await response.json()}
+ municipalBordersLayer=L.geoJSON(municipalBoundaryData,{pane:'boundaryPane',interactive:true,style:{color:'#9bb3c7',weight:.55,opacity:.85,fillOpacity:0},onEachFeature:(feature,layer)=>{const p=feature.properties||{};layer.bindTooltip(`${p.name||'Municipality'} · ${p.jurisdiction_type||'Municipality'} (${p.state||''})`,{sticky:true})}}).addTo(map);
+ updateMapLegend();
+}
+document.querySelector('.layer-manager')?.insertAdjacentHTML('beforeend','<label><input id="layerMunicipalBorders" type="checkbox"> Municipal borders (PA, VA, WV, DE)</label>');
+$('#layerMunicipalBorders')?.addEventListener('change',()=>renderMunicipalBorders().catch(error=>{console.error(error);toast('Municipal borders could not be loaded.','warning')}));
 const dcBoundaryData=fetch('assets/data/washington-dc-boundary.geojson').then(r=>{if(!r.ok)throw new Error('Washington, D.C. boundary: '+r.status);return r.json()});
 const marylandStateViewport=L.latLngBounds([37.82,-79.70],[39.90,-74.82]);
 const midAtlanticPanBounds=L.latLngBounds([36.20,-82.50],[41.80,-72.50]);
@@ -103,8 +113,9 @@ function updateMapLegend(){
  const aqiSection=$('#layerAqi')?.checked?`<div class="legend-section legend-inline"><span><i class="legend-aqi"></i>Air-quality sensor</span></div>`:'';
  const riverSection=$('#layerRivers')?.checked?`<div class="legend-section"><strong>River gauge status</strong><span><i class="legend-river major"></i>Major / moderate</span><span><i class="legend-river minor"></i>Minor / action</span><span><i class="legend-river normal"></i>No flooding</span><span><i class="legend-river unknown"></i>Unavailable</span></div>`:'';
  const roadSection=$('#layerRoads')?.checked?`<div class="legend-section"><strong>Road closures</strong><span><i class="legend-road incident"></i>Incident</span><span><i class="legend-road weather"></i>Weather</span><span><i class="legend-road construction"></i>Construction</span><span><i class="legend-road event"></i>Event / other</span></div>`:'';
- el.innerHTML=`<div class="legend-title">Map legend</div>${outageSection}${airportSection}${faaSection}${aqiSection}${riverSection}${roadSection}`;
- el.style.display=(outageSection||airportSection||faaSection||aqiSection||riverSection||roadSection)?'block':'none';
+ const municipalSection=$('#layerMunicipalBorders')?.checked?'<div class="legend-section legend-inline"><span><i class="legend-swatch" style="background:#9bb3c7"></i>Municipal borders</span></div>':'';
+ el.innerHTML=`<div class="legend-title">Map legend</div>${outageSection}${airportSection}${faaSection}${aqiSection}${riverSection}${roadSection}${municipalSection}`;
+ el.style.display=(outageSection||airportSection||faaSection||aqiSection||riverSection||roadSection||municipalSection)?'block':'none';
 }
 function showMaryland(){
   if(marylandStateBounds){
@@ -165,7 +176,7 @@ function renderOperationalOverlays(){
   const popup=`<div class="rich-popup road-popup"><h3>${esc(x.road_name||'Unnamed road')}</h3><p>${esc(location)}</p><div class="road-status ${cls}">${esc(category)}</div><p>${esc(x.closure_summary||x.type_summary||x.closure_type||'Active road closure')}</p><div class="rich-popup-grid"><span><b>${esc(x.direction||'—')}</b><br>direction</span><span><b>${esc(x.lanes||'—')}</b><br>lanes</span></div><small>${esc(period)}<br>Polled ${roadTime(x.source_polled_at||x.last_seen_at)}</small></div>`;
   L.marker([lat,lon],{icon,pane:'roadClosurePane',zIndexOffset:900,title:`${x.road_name||'Road closure'} — ${category}`}).bindPopup(popup).addTo(roadMapLayer);
  })}
- const showCountyBoundaries=$('#layerOutages')?.checked,showMarylandOutages=outageView==='county'&&showCountyBoundaries;
+ const showCountyBoundaries=$('#layerOutages')?.checked,showMarylandOutages=outageView==='county';
  if(regionalCountyLayer){if(showCountyBoundaries&&!map.hasLayer(regionalCountyLayer))regionalCountyLayer.addTo(map);else if(!showCountyBoundaries&&map.hasLayer(regionalCountyLayer))map.removeLayer(regionalCountyLayer)}
  if(countyLayer){if(showMarylandOutages&&!map.hasLayer(countyLayer))countyLayer.addTo(map);else if(!showMarylandOutages&&map.hasLayer(countyLayer))map.removeLayer(countyLayer)}renderZipOutages()
 }
@@ -193,7 +204,7 @@ function renderOutageTable(){const q=$('#countyFilter').value.toLowerCase(); let
 function countyPulseClass(change){if(!change)return '';if(change.current===0)return 'county-pulse-restored';if(change.previous===0&&change.current>0)return 'county-pulse-new';return change.delta>0?'county-pulse-increase':'county-pulse-decrease'}
 function pulseDelay(name){let hash=0;for(const ch of name)hash=(hash*31+ch.charCodeAt(0))>>>0;return ((hash%9)*0.11).toFixed(2)+'s'}
 async function renderCountyMap(latest){
- const metric=$('#outageMetric').value,by={}; outageData.forEach(x=>by[normalizeCounty(x.area)]=x);
+ const metric=$('#outageMetric').value,by={}; (countyOutageData?.counties||outageData).forEach(x=>by[normalizeCounty(x.area)]=x);
  const [countyGeo,dcGeo]=await Promise.all([countyBoundaryData,dcBoundaryData]);
  const geo={...countyGeo,features:[...countyGeo.features,...dcGeo.features]};
  const md={...geo,features:geo.features.filter(f=>String(f.id).startsWith('24'))};
@@ -205,7 +216,7 @@ async function renderCountyMap(latest){
   interactive:true,
   style:{color:'#000000',weight:3,opacity:1,fillColor:'transparent',fillOpacity:0},
   onEachFeature:(f,l)=>{const label=countyFeatureLabel(f),fips=countyFeatureFips(f);l.bindTooltip(label,{sticky:true});l.bindPopup(`<b>${esc(label)}</b><br>FIPS: ${esc(fips)}${isVirginiaIndependentCity(f)?'<br><small>Virginia independent city (county equivalent)</small>':'<br><small>Context boundary; no outage data loaded.</small>'}`)}
- }).addTo(map);
+ });
  countyLayer=L.geoJSON(md,{
   pane:'boundaryPane',
   style:f=>{const name=countyFeatureName(f),x=by[name],n=Number(x?.[metric]||0),change=countyChanges[name];return{color:change?(change.current===0?'#39d27d':change.delta>0?'#ff5a64':'#4dd6ff'):(selectedCounty===name?'#fff':'#000000'),weight:change?6:(selectedCounty===name?5:3),fillColor:outageColor(n,metric),fillOpacity:.82}},
@@ -220,7 +231,7 @@ async function renderCountyMap(latest){
    const delta=change?`<br><b>Change:</b> ${change.delta>0?'+':''}${fmt(change.delta)} since last update`:'<br>No change since last update';
    l.bindPopup(`<b>${esc(name)}</b><br>Out: ${fmt(x?.outages)}<br>Customers: ${fmt(x?.customers)}<br>% Out: ${Number(x?.percent_out||0).toFixed(3)}%${delta}<br><small>Double-click to zoom to this county.</small>`)
   }
- }).addTo(map);
+ });
  marylandStateBounds=countyLayer.getBounds();
  countyLayer.eachLayer(l=>{const name=countyFeatureName(l.feature),cls=countyPulseClass(countyChanges[name]),el=l.getElement();if(cls&&el){el.classList.add(cls);el.style.animationDelay=pulseDelay(name);setTimeout(()=>{el.classList.remove(cls);el.style.animationDelay=''},9000)}});
  if(!selectedCounty)showMaryland();
@@ -524,10 +535,13 @@ function buildIncidentSummary(){
  if(!risk||!summary)return;
  if(!initialDataLoadComplete){risk.className="risk-state loading";risk.textContent="ASSESSING…";risk.title="Waiting for the initial operational data load.";summary.innerHTML=`<p class="incident-meaning">Loading monitored conditions. No operational assessment is available yet.</p>`;return}
  if(assessmentFailures.length){const names=assessmentFailures.map(esc).join(", ");risk.className="risk-state incomplete";risk.textContent="DATA INCOMPLETE";risk.title="One or more feeds required for the assessment are unavailable.";summary.innerHTML=`<p class="incident-meaning">An all-clear cannot be determined because required data is unavailable.</p><div class="incident-factors"><strong>Unavailable assessment feeds</strong><p>${names}</p></div>`;return}
- const totalOut=outageData.reduce((s,x)=>s+Number(x.outages||0),0);
- const totalCustomers=outageData.reduce((s,x)=>s+Number(x.customers||0),0);
+ // ZIP rows are a geographic allocation and may overlap. Use the latest
+ // county snapshot as the authoritative statewide total during live mode.
+ const powerRows=!isHistoricalMode&&countyOutageData?.counties?.length?countyOutageData.counties:outageData;
+ const totalOut=powerRows.reduce((s,x)=>s+Number(x.outages||0),0);
+ const totalCustomers=powerRows.reduce((s,x)=>s+Number(x.customers||0),0);
  const statewidePct=totalCustomers>0?(totalOut/totalCustomers)*100:0;
- const countiesOverOnePct=outageData.filter(x=>Number(x.percent_out||0)>=1).length;
+ const countiesOverOnePct=powerRows.filter(x=>Number(x.percent_out||0)>=1).length;
  const extremeAlerts=alertData.filter(x=>/extreme/i.test(x.severity||'')).length;
  const severeAlerts=alertData.filter(x=>/severe/i.test(x.severity||'')).length;
  const warningAlerts=alertData.filter(x=>/warning/i.test(x.event||x.headline||'')).length;
@@ -630,10 +644,9 @@ async function applyOutageView(resetSelection=true){
  outageData=countyMode?(payload?.counties||[]):(payload?.zips||[]);sortKey=countyMode?'area':'outages';sortDir=countyMode?1:-1;
  $('#outageStatusTitle').textContent=countyMode?'County Status':'ZIP Code Status';$('#outageAreaHeader').textContent=countyMode?'County':'ZIP code';$('#outageAreaHeader').dataset.sort=countyMode?'area':'zip_code';
  $('#countyFilter').placeholder=countyMode?'Filter counties':'Filter ZIP codes';$('#mapModeLabel').textContent=`Live statewide ${countyMode?'county':'ZIP'} conditions`;
- $('#layerOutages').checked=countyMode;$('#layerZipOutages').checked=!countyMode;
  snapshotEpoch=payload?.latest_epoch??(payload?.latest?Math.floor(easternDate(payload.latest).getTime()/1000):null);startSnapshotClock();renderOutageTable();
- if(countyMode){if(zipOutageLayer){map.removeLayer(zipOutageLayer);zipOutageLayer=null}await renderCountyMap(payload?.latest)}else{[regionalCountyLayer,countyLayer].forEach(layer=>{if(layer&&map.hasLayer(layer))map.removeLayer(layer)});renderZipOutages()}
- if(!selectedCounty){const active=outageData.filter(x=>Number(x.outages)>0).length,total=outageData.reduce((sum,x)=>sum+Number(x.outages||0),0);$('#countyDetail').innerHTML=`<strong>${fmt(active)} active ${countyMode?'counties':'ZIP codes'}</strong><span>${fmt(total)} customers out statewide</span><small>${fmt(outageData.length)} ${countyMode?'county':'ZIP'} records</small>`}
+ if(countyMode){if(zipOutageLayer){map.removeLayer(zipOutageLayer);zipOutageLayer=null}await renderCountyMap(countyOutageData?.latest)}else{await renderCountyMap(countyOutageData?.latest);renderZipOutages()}
+ if(!selectedCounty){const active=outageData.filter(x=>Number(x.outages)>0).length,statewideRows=countyOutageData?.counties||outageData,total=statewideRows.reduce((sum,x)=>sum+Number(x.outages||0),0);$('#countyDetail').innerHTML=`<strong>${fmt(active)} active ${countyMode?'counties':'ZIP codes'}</strong><span>${fmt(total)} customers out statewide</span><small>${fmt(outageData.length)} ${countyMode?'county':'ZIP'} records</small>`}
  updateMapLegend();showMaryland();
 }
 function populateOutageHistoryCounties(){const s=$('#outageHistoryScope');if(!s)return;const current=s.value,zips=[...new Set(outageData.map(x=>String(x.zip_code)).filter(x=>/^\d{5}$/.test(x)))].sort();s.innerHTML='<option value="STATE">Statewide</option>'+zips.map(x=>`<option value="${x}">ZIP ${x}</option>`).join('');if(current==='STATE'||zips.includes(current))s.value=current}

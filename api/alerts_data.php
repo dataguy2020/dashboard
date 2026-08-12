@@ -45,6 +45,7 @@ function current_weather_alert_groups(PDO $pdo): array
         'ends'         => $pick(['ends']),
         'status'       => $pick(['status']),
         'message_type' => $pick(['message_type', 'messageType']),
+        'response'     => $pick(['response']),
     ];
 
     if (!$fields['ends'] && !$fields['expires']) {
@@ -71,10 +72,11 @@ function current_weather_alert_groups(PDO $pdo): array
         $endExpression = sprintf("NULLIF(%s, '0000-00-00 00:00:00')", $quote($fields['expires']));
     }
 
-    $where = [sprintf('%s >= NOW()', $endExpression)];
-    if ($fields['message_type']) {
-        $where[] = sprintf("LOWER(COALESCE(%s, '')) <> 'cancel'", $quote($fields['message_type']));
-    }
+    // Alert timestamps are persisted in the application's configured time zone.
+    $now = new DateTimeImmutable('now', new DateTimeZone(APP_TIMEZONE));
+    $recentCutoff = $now->modify('-7 days');
+    $recentField = $fields['sent'] ?? $fields['effective'] ?? $fields['ends'] ?? $fields['expires'];
+    $where = [sprintf('(%s >= :now OR %s >= :recent_cutoff)', $endExpression, $quote($recentField))];
     if ($fields['status']) {
         // CAP Test, Exercise, Draft, and System messages are not operational
         // weather alerts and must not contribute to dashboard alert counts.
@@ -85,7 +87,12 @@ function current_weather_alert_groups(PDO $pdo): array
     $sql = 'SELECT ' . implode(', ', $select)
         . ' FROM weather_alerts WHERE ' . implode(' AND ', $where)
         . ' ORDER BY ' . $sentOrder . ' DESC LIMIT 500';
-    $rows = $pdo->query($sql)->fetchAll();
+    $statement = $pdo->prepare($sql);
+    $statement->execute([
+        'now' => $now->format('Y-m-d H:i:s'),
+        'recent_cutoff' => $recentCutoff->format('Y-m-d H:i:s'),
+    ]);
+    $rows = $statement->fetchAll();
 
     $normalizeTime = static function ($value): ?string {
         $value = trim((string)$value);
@@ -97,9 +104,9 @@ function current_weather_alert_groups(PDO $pdo): array
     $normalizeText = static fn($value): string => preg_replace('/\s+/', ' ', trim((string)$value)) ?? '';
 
     // Newest row wins for a CAP revision of the same geographic segment.
-    // Some ingesters persist NWS cancellation messages with message_type
-    // "Alert", so message_type alone is not sufficient to identify them.
+    // Cancellations must be retained long enough to suppress older revisions.
     $segments = [];
+    $cancelledSegments = [];
     foreach ($rows as $row) {
         foreach (['effective', 'sent', 'expires', 'ends'] as $dateField) {
             $row[$dateField] = $normalizeTime($row[$dateField] ?? null);
@@ -108,16 +115,34 @@ function current_weather_alert_groups(PDO $pdo): array
         $event = $normalizeText($row['event'] ?? '') ?: 'Weather Alert';
         $headline = $normalizeText($row['headline'] ?? '');
         $description = $normalizeText($row['description'] ?? '');
-        if (preg_match('/\\b(?:has been |is )?cancel(?:led|ed)\\b/i', $headline)
-            || preg_match('/\\b(?:has been |is )?cancel(?:led|ed)\\b/i', $description)) {
-            continue;
-        }
         $area = $normalizeText($row['area'] ?? '') ?: 'Area not specified';
         $segmentKey = strtolower(implode('|', [
             $event,
             $area,
             (string)($row['display_expires'] ?? ''),
         ]));
+
+        // NWS may encode cancellation as a CAP Cancel, an AllClear response,
+        // or cancellation text in a nominal Alert message.
+        $messageType = strtolower($normalizeText($row['message_type'] ?? ''));
+        $response = strtolower($normalizeText($row['response'] ?? ''));
+        $isCancelled = $messageType === 'cancel'
+            || $response === 'allclear'
+            || preg_match('/\\b(?:has been |is )?cancel(?:led|ed)\\b/i', $headline)
+            || preg_match('/\\b(?:has been |is )?cancel(?:led|ed)\\b/i', $description);
+        if ($isCancelled) {
+            $cancelledSegments[$segmentKey] = true;
+            unset($segments[$segmentKey]);
+            continue;
+        }
+
+        // Recent expired alerts are fetched only to find cancellations.
+        $displayExpires = $row['display_expires']
+            ? new DateTimeImmutable((string)$row['display_expires'], new DateTimeZone(APP_TIMEZONE))
+            : null;
+        if (!$displayExpires || $displayExpires < $now || isset($cancelledSegments[$segmentKey])) {
+            continue;
+        }
         if (!isset($segments[$segmentKey])) {
             $segments[$segmentKey] = $row;
         }

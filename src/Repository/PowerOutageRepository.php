@@ -53,6 +53,10 @@ final class PowerOutageRepository
                            MAX(last_seen_at) last_seen_at, MAX(ingest_time) ingest_time
                     FROM md_power_outages_zip_current
                     WHERE zip_code REGEXP '^[0-9]{5}$'
+                      AND last_seen_at >= (
+                          SELECT MAX(last_seen_at) - INTERVAL 5 MINUTE
+                          FROM md_power_outages_zip_current
+                      )
                     GROUP BY zip_code
                 ) c
                 LEFT JOIN md_zip_code_shapes s ON s.zip_code = c.zip_code
@@ -257,6 +261,10 @@ final class PowerOutageRepository
                     MAX(last_seen_at) last_seen_at, MAX(ingest_time) ingest_time
              FROM md_power_outages_zip_current
              WHERE zip_code REGEXP '^[0-9]{5}$'
+               AND last_seen_at >= (
+                   SELECT MAX(last_seen_at) - INTERVAL 5 MINUTE
+                   FROM md_power_outages_zip_current
+               )
              GROUP BY zip_code
              ORDER BY outages DESC, zip_code"
         )->fetchAll();
