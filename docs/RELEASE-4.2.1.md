@@ -1,4 +1,4 @@
-# Maryland EOC Dashboard 4.2.1.1
+# Chesapeake Operations Dashboard 4.2.1.1
 
 ## Database compatibility
 

@@ -105,5 +105,6 @@ require $bootstrap;
 
 Endpoint::run(static fn(): array => (new PowerOutageRepository(
     db(),
-    new DateTimeZone(APP_TIMEZONE),
+    // Source outage timestamps are stored as GMT/UTC without an offset.
+    new DateTimeZone('UTC'),
 ))->currentZipGeoJson());

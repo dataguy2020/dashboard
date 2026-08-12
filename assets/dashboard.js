@@ -1,6 +1,8 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const fmt=n=>Number(n||0).toLocaleString(), money=n=>n==null?'—':'$'+Number(n).toFixed(3);
-const easternDate=v=>{if(!v)return null; if(/(?:Z|[+-]\d{2}:?\d{2})$/.test(v))return new Date(v); return new Date(v.replace(' ','T')+'-04:00')};
+// Outage source timestamps are GMT/UTC. Format the resulting instant with
+// America/New_York below so the browser automatically uses EST or EDT.
+const easternDate=v=>{if(!v)return null;const s=String(v);return new Date(/(?:Z|[+-]\d{2}:?\d{2})$/.test(s)?s:s.replace(' ','T')+'Z')};
 const time=v=>{const d=easternDate(v);return d?new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'numeric',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'}).format(d):'—'};
 const utcDate=v=>{if(!v)return null;if(/(?:Z|[+-]\d{2}:?\d{2})$/.test(String(v)))return new Date(v);return new Date(String(v).replace(' ','T')+'Z')};
 const zuluTime=v=>{const d=utcDate(v);if(!d||Number.isNaN(d.getTime()))return '—';const p=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).reduce((a,x)=>(a[x.type]=x.value,a),{});return `${p.day} ${p.month} ${p.year} ${p.hour}${p.minute}Z`};
@@ -44,7 +46,9 @@ const airportCoordinates=(station,row=null)=>{
   if(Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=-90&&lat<=90&&lon>=-180&&lon<=180)return [lat,lon];
   return airportCoords[String(station||'').toUpperCase()]||null;
 };
-let gasChart, gasHistoryChart, outageHistoryChart, statewideOutageChart, zipHistoryChart, countyLayer, zipOutageLayer, refreshTimer, snapshotTimer, outageData=[], previousOutageCounts=null, countyChanges={}, metarData=[], alertData=[], newsData=[], faaData=[], faaCurrentData=[], faaHistoryData=[], faaArea='current', airData=[], riverData=[], riverSummary=null, roadData=[], roadSummary=null, zipOutageData=null, selectedZip=null, zipLayerOpacity=.58, gasData=null, selectedCounty=null, sortKey='outages', sortDir=-1, snapshotEpoch=null, snapshotCompact=false;
+let gasChart, gasHistoryChart, outageHistoryChart, statewideOutageChart, countyLayer, regionalCountyLayer, zipOutageLayer, refreshTimer, snapshotTimer, outageData=[], previousOutageCounts=null, countyChanges={}, metarData=[], alertData=[], newsData=[], faaData=[], faaCurrentData=[], faaHistoryData=[], faaArea='current', airData=[], riverData=[], riverSummary=null, roadData=[], roadSummary=null, zipOutageData=null, countyOutageData=null, outageView='zip', gasData=null, selectedCounty=null, sortKey='outages', sortDir=-1, snapshotEpoch=null, snapshotCompact=false,initialDataLoadComplete=false,assessmentFailures=[];
+const countyBoundaryData=fetch('assets/data/mid-atlantic-counties.geojson').then(r=>{if(!r.ok)throw new Error(`County boundaries: ${r.status}`);return r.json()});
+const dcBoundaryData=fetch('assets/data/washington-dc-boundary.geojson').then(r=>{if(!r.ok)throw new Error('Washington, D.C. boundary: '+r.status);return r.json()});
 const marylandStateViewport=L.latLngBounds([37.82,-79.70],[39.90,-74.82]);
 const midAtlanticPanBounds=L.latLngBounds([36.20,-82.50],[41.80,-72.50]);
 const map=L.map('map',{
@@ -92,7 +96,8 @@ function updateMapLegend(){
  const outageItems=metric==='percent_out'
   ?[['#2f6f4e','0%'],['#d6c943','> 0–1%'],['#f59e0b','> 1–2%'],['#f97316','> 2–5%'],['#dc2626','> 5–10%'],['#991b1b','> 10%']]
   :[['#2f6f4e','0'],['#65a95b','1–500'],['#d6c943','501–2,500'],['#f59e0b','2,501–5,000'],['#ea580c','5,001–10,000'],['#b91c1c','> 10,000']];
- const outageSection=$('#layerOutages')?.checked?`<div class="legend-section"><strong>${metric==='percent_out'?'County percent out':'Customers without power'}</strong>${outageItems.map(([c,l])=>`<span><i class="legend-swatch" style="background:${c}"></i>${l}</span>`).join('')}</div>`:'';
+ const outageVisible=$('#layerOutages')?.checked||$('#layerZipOutages')?.checked;
+ const outageSection=outageVisible?`<div class="legend-section"><strong>${outageView==='county'?'County':'ZIP code'} ${metric==='percent_out'?'percent out':'customers without power'}</strong>${outageItems.map(([c,l])=>`<span><i class="legend-swatch" style="background:${c}"></i>${l}</span>`).join('')}</div>`:'';
  const airportSection=$('#layerAirports')?.checked?`<div class="legend-section"><strong>Airport flight category</strong><span><i class="legend-dot vfr"></i>VFR</span><span><i class="legend-dot mvfr"></i>MVFR</span><span><i class="legend-dot ifr"></i>IFR</span><span><i class="legend-dot lifr"></i>LIFR</span><span><i class="legend-dot unk"></i>Unknown</span></div>`:'';
  const faaSection=$('#layerFaa')?.checked?`<div class="legend-section legend-inline"><span><i class="legend-faa">FAA</i>Current/upcoming advisory</span></div>`:'';
  const aqiSection=$('#layerAqi')?.checked?`<div class="legend-section legend-inline"><span><i class="legend-aqi"></i>Air-quality sensor</span></div>`:'';
@@ -160,60 +165,64 @@ function renderOperationalOverlays(){
   const popup=`<div class="rich-popup road-popup"><h3>${esc(x.road_name||'Unnamed road')}</h3><p>${esc(location)}</p><div class="road-status ${cls}">${esc(category)}</div><p>${esc(x.closure_summary||x.type_summary||x.closure_type||'Active road closure')}</p><div class="rich-popup-grid"><span><b>${esc(x.direction||'—')}</b><br>direction</span><span><b>${esc(x.lanes||'—')}</b><br>lanes</span></div><small>${esc(period)}<br>Polled ${roadTime(x.source_polled_at||x.last_seen_at)}</small></div>`;
   L.marker([lat,lon],{icon,pane:'roadClosurePane',zIndexOffset:900,title:`${x.road_name||'Road closure'} — ${category}`}).bindPopup(popup).addTo(roadMapLayer);
  })}
- if($('#layerOutages')&&!$('#layerOutages').checked&&countyLayer&&map.hasLayer(countyLayer))map.removeLayer(countyLayer);else if(countyLayer&&!map.hasLayer(countyLayer))countyLayer.addTo(map);renderZipOutages()
+ const showCountyBoundaries=$('#layerOutages')?.checked,showMarylandOutages=outageView==='county'&&showCountyBoundaries;
+ if(regionalCountyLayer){if(showCountyBoundaries&&!map.hasLayer(regionalCountyLayer))regionalCountyLayer.addTo(map);else if(!showCountyBoundaries&&map.hasLayer(regionalCountyLayer))map.removeLayer(regionalCountyLayer)}
+ if(countyLayer){if(showMarylandOutages&&!map.hasLayer(countyLayer))countyLayer.addTo(map);else if(!showMarylandOutages&&map.hasLayer(countyLayer))map.removeLayer(countyLayer)}renderZipOutages()
 }
 function applyLayoutMode(mode){const visible={operations:['outagesPanel','outageHistoryPanel','alertsPanel','faaPanel','metarPanel','airPanel','gasPanel','newsPanel'],aviation:['metarPanel','faaPanel','outagesPanel','outageHistoryPanel'],weather:['alertsPanel','outagesPanel','outageHistoryPanel','airPanel','metarPanel'],executive:['outagesPanel','outageHistoryPanel','gasPanel','alertsPanel','newsPanel']}[mode]||[];$$('#dashboardGrid>.panel').forEach(p=>p.classList.toggle('layout-hidden',!visible.includes(p.id)));localStorage.setItem('eocLayoutMode',mode);setTimeout(()=>{map.invalidateSize();airMap.invalidateSize();if(!selectedCounty)showMaryland()},150)}
 function playAlertTone(){if(!$('#soundAlerts')?.checked)return;try{const ctx=new (window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=740;g.gain.setValueAtTime(.05,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.3);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.3)}catch(e){}}
 
 async function zipOutages(){
- const payload=await api('outages_zip.php');zipOutageData=payload;renderZipOutages();renderZipAnalytics();renderZipIntelligence();
- const summary=payload?.summary||{};$('#kpiZipAffected').textContent=fmt(summary.affected_zip_count||0);$('#kpiZipDetail').textContent=`${fmt(summary.total_outages||0)} customers out`;
- try{const stats=await api('zip_statistics.php');if(stats){$('#kpiZipAffected').textContent=fmt(stats.affected_zips||summary.affected_zip_count||0);$('#kpiZipDetail').textContent=`${fmt(stats.customers_out||summary.total_outages||0)} customers out`;}}catch(e){console.warn('ZIP statistics unavailable',e)}
+ const payload=await api('outages_zip.php');zipOutageData=payload;renderZipOutages();
 }
-function zipColor(p){const metric=$('#outageMetric')?.value||'outages';const n=Number(p?.[metric]||0);if(metric==='percent_out'){if(n>=25)return'#6f1010';if(n>=10)return'#b42318';if(n>=5)return'#e87519';if(n>=1)return'#d4a017';if(n>0)return'#7a9b35';return'#36546b'}return outageColor(n,'outages')}
 function renderZipOutages(){
  if(zipOutageLayer){map.removeLayer(zipOutageLayer);zipOutageLayer=null}
  if(!$('#layerZipOutages')?.checked||!zipOutageData?.features?.length)return;
- zipOutageLayer=L.geoJSON(zipOutageData,{pane:'overlayPane',style:f=>({color:selectedZip&&f.properties?.zip_code===selectedZip?'#fff':'#d9f5ff',weight:selectedZip&&f.properties?.zip_code===selectedZip?2.5:.7,fillColor:zipColor(f.properties),fillOpacity:selectedZip&&f.properties?.zip_code!==selectedZip?Math.max(.12,zipLayerOpacity*.28):zipLayerOpacity}),onEachFeature:(f,l)=>{const p=f.properties||{};l.on('click',()=>selectZip(p.zip_code,l));l.bindPopup(`<div class="rich-popup"><h3>ZIP ${esc(p.zip_code||'—')}</h3><p>${esc(p.zip_name||'Maryland')}</p><div class="rich-popup-grid"><span><b>${fmt(p.outages)}</b><br>customers out</span><span><b>${Number(p.percent_out||0).toFixed(3)}%</b><br>outage rate</span><span><b>${fmt(p.customers)}</b><br>customers served</span><span><b>${fmt(p.population)}</b><br>population</span><span><b>${fmt(p.housing_units)}</b><br>housing units</span><span><b>${fmt(p.estimated_population_affected)}</b><br>estimated people affected</span></div><small>Observed ${easternAviationTime(p.observed_at||p.last_seen_at||p.ingest_time)}</small></div>`)}}).addTo(map);
+ zipOutageLayer=L.geoJSON(zipOutageData,{pane:'overlayPane',style:f=>{const n=Number(f.properties?.outages||0);return{color:'#d9f5ff',weight:.7,fillColor:outageColor(n,'outages'),fillOpacity:.58}},onEachFeature:(f,l)=>{const p=f.properties||{};l.bindPopup(`<div class="rich-popup"><h3>ZIP ${esc(p.zip_code||'—')}</h3><p>${esc(p.zip_name||'Maryland')}</p><div class="rich-popup-grid"><span><b>${fmt(p.outages)}</b><br>customers out</span><span><b>${Number(p.percent_out||0).toFixed(3)}%</b><br>outage rate</span><span><b>${fmt(p.customers)}</b><br>customers served</span></div><small>Current ZIP snapshot · ${time(p.source_timestamp)}</small></div>`)}}).addTo(map);
 }
-function selectZip(zip,layer=null){selectedZip=zip;renderZipOutages();const target=layer||(()=>{let x=null;zipOutageLayer?.eachLayer(l=>{if(l.feature?.properties?.zip_code===zip)x=l});return x})();if(target){map.fitBounds(target.getBounds(),{maxZoom:12,padding:[28,28]});target.openPopup()}renderZipIntelligence();}
-function renderZipAnalytics(){const s=zipOutageData?.summary||{};$('#zipAffectedCount').textContent=fmt(s.affected_zip_count||0);$('#zipTopOutages').textContent=s.top_outages?.zip_code?`${s.top_outages.zip_code} · ${fmt(s.top_outages.outages)}`:'—';$('#zipTopPercent').textContent=s.top_percent?.zip_code?`${s.top_percent.zip_code} · ${Number(s.top_percent.percent_out||0).toFixed(3)}%`:'—';$('#zipEstimatedPopulation').textContent=fmt(s.estimated_population_affected||0)}
-function zipFeatureRows(){return (zipOutageData?.features||[]).map(f=>f.properties||{})}
-async function searchZipAndSelect(query){const q=String(query||'').trim();if(!q)return;try{const d=await api(`search_zip.php?q=${encodeURIComponent(q)}&limit=10`),rows=d.results||d.zips||[];if(rows.length){const exact=rows.find(x=>String(x.zip_code)===q)||rows[0];if(exact?.zip_code){selectZip(String(exact.zip_code));return}}}catch(e){console.warn('ZIP search API unavailable',e)}const local=zipFeatureRows().find(x=>String(x.zip_code).includes(q));if(local?.zip_code)selectZip(String(local.zip_code));}
-function renderZipIntelligence(){const q=($('#zipIntelligenceFilter')?.value||$('#zipFilter')?.value||'').trim().toLowerCase(),sort=$('#zipSort')?.value||'outages';let rows=zipFeatureRows().filter(p=>!q||String(p.zip_code||'').includes(q)||String(p.zip_name||'').toLowerCase().includes(q));rows.sort((a,b)=>Number(b[sort]||0)-Number(a[sort]||0));$('#zipIntelligenceCount').textContent=`${fmt(rows.length)} Maryland ZIP areas · ${fmt(rows.filter(x=>Number(x.outages)>0).length)} affected`;$('#zipIntelligenceList').innerHTML=rows.length?rows.slice(0,150).map(p=>`<article class="intelligence-card ${selectedZip===p.zip_code?'selected':''}"><div class="card-title"><strong>ZIP ${esc(p.zip_code)}</strong><span>${fmt(p.outages)} out</span></div><p>${Number(p.percent_out||0).toFixed(3)}% · ${fmt(p.customers)} customers served</p><small>Population ${fmt(p.population)} · Housing ${fmt(p.housing_units)}</small><div class="card-actions"><button type="button" data-zip-map="${esc(p.zip_code)}">Show on map</button><button type="button" data-zip-history="${esc(p.zip_code)}">History</button></div></article>`).join(''):'<div class="empty-state">No ZIP areas match the current search.</div>';$$('[data-zip-map]').forEach(b=>b.onclick=()=>selectZip(b.dataset.zipMap));$$('[data-zip-history]').forEach(b=>b.onclick=()=>loadZipHistory(b.dataset.zipHistory));}
-async function loadZipHistory(zip){const range=$('#zipHistoryRange')?.value||'7d',d=await api(`outages_zip_history.php?zip=${encodeURIComponent(zip)}&range=${encodeURIComponent(range)}`),rows=d.points||[];$('#zipHistoryPanel').hidden=false;$('#zipHistoryTitle').textContent=`ZIP ${zip} outage history`;if(zipHistoryChart)zipHistoryChart.destroy();zipHistoryChart=new Chart($('#zipHistoryChart'),{type:'line',data:{labels:rows.map(x=>outageHistoryLabel(x.timestamp_iso||x.timestamp,range)),datasets:[{label:'Customers out',data:rows.map(x=>Number(x.outages||0)),borderWidth:2,tension:.18,fill:true,pointRadius:rows.length>180?0:2},{label:'Percent out',data:rows.map(x=>Number(x.percent_out||0)),borderWidth:2,tension:.18,yAxisID:'y1',pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:'index'},scales:{y:{beginAtZero:true},y1:{beginAtZero:true,position:'right',grid:{drawOnChartArea:false},ticks:{callback:v=>Number(v).toFixed(2)+'%'}}}}})}
 async function overview(){const d=await api('overview.php'); $('#kpiOut').textContent=fmt(d.outage.outages); $('#kpiPct').textContent=Number(d.outage.percent||0).toFixed(3)+'%'; $('#kpiGas').textContent=d.gas?money(d.gas.regular):'—'; $('#kpiAlerts').textContent=fmt(d.activeAlerts); const detail=$('#kpiAlertsDetail'); if(detail)detail.textContent=`${fmt(d.activeAlertRecords||0)} active record${Number(d.activeAlertRecords||0)===1?'':'s'} · ${fmt(d.activeAlertEventTypes||0)} event type${Number(d.activeAlertEventTypes||0)===1?'':'s'}`; $('#kpiAirports').textContent=fmt(d.metarCount);if($('#kpiRivers')&&d.rivers){$('#kpiRivers').textContent=fmt(d.rivers.total);$('#kpiRiversDetail').textContent=`${fmt(d.rivers.elevated||0)} elevated · latest ${riverTime(d.rivers.latest_poll)}`}if($('#kpiRoads')&&d.roads){$('#kpiRoads').textContent=fmt(d.roads.total);$('#kpiRoadsDetail').textContent=`${fmt(d.roads.incident||0)} incident · latest ${roadTime(d.roads.latest_poll)}`}}
 
 function normalizeCounty(s){return String(s||'').replace(' County','').trim()}
-
-function setOutageView(view){const zip=view==='zip';const table=$('#outageRows')?.closest('.table-wrap');if(table)table.hidden=zip;$('#outagePanelTitle').textContent=zip?'ZIP Outage Status':'County Status';$('#countyFilter').hidden=zip;$('#zipFilter').hidden=!zip;$('#zipAnalytics').hidden=!zip;$('#layerOutages').checked=!zip;$('#layerZipOutages').checked=zip;if(zip){$('#countyDetail').innerHTML='<strong>ZIP outage intelligence</strong><span>Select a ZIP polygon or use the ZIP Outages tab.</span>';renderZipAnalytics();renderZipIntelligence()}else{$('#countyDetail').textContent='Select a county on the map or table.'}renderOperationalOverlays();renderZipOutages();updateMapLegend()}
-function selectCounty(name){selectedCounty=name; const x=outageData.find(r=>normalizeCounty(r.area)===name); $('#countyDetail').innerHTML=x?`<div class="county-detail-heading"><strong>${esc(x.area)}</strong><span>County</span></div><div class="county-detail-grid"><span><b>${fmt(x.outages)}</b><small>Customers out</small></span><span><b>${Number(x.percent_out||0).toFixed(3)}%</b><small>Outage rate</small></span><span class="county-detail-served"><b>${fmt(x.customers)}</b><small>Customers served</small></span></div>`:'Select a county on the map or table.'; renderOutageTable(); if(countyLayer)countyLayer.eachLayer(l=>{if(normalizeCounty(l.feature.properties.NAME)===name){l.openPopup(); map.fitBounds(l.getBounds(),{maxZoom:9})}})}
+function countyFeatureFips(feature){return String(feature?.id||feature?.properties?.GEOID||'').padStart(5,'0')}
+function isVirginiaIndependentCity(feature){const fips=countyFeatureFips(feature);return fips.startsWith('51')&&Number(fips.slice(2))>=500}
+function countyFeatureName(feature){if(countyFeatureFips(feature)==='11001')return 'Washington, D.C.';if(countyFeatureFips(feature)==='24510')return 'Baltimore City';if(isVirginiaIndependentCity(feature))return `${feature?.properties?.NAME} City`;return normalizeCounty(feature?.properties?.NAME)}
+function countyFeatureLabel(feature){if(countyFeatureFips(feature)==='11001')return 'Washington, D.C.';if(countyFeatureFips(feature)==='24510')return 'Baltimore City';if(isVirginiaIndependentCity(feature))return `${feature?.properties?.NAME} (independent city)`;return `${feature?.properties?.NAME} County`}
+function selectCounty(name){selectedCounty=name; const x=outageData.find(r=>normalizeCounty(r.area)===name); $('#countyDetail').innerHTML=x?`<div class="county-detail-heading"><strong>${esc(x.area)}</strong><span>County</span></div><div class="county-detail-grid"><span><b>${fmt(x.outages)}</b><small>Customers out</small></span><span><b>${Number(x.percent_out||0).toFixed(3)}%</b><small>Outage rate</small></span><span class="county-detail-served"><b>${fmt(x.customers)}</b><small>Customers served</small></span></div>`:'Select a county on the map or table.'; renderOutageTable(); if(countyLayer)countyLayer.eachLayer(l=>{if(countyFeatureName(l.feature)===name){l.openPopup(); map.fitBounds(l.getBounds(),{maxZoom:9})}})}
 function changeBadge(name){const c=countyChanges[name];if(!c)return '';const sign=c.delta>0?'+':'';const cls=c.current===0?'restored':c.delta>0?'increase':'decrease';return `<span class="outage-change ${cls}" title="Previous: ${fmt(c.previous)} customers out">${sign}${fmt(c.delta)}</span>`}
 function renderOutageTable(){const q=$('#countyFilter').value.toLowerCase(); let rows=outageData.filter(x=>x.area.toLowerCase().includes(q)); rows.sort((a,b)=>{const av=a[sortKey],bv=b[sortKey]; return (typeof av==='string'?av.localeCompare(bv):Number(av||0)-Number(bv||0))*sortDir}); $('#outageRows').innerHTML=rows.map(x=>{const name=normalizeCounty(x.area);return `<tr data-county="${esc(name)}" class="${selectedCounty===name?'selected':''}"><td>${esc(x.area)}</td><td>${fmt(x.outages)} ${changeBadge(name)}</td><td>${fmt(x.customers)}</td><td>${Number(x.percent_out||0).toFixed(3)}%</td></tr>`}).join(''); $$('#outageRows tr').forEach(tr=>tr.onclick=()=>selectCounty(tr.dataset.county))}
 function countyPulseClass(change){if(!change)return '';if(change.current===0)return 'county-pulse-restored';if(change.previous===0&&change.current>0)return 'county-pulse-new';return change.delta>0?'county-pulse-increase':'county-pulse-decrease'}
 function pulseDelay(name){let hash=0;for(const ch of name)hash=(hash*31+ch.charCodeAt(0))>>>0;return ((hash%9)*0.11).toFixed(2)+'s'}
 async function renderCountyMap(latest){
  const metric=$('#outageMetric').value,by={}; outageData.forEach(x=>by[normalizeCounty(x.area)]=x);
- const geo=await fetch('https://raw.githubusercontent.com/plotly/datasets/master/geojson-counties-fips.json').then(r=>r.json());
+ const [countyGeo,dcGeo]=await Promise.all([countyBoundaryData,dcBoundaryData]);
+ const geo={...countyGeo,features:[...countyGeo.features,...dcGeo.features]};
  const md={...geo,features:geo.features.filter(f=>String(f.id).startsWith('24'))};
+ const regional={...geo,features:geo.features};
+ if(regionalCountyLayer)regionalCountyLayer.remove();
  if(countyLayer)countyLayer.remove();
+ regionalCountyLayer=L.geoJSON(regional,{
+  pane:'boundaryPane',
+  interactive:true,
+  style:{color:'#000000',weight:3,opacity:1,fillColor:'transparent',fillOpacity:0},
+  onEachFeature:(f,l)=>{const label=countyFeatureLabel(f),fips=countyFeatureFips(f);l.bindTooltip(label,{sticky:true});l.bindPopup(`<b>${esc(label)}</b><br>FIPS: ${esc(fips)}${isVirginiaIndependentCity(f)?'<br><small>Virginia independent city (county equivalent)</small>':'<br><small>Context boundary; no outage data loaded.</small>'}`)}
+ }).addTo(map);
  countyLayer=L.geoJSON(md,{
   pane:'boundaryPane',
-  style:f=>{const name=normalizeCounty(f.properties.NAME),x=by[name],n=Number(x?.[metric]||0),change=countyChanges[name];return{color:change?(change.current===0?'#39d27d':change.delta>0?'#ff5a64':'#4dd6ff'):(selectedCounty===name?'#fff':'#41546a'),weight:change?4:(selectedCounty===name?3:1),fillColor:outageColor(n,metric),fillOpacity:.82}},
+  style:f=>{const name=countyFeatureName(f),x=by[name],n=Number(x?.[metric]||0),change=countyChanges[name];return{color:change?(change.current===0?'#39d27d':change.delta>0?'#ff5a64':'#4dd6ff'):(selectedCounty===name?'#fff':'#000000'),weight:change?6:(selectedCounty===name?5:3),fillColor:outageColor(n,metric),fillOpacity:.82}},
   onEachFeature:(f,l)=>{
-   const name=normalizeCounty(f.properties.NAME),x=by[name],change=countyChanges[name];
+   const name=countyFeatureName(f),x=by[name],change=countyChanges[name];
    l.on({
     click:()=>selectCounty(name),
     dblclick:e=>{L.DomEvent.stopPropagation(e);selectedCounty=name;selectCounty(name);map.fitBounds(l.getBounds(),{padding:[24,24],maxZoom:10,animate:true})},
-    mouseover:e=>e.target.setStyle({weight:4,color:'#fff'}),
+    mouseover:e=>e.target.setStyle({weight:6,color:'#fff'}),
     mouseout:e=>{if(name!==selectedCounty&&!countyChanges[name])countyLayer.resetStyle(e.target)}
    });
    const delta=change?`<br><b>Change:</b> ${change.delta>0?'+':''}${fmt(change.delta)} since last update`:'<br>No change since last update';
-   l.bindPopup(`<b>${esc(f.properties.NAME)}</b><br>Out: ${fmt(x?.outages)}<br>Customers: ${fmt(x?.customers)}<br>% Out: ${Number(x?.percent_out||0).toFixed(3)}%${delta}<br><small>Double-click to zoom to this county.</small>`)
+   l.bindPopup(`<b>${esc(name)}</b><br>Out: ${fmt(x?.outages)}<br>Customers: ${fmt(x?.customers)}<br>% Out: ${Number(x?.percent_out||0).toFixed(3)}%${delta}<br><small>Double-click to zoom to this county.</small>`)
   }
  }).addTo(map);
  marylandStateBounds=countyLayer.getBounds();
- countyLayer.eachLayer(l=>{const name=normalizeCounty(l.feature.properties.NAME),cls=countyPulseClass(countyChanges[name]),el=l.getElement();if(cls&&el){el.classList.add(cls);el.style.animationDelay=pulseDelay(name);setTimeout(()=>{el.classList.remove(cls);el.style.animationDelay=''},9000)}});
+ countyLayer.eachLayer(l=>{const name=countyFeatureName(l.feature),cls=countyPulseClass(countyChanges[name]),el=l.getElement();if(cls&&el){el.classList.add(cls);el.style.animationDelay=pulseDelay(name);setTimeout(()=>{el.classList.remove(cls);el.style.animationDelay=''},9000)}});
  if(!selectedCounty)showMaryland();
  renderOperationalOverlays();
 }
@@ -289,7 +298,13 @@ function renderAlerts(){
   return `<details class="item alert-item"><summary><span class="badge ${/extreme|severe/i.test(severity)?'danger':'warn'}">${esc(severity)}</span><strong>${esc(x.event||x.headline||'Weather Alert')} ${regionBadge}</strong><small>${esc(x.headline||x.area||'')}<br>${alertTimeRange(x)}</small></summary><div class="alert-detail">${content}</div></details>`
  }).join('')||'<div class="empty">No current or future alerts match the filter.</div>'
 }
-async function alerts(){const payload=await api('alerts.php');alertData=Array.isArray(payload)?payload:(payload.groups||[]);renderAlerts()}
+async function alerts(){
+ try{
+  const payload=await api('alerts.php');alertData=Array.isArray(payload)?payload:(payload.groups||[]);renderAlerts()
+ }catch(error){
+  alertData=[];renderAlerts();throw error
+ }
+}
 function faaUtcDate(v){return utcDate(v)}
 function faaZuluTime(v){return zuluTime(v)}
 function faaLocalTime(v){return easternAviationTime(v)}
@@ -376,7 +391,32 @@ async function news(){
  notifyNewItems();
 }
 
+function captureRefreshUiState(){
+ const openDetails=[];
+ $$('details[open]').forEach(detail=>{
+  const container=detail.closest('.tab-pane,.floating-panel,.modal-card')||document.body;
+  const details=[...container.querySelectorAll('details')],index=details.indexOf(detail);
+  const summary=detail.querySelector('summary'),heading=summary?.querySelector('strong');
+  const key=String(heading?.textContent||summary?.textContent||'').replace(/\s+/g,' ').trim();
+  openDetails.push({container,index,key});
+ });
+ const scrollPositions=[];
+ const candidates=new Set([...$$('[id]'),...$$('.float-body,.table-wrap,.modal-body,.scroll')]);
+ candidates.forEach(element=>{if(element.scrollTop>0||element.scrollLeft>0)scrollPositions.push({element,top:element.scrollTop,left:element.scrollLeft})});
+ return{openDetails,scrollPositions};
+}
+function restoreRefreshUiState(state){
+ if(!state)return;
+ state.openDetails.forEach(saved=>{
+  const details=[...saved.container.querySelectorAll('details')];
+  const match=details.find(detail=>{const summary=detail.querySelector('summary'),heading=summary?.querySelector('strong'),key=String(heading?.textContent||summary?.textContent||'').replace(/\s+/g,' ').trim();return saved.key&&key===saved.key})||details[saved.index];
+  if(match)match.open=true;
+ });
+ requestAnimationFrame(()=>requestAnimationFrame(()=>state.scrollPositions.forEach(saved=>{if(saved.element?.isConnected)saved.element.scrollTo({top:saved.top,left:saved.left,behavior:'auto'})})));
+}
+
 async function refresh(){
+ const uiState=captureRefreshUiState();
  const b=$('#refreshBtn');
  b.disabled=true;b.textContent='Refreshing…';
  const status=$('#systemStatus');
@@ -389,7 +429,6 @@ async function refresh(){
   {name:'Airport METAR',run:metar()},
   {name:'NWS watches and warnings',run:alerts()},
   {name:'FAA advisories',run:faa()},
-  {name:'ZIP-code outages',run:zipOutages()},
   {name:'PurpleAir air quality',run:air()},
   {name:'Maryland NWPS river gauges',run:rivers()},
   {name:'Maryland road closures',run:roads()},
@@ -397,6 +436,9 @@ async function refresh(){
  ];
  const results=await Promise.allSettled(jobs.map(j=>j.run));
  const failures=results.map((r,i)=>({result:r,name:jobs[i].name})).filter(x=>x.result.status==='rejected');
+ const assessmentNames=new Set(["Power outages","Airport METAR","NWS watches and warnings","FAA advisories"]);
+ assessmentFailures=failures.filter(x=>assessmentNames.has(x.name)).map(x=>x.name);
+ initialDataLoadComplete=true;
  $('#lastUpdated').textContent='Updated '+new Date().toLocaleTimeString();
  if(failures.length){
   const names=failures.map(x=>x.name);
@@ -408,7 +450,7 @@ async function refresh(){
  }else{
   status.textContent='All data services operational';
  }
- b.disabled=false;b.textContent='Refresh now';renderOperationalOverlays();applyGlobalSearch()
+ b.disabled=false;b.textContent='Refresh now';renderOperationalOverlays();applyGlobalSearch();restoreRefreshUiState(uiState)
 }
 function resetTimer(){clearInterval(refreshTimer); if($('#autoRefresh').checked)refreshTimer=setInterval(refresh,Number($('#refreshInterval').value)*1000)}
 function applyGlobalSearch(){const q=$('#globalSearch').value.toLowerCase(); $$('.panel .item,.panel tbody tr').forEach(el=>el.classList.toggle('global-hidden',q&&!el.textContent.toLowerCase().includes(q)))}
@@ -429,12 +471,16 @@ function savePreferences(){
  localStorage.setItem('eocLayout',JSON.stringify({order,collapsed,theme:document.body.dataset.theme||'dark',basemap:activeBasemap,auto:$('#autoRefresh').checked,interval:$('#refreshInterval').value}))
 }
 function restorePreferences(){
- try{const p=JSON.parse(localStorage.getItem('eocLayout')||'{}'),grid=$('#dashboardGrid');(p.order||[]).forEach(id=>{const el=$('#'+id);if(el)grid.appendChild(el)});(p.collapsed||[]).forEach(id=>{const el=$('#'+id);if(el){el.classList.add('collapsed');const b=el.querySelector('.collapse');if(b)b.textContent='+'}});if(p.theme==='light')setTheme('light');if(typeof p.auto==='boolean')$('#autoRefresh').checked=p.auto;if(p.interval)$('#refreshInterval').value=p.interval;if(p.basemap&&['streets','satellite','topo','none'].includes(p.basemap)){const select=$('#basemapSelect');if(select)select.value=p.basemap;setBasemap(p.basemap)}}catch(e){console.warn('Could not restore dashboard preferences',e)}
+ try{const p=JSON.parse(localStorage.getItem('eocLayout')||'{}'),grid=$('#dashboardGrid');(p.order||[]).forEach(id=>{const el=$('#'+id);if(el)grid.appendChild(el)});(p.collapsed||[]).forEach(id=>{const el=$('#'+id);if(el){el.classList.add('collapsed');const b=el.querySelector('.collapse');if(b)b.textContent='+'}});setTheme(p.theme==='light'?'light':'dark',false);if(typeof p.auto==='boolean')$('#autoRefresh').checked=p.auto;if(p.interval)$('#refreshInterval').value=p.interval;if(p.basemap&&['streets','satellite','topo','none'].includes(p.basemap)){const select=$('#basemapSelect');if(select)select.value=p.basemap;setBasemap(p.basemap)}}catch(e){console.warn('Could not restore dashboard preferences',e);setTheme('dark',false)}
 }
-function setTheme(theme){document.body.dataset.theme=theme;$('#themeBtn').textContent=theme==='light'?'Dark mode':'Light mode';savePreferences(); if(gasData)renderGasChart();if(outageHistoryChart)loadOutageHistory().catch(console.error)}
+function setTheme(theme,persist=true){
+ const isLight=theme==='light',nextLabel=isLight?'Dark mode':'Light mode';document.body.dataset.theme=isLight?'light':'dark';document.documentElement.style.colorScheme=isLight?'light':'dark';
+ $('#themeBtn').textContent=nextLabel;$$('[data-theme-toggle]').forEach(btn=>{btn.querySelector('span').textContent=isLight?'☾':'☀';btn.querySelector('b').textContent=isLight?'Dark':'Light';btn.setAttribute('aria-label',`Switch to ${isLight?'dark':'light'} mode`)});
+ if(persist)savePreferences();if(gasData)renderGasChart();if(outageHistoryChart)loadOutageHistory().catch(console.error);if(gasHistoryChart)renderGasHistoryModal();if(statewideOutageChart)loadStatewideOutageHistory().catch(console.error)
+}
 function exportJson(){
  const payload={exported_at:new Date().toISOString(),outages:outageData,gas:gasData,metar:metarData,alerts:alertData,faa:faaData,air_quality:airData,rivers:riverData,road_closures:roadData,anne_arundel_news:newsData};
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));a.download=`maryland-eoc-${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.json`;a.click();URL.revokeObjectURL(a.href)
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));a.download=`chesapeake-operations-dashboard-${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.json`;a.click();URL.revokeObjectURL(a.href)
 }
 function enablePanelDrag(){let dragged=null;$$('#dashboardGrid>.panel').forEach(p=>{p.addEventListener('dragstart',e=>{if(e.target.closest('input,select,button,a,details,table,#map,#airMap')){e.preventDefault();return}dragged=p;p.classList.add('dragging')});p.addEventListener('dragend',()=>{p.classList.remove('dragging');dragged=null;savePreferences()});p.addEventListener('dragover',e=>{e.preventDefault();if(!dragged||dragged===p)return;const r=p.getBoundingClientRect(),after=e.clientY>r.top+r.height/2;p.parentNode.insertBefore(dragged,after?p.nextSibling:p)})})}
 
@@ -447,14 +493,14 @@ $('#outageKpi')?.addEventListener('click',openOutageModal);$('#outageKpi')?.addE
 $('#basemapSelect').addEventListener('change',e=>setBasemap(e.target.value));
 $('#mapFullscreen').addEventListener('click',async()=>{const stage=document.querySelector('.map-stage');try{if(!document.fullscreenElement)await stage.requestFullscreen();else await document.exitFullscreen();setTimeout(()=>map.invalidateSize(),250)}catch(e){toast('Fullscreen mode is not available in this browser.','warning')}});
 document.addEventListener('fullscreenchange',()=>setTimeout(()=>map.invalidateSize(),250));
-$('#refreshBtn').onclick=refresh; $('#autoRefresh').onchange=()=>{resetTimer();savePreferences()}; $('#refreshInterval').onchange=()=>{resetTimer();savePreferences()}; $('#countyFilter').oninput=renderOutageTable; $('#zipFilter').oninput=renderZipIntelligence; $('#zipIntelligenceFilter').oninput=renderZipIntelligence; $('#zipSort').onchange=renderZipIntelligence; $('#outageView').onchange=()=>setOutageView($('#outageView').value); $('#zipOpacity').oninput=()=>{zipLayerOpacity=Number($('#zipOpacity').value)/100;renderZipOutages()}; $('#zipHistoryClose').onclick=()=>{$('#zipHistoryPanel').hidden=true}; $('#zipHistoryRange').onchange=()=>{if(selectedZip)loadZipHistory(selectedZip)}; $('#clearCounty').onclick=()=>{selectedCounty=null;$('#countyDetail').textContent='Select a county on the map or table.';renderOutageTable();renderCountyMap()}; $('#outageMetric').onchange=()=>{updateMapLegend();renderCountyMap();renderZipOutages()}; $('#outageHistoryScope').onchange=()=>loadOutageHistory().catch(e=>{toast('Outage history could not be loaded.','warning');console.error(e)}); $('#outageHistoryRange').onchange=()=>loadOutageHistory().catch(e=>{toast('Outage history could not be loaded.','warning');console.error(e)}); $('#gasMetric').onchange=renderGasCardsAndChart; $('#airportFilter').oninput=renderMetar; $('#flightFilter').onchange=renderMetar; $('#alertFilter').oninput=renderAlerts; $('#severityFilter').onchange=renderAlerts; $('#newsFilter').oninput=renderNews; $('#newsDepartment').onchange=renderNews; $('#riverFilter').oninput=renderRivers; $('#riverCategory').onchange=renderRivers; $('#roadFilter').oninput=renderRoads; $('#roadCategory').onchange=renderRoads; $('#globalSearch').oninput=applyGlobalSearch;
+$('#refreshBtn').onclick=refresh; $('#autoRefresh').onchange=()=>{resetTimer();savePreferences()}; $('#refreshInterval').onchange=()=>{resetTimer();savePreferences()}; $('#countyFilter').oninput=renderOutageTable; $('#clearCounty').onclick=()=>{selectedCounty=null;$('#countyDetail').textContent='Select a county on the map or table.';renderOutageTable();renderCountyMap()}; $('#outageMetric').onchange=()=>{updateMapLegend();renderCountyMap()}; $('#outageHistoryScope').onchange=()=>loadOutageHistory().catch(e=>{toast('Outage history could not be loaded.','warning');console.error(e)}); $('#outageHistoryRange').onchange=()=>loadOutageHistory().catch(e=>{toast('Outage history could not be loaded.','warning');console.error(e)}); $('#gasMetric').onchange=renderGasCardsAndChart; $('#airportFilter').oninput=renderMetar; $('#flightFilter').onchange=renderMetar; $('#alertFilter').oninput=renderAlerts; $('#severityFilter').onchange=renderAlerts; $('#newsFilter').oninput=renderNews; $('#newsDepartment').onchange=renderNews; $('#riverFilter').oninput=renderRivers; $('#riverCategory').onchange=renderRivers; $('#roadFilter').oninput=renderRoads; $('#roadCategory').onchange=renderRoads; $('#globalSearch').oninput=applyGlobalSearch;
 $$('th[data-sort]').forEach(th=>th.onclick=()=>{if(sortKey===th.dataset.sort)sortDir*=-1;else{sortKey=th.dataset.sort;sortDir=sortKey==='area'?1:-1}renderOutageTable()});
 $$('.collapse').forEach(b=>b.onclick=()=>{const panel=b.closest('.panel');panel.classList.toggle('collapsed');b.textContent=panel.classList.contains('collapsed')?'+':'−';savePreferences();setTimeout(()=>{map.invalidateSize();airMap.invalidateSize()},250)});
 $$('.fullscreen').forEach(b=>b.onclick=()=>{const el=$('#'+b.dataset.target);el.classList.toggle('map-fullscreen');document.body.classList.toggle('no-scroll',el.classList.contains('map-fullscreen'));setTimeout(()=>{map.invalidateSize();airMap.invalidateSize()},100)});
 $$('[data-jump]').forEach(k=>k.onclick=()=>$('#'+k.dataset.jump).scrollIntoView({behavior:'smooth',block:'start'}));
 ['layerOutages','layerZipOutages','layerAirports','layerFaa','layerAqi','layerRivers','layerRoads'].forEach(id=>$('#'+id)?.addEventListener('change',()=>{renderOperationalOverlays();if(id==='layerZipOutages')renderZipOutages()}));
 $('#layoutMode').value=localStorage.getItem('eocLayoutMode')||'operations';$('#layoutMode').onchange=e=>applyLayoutMode(e.target.value);$('#soundAlerts').checked=localStorage.getItem('eocSoundAlerts')==='1';$('#soundAlerts').onchange=e=>localStorage.setItem('eocSoundAlerts',e.target.checked?'1':'0');
-$('#themeBtn').onclick=()=>setTheme(document.body.dataset.theme==='light'?'dark':'light');$('#exportBtn').onclick=exportJson;$('#printBtn').onclick=()=>window.print();$('#resetLayoutBtn').onclick=()=>{localStorage.removeItem('eocLayout');location.reload()};restorePreferences();applyLayoutMode($('#layoutMode').value);enablePanelDrag();setOutageView(document.querySelector("#outageView").value);refresh();resetTimer();
+const toggleTheme=()=>setTheme(document.body.dataset.theme==='light'?'dark':'light');$('#themeBtn').onclick=toggleTheme;$$('[data-theme-toggle]').forEach(btn=>btn.onclick=toggleTheme);$('#exportBtn').onclick=exportJson;$('#printBtn').onclick=()=>window.print();$('#resetLayoutBtn').onclick=()=>{localStorage.removeItem('eocLayout');location.reload()};restorePreferences();applyLayoutMode($('#layoutMode').value);enablePanelDrag();refresh();resetTimer();
 
 /* Polished V3 header bridge */
 (() => {
@@ -466,7 +512,7 @@ $('#themeBtn').onclick=()=>setTheme(document.body.dataset.theme==='light'?'dark'
     const now = new Date();
     if (clock) clock.textContent = new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'}).format(now);
     if (date) date.textContent = new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(now);
-    if (headerStatus && sourceStatus) headerStatus.textContent = sourceStatus.textContent.includes('Unavailable') ? sourceStatus.textContent : 'All Systems Operational';
+    if (headerStatus && sourceStatus) { const value=sourceStatus.textContent; headerStatus.textContent=value==='All data services operational'?'All Systems Operational':value.includes('Unavailable')?value:'Loading data services'; }
   };
   tick(); setInterval(tick,1000);
 })();
@@ -474,6 +520,10 @@ $('#themeBtn').onclick=()=>setTheme(document.body.dataset.theme==='light'?'dark'
 /* Version 4.0: map-centered COP, correlation and historical playback */
 let timelinePoints=[],timelineIndex=0,timelineTimer=null,isHistoricalMode=false,liveOutageData=[];
 function buildIncidentSummary(){
+ const risk=$("#incidentRisk"),summary=$("#incidentSummary");
+ if(!risk||!summary)return;
+ if(!initialDataLoadComplete){risk.className="risk-state loading";risk.textContent="ASSESSING…";risk.title="Waiting for the initial operational data load.";summary.innerHTML=`<p class="incident-meaning">Loading monitored conditions. No operational assessment is available yet.</p>`;return}
+ if(assessmentFailures.length){const names=assessmentFailures.map(esc).join(", ");risk.className="risk-state incomplete";risk.textContent="DATA INCOMPLETE";risk.title="One or more feeds required for the assessment are unavailable.";summary.innerHTML=`<p class="incident-meaning">An all-clear cannot be determined because required data is unavailable.</p><div class="incident-factors"><strong>Unavailable assessment feeds</strong><p>${names}</p></div>`;return}
  const totalOut=outageData.reduce((s,x)=>s+Number(x.outages||0),0);
  const totalCustomers=outageData.reduce((s,x)=>s+Number(x.customers||0),0);
  const statewidePct=totalCustomers>0?(totalOut/totalCustomers)*100:0;
@@ -506,7 +556,7 @@ function buildIncidentSummary(){
  else if(score>=6){label='HIGH OPERATIONAL IMPACT';state='high';meaning='Multiple or significant operational impacts are active.'}
  else if(score>=2){label='ELEVATED OPERATIONS';state='elevated';meaning='One or more monitored conditions require increased awareness.'}
 
- const risk=$('#incidentRisk'); if(!risk)return;
+ if(!risk)return;
  risk.className=`risk-state ${state}`;risk.textContent=label;risk.title=meaning;
  const factorHtml=factors.length?`<div class="incident-factors"><strong>Contributing factors</strong><ul>${factors.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:`<div class="incident-factors clear"><strong>Status basis</strong><p>${esc(meaning)}</p></div>`;
  $('#incidentSummary').innerHTML=`<p class="incident-meaning">${esc(meaning)}</p>${factorHtml}<div class="incident-metrics"><div class="incident-row"><span>Power</span><b>${fmt(totalOut)} out · ${statewidePct.toFixed(3)}%</b></div><div class="incident-row"><span>Weather</span><b>${fmt(alertData.length)} alerts · ${fmt(severeAlerts+extremeAlerts)} severe/extreme</b></div><div class="incident-row"><span>Aviation</span><b>${fmt(nonVfr)} non-VFR · ${fmt(faa)} FAA</b></div></div>`;
@@ -525,7 +575,7 @@ async function showHistoricalSnapshot(index){
 function returnLive(){clearInterval(timelineTimer);timelineTimer=null;$('#timelinePlay').textContent='▶';isHistoricalMode=false;if(liveOutageData.length)outageData=liveOutageData.slice();$('#timelineLive').classList.add('active');$('#mapModeLabel').textContent='Live statewide conditions';renderOutageTable();renderCountyMap();buildIncidentSummary();}
 function togglePlayback(){if(timelineTimer){clearInterval(timelineTimer);timelineTimer=null;$('#timelinePlay').textContent='▶';return}if(!timelinePoints.length)return;$('#timelinePlay').textContent='❚❚';const step=async()=>{if(timelineIndex>=timelinePoints.length-1){clearInterval(timelineTimer);timelineTimer=null;$('#timelinePlay').textContent='▶';return}await showHistoricalSnapshot(timelineIndex+1)};showHistoricalSnapshot(Math.max(0,timelineIndex));timelineTimer=setInterval(step,Number($('#playbackSpeed').value));}
 function enrichMapPopups(){
- if(countyLayer)countyLayer.eachLayer(layer=>{const name=normalizeCounty(layer.feature?.properties?.NAME),x=outageData.find(r=>normalizeCounty(r.area)===name);if(!x)return;const related=alertData.filter(a=>JSON.stringify(a).toLowerCase().includes(name.toLowerCase())).slice(0,3);layer.bindPopup(`<div class="rich-popup"><h3>${esc(name)} County</h3><div class="rich-popup-grid"><span><b>${fmt(x.outages)}</b><br>customers out</span><span><b>${Number(x.percent_out||0).toFixed(3)}%</b><br>outage rate</span><span><b>${fmt(x.customers)}</b><br>customers served</span><span><b>${related.length}</b><br>related alerts</span></div>${related.length?`<p><b>Weather:</b> ${related.map(a=>esc(a.event||a.headline)).join(', ')}</p>`:''}<small>${isHistoricalMode?'Historical snapshot':'Current snapshot'} · ${time(x.dt_stamp || (snapshotEpoch ? new Date(snapshotEpoch * 1000).toISOString() : null))}</small></div>`)});
+ if(countyLayer)countyLayer.eachLayer(layer=>{const name=countyFeatureName(layer.feature),x=outageData.find(r=>normalizeCounty(r.area)===name);if(!x)return;const related=alertData.filter(a=>JSON.stringify(a).toLowerCase().includes(name.toLowerCase())).slice(0,3),label=name==='Baltimore City'?name:`${name} County`;layer.bindPopup(`<div class="rich-popup"><h3>${esc(label)}</h3><div class="rich-popup-grid"><span><b>${fmt(x.outages)}</b><br>customers out</span><span><b>${Number(x.percent_out||0).toFixed(3)}%</b><br>outage rate</span><span><b>${fmt(x.customers)}</b><br>customers served</span><span><b>${related.length}</b><br>related alerts</span></div>${related.length?`<p><b>Weather:</b> ${related.map(a=>esc(a.event||a.headline)).join(', ')}</p>`:''}<small>${isHistoricalMode?'Historical snapshot':'Current snapshot'} · ${time(x.dt_stamp || (snapshotEpoch ? new Date(snapshotEpoch * 1000).toISOString() : null))}</small></div>`)});
 }
 const originalRenderOperationalOverlays=renderOperationalOverlays;renderOperationalOverlays=function(){originalRenderOperationalOverlays();setTimeout(enrichMapPopups,0);buildIncidentSummary()};
 const originalRefresh=refresh;refresh=async function(){await originalRefresh();if(!isHistoricalMode)liveOutageData=outageData.slice();buildIncidentSummary();if(!timelinePoints.length)await loadTimeline().catch(console.error)};
@@ -547,3 +597,58 @@ $('#mobilePanelsBtn').addEventListener('click',()=>setMobileView('operations'));
 $$('.mobile-dock [data-mobile-view]').forEach(btn=>btn.addEventListener('click',()=>setMobileView(btn.dataset.mobileView)));
 document.querySelector('.map-title').addEventListener('dblclick',()=>setMobileView('intelligence'));
 setTimeout(()=>{loadTimeline().catch(console.error);buildIncidentSummary();},800);
+
+/* Version 5.0.0: ZIP-code power operations */
+function renderOutageTable(){
+ const q=($('#countyFilter')?.value||'').trim(),metric=$('#outageMetric')?.value||'outages';
+ const countyMode=outageView==='county',key=countyMode?'area':'zip_code';
+ const rows=outageData.filter(x=>!q||String(x[key]||'').toLowerCase().includes(q.toLowerCase())).sort((a,b)=>{const av=sortKey===key?String(a[key]):Number(a[sortKey]||0),bv=sortKey===key?String(b[key]):Number(b[sortKey]||0);return(typeof av==='string'?av.localeCompare(bv):(av-bv))*sortDir});
+ $('#outageRows').innerHTML=rows.map(x=>{const value=String(x[key]),selected=countyMode?selectedCounty===normalizeCounty(value):selectedCounty===value;return `<tr data-area="${esc(value)}" class="${selected?'selected':''}"><td><b>${esc(value)}</b></td><td>${fmt(x.outages)}</td><td>${Number(x.customers)>0?fmt(x.customers):'—'}</td><td>${Number(x.percent_out||0).toFixed(3)}%</td></tr>`}).join('')||`<tr><td colspan="4" class="empty">No ${countyMode?'counties':'ZIP codes'} match this filter.</td></tr>`;
+ $$('#outageRows tr[data-area]').forEach(tr=>tr.onclick=()=>countyMode?selectCounty(normalizeCounty(tr.dataset.area)):selectZip(tr.dataset.area));
+}
+function selectZip(zip){
+ selectedCounty=zip;const x=outageData.find(r=>String(r.zip_code)===String(zip));if(!x)return;
+ $('#countyDetail').innerHTML=`<strong>ZIP ${esc(zip)}</strong><span>${fmt(x.outages)} customers out</span><span>${Number(x.percent_out||0).toFixed(3)}% of ${Number(x.customers)>0?fmt(x.customers):'unknown'} customers</span><small>Observed ${time(x.observed_at)}</small>`;
+ renderOutageTable();
+ let match=null;if(zipOutageLayer)zipOutageLayer.eachLayer(l=>{if(String(l.feature?.properties?.zip_code)===String(zip))match=l});if(match){map.fitBounds(match.getBounds(),{padding:[40,40],maxZoom:12});match.openPopup()}
+ const scope=$('#outageHistoryScope');if(scope){scope.value=zip;loadOutageHistory().catch(console.error)}
+}
+async function outages(){
+ const [zips,counties]=await Promise.all([api('outages_zip.php'),api('outages_county.php')]);zipOutageData=zips;countyOutageData=counties;
+ // Refresh the data behind the view the operator selected. Incomplete ZIP
+ // customer coverage must not silently switch an active ZIP view to County.
+ await applyOutageView(false);
+}
+async function zipOutages(){if(!zipOutageData)await outages();else renderZipOutages()}
+function renderZipOutages(){
+ if(zipOutageLayer){map.removeLayer(zipOutageLayer);zipOutageLayer=null}if(outageView!=='zip'||!$('#layerZipOutages')?.checked||!zipOutageData?.features?.length)return;
+ const metric=$('#outageMetric')?.value||'outages';zipOutageLayer=L.geoJSON(zipOutageData,{pane:'overlayPane',style:f=>{const n=Number(f.properties?.[metric]||0);return{color:selectedCounty===f.properties?.zip_code?'#fff':'#d9f5ff',weight:selectedCounty===f.properties?.zip_code?2.5:.7,fillColor:outageColor(n,metric),fillOpacity:.68}},onEachFeature:(f,l)=>{const p=f.properties||{};l.bindPopup(`<div class="rich-popup"><h3>ZIP ${esc(p.zip_code||'—')}</h3><div class="rich-popup-grid"><span><b>${fmt(p.outages)}</b><br>customers out</span><span><b>${Number(p.percent_out||0).toFixed(3)}%</b><br>outage rate</span><span><b>${Number(p.customers)>0?fmt(p.customers):'—'}</b><br>customers served</span></div><small>Observed ${time(p.observed_at)}</small></div>`);l.on('click',()=>selectZip(String(p.zip_code)))}}).addTo(map);updateMapLegend();
+}
+async function applyOutageView(resetSelection=true){
+ outageView=$('#outageView')?.value==='county'?'county':'zip';if(resetSelection)selectedCounty=null;
+ const countyMode=outageView==='county',payload=countyMode?countyOutageData:zipOutageData;
+ outageData=countyMode?(payload?.counties||[]):(payload?.zips||[]);sortKey=countyMode?'area':'outages';sortDir=countyMode?1:-1;
+ $('#outageStatusTitle').textContent=countyMode?'County Status':'ZIP Code Status';$('#outageAreaHeader').textContent=countyMode?'County':'ZIP code';$('#outageAreaHeader').dataset.sort=countyMode?'area':'zip_code';
+ $('#countyFilter').placeholder=countyMode?'Filter counties':'Filter ZIP codes';$('#mapModeLabel').textContent=`Live statewide ${countyMode?'county':'ZIP'} conditions`;
+ $('#layerOutages').checked=countyMode;$('#layerZipOutages').checked=!countyMode;
+ snapshotEpoch=payload?.latest_epoch??(payload?.latest?Math.floor(easternDate(payload.latest).getTime()/1000):null);startSnapshotClock();renderOutageTable();
+ if(countyMode){if(zipOutageLayer){map.removeLayer(zipOutageLayer);zipOutageLayer=null}await renderCountyMap(payload?.latest)}else{[regionalCountyLayer,countyLayer].forEach(layer=>{if(layer&&map.hasLayer(layer))map.removeLayer(layer)});renderZipOutages()}
+ if(!selectedCounty){const active=outageData.filter(x=>Number(x.outages)>0).length,total=outageData.reduce((sum,x)=>sum+Number(x.outages||0),0);$('#countyDetail').innerHTML=`<strong>${fmt(active)} active ${countyMode?'counties':'ZIP codes'}</strong><span>${fmt(total)} customers out statewide</span><small>${fmt(outageData.length)} ${countyMode?'county':'ZIP'} records</small>`}
+ updateMapLegend();showMaryland();
+}
+function populateOutageHistoryCounties(){const s=$('#outageHistoryScope');if(!s)return;const current=s.value,zips=[...new Set(outageData.map(x=>String(x.zip_code)).filter(x=>/^\d{5}$/.test(x)))].sort();s.innerHTML='<option value="STATE">Statewide</option>'+zips.map(x=>`<option value="${x}">ZIP ${x}</option>`).join('');if(current==='STATE'||zips.includes(current))s.value=current}
+async function loadOutageHistory(){
+ populateOutageHistoryCounties();const area=$('#outageHistoryScope')?.value||'STATE',range=$('#outageHistoryRange')?.value||'7d',query=area==='STATE'?`outage_history.php?scope=state&range=${encodeURIComponent(range)}`:`outage_history.php?scope=zip&zip=${encodeURIComponent(area)}&range=${encodeURIComponent(range)}`,d=await api(query),rows=d.points||[],label=area==='STATE'?'Maryland statewide':`ZIP ${area}`;
+ $('#outageHistorySummary').textContent=`${label} · ${rows.length.toLocaleString()} historical points`;if(outageHistoryChart)outageHistoryChart.destroy();outageHistoryChart=new Chart($('#outageHistoryChart'),{type:'line',data:{labels:rows.map(x=>outageHistoryLabel(x.timestamp_iso||x.timestamp,range)),datasets:[{label:'Customers without power',data:rows.map(x=>Number(x.outages||0)),borderWidth:2,tension:.18,fill:true,pointRadius:rows.length>180?0:2}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true}}}});const values=rows.map(x=>Number(x.outages||0)),latest=values.at(-1)??0,peak=values.length?Math.max(...values):0;$('#outageHistoryStats').innerHTML=`<span>Latest: <b>${fmt(latest)}</b></span><span>Peak: <b>${fmt(peak)}</b></span><span>Scope: <b>${esc(label)}</b></span>`;
+}
+/* 5.0.0 ZIP control bindings */
+if($("#outageView"))$("#outageView").onchange=()=>applyOutageView().catch(console.error);
+if($("#clearCounty"))$("#clearCounty").onclick=()=>{selectedCounty=null;$("#countyDetail").textContent=`Select a ${outageView==='county'?'county':'ZIP code'} on the map or table.`;renderOutageTable();outageView==='county'?renderCountyMap():renderZipOutages();showMaryland()};
+if($("#outageMetric"))$("#outageMetric").onchange=()=>{updateMapLegend();outageView==='county'?renderCountyMap():renderZipOutages()};
+if($("#marylandHome"))$("#marylandHome").onclick=()=>{selectedCounty=null;$("#countyDetail").textContent=`Select a ${outageView==='county'?'county':'ZIP code'} on the map or table.`;renderOutageTable();outageView==='county'?renderCountyMap():renderZipOutages();showMaryland()};
+
+
+async function showHistoricalSnapshot(index){if(outageView==='county'){toast('Historical playback is currently available in ZIP-code view.','warning');return}if(!timelinePoints.length)return;timelineIndex=Math.max(0,Math.min(index,timelinePoints.length-1));$('#timelineSlider').value=timelineIndex;updateTimelineLabel();const p=timelinePoints[timelineIndex],snap=await api(`outage_snapshot.php?timestamp=${p.timestamp_epoch}`);if(!isHistoricalMode)liveOutageData=outageData.slice();isHistoricalMode=true;outageData=snap.zips||[];snapshotEpoch=snap.timestamp_epoch;if(zipOutageData?.features){const by=new Map(outageData.map(x=>[String(x.zip_code),x]));zipOutageData={...zipOutageData,features:zipOutageData.features.map(f=>({...f,properties:{...f.properties,...(by.get(String(f.properties?.zip_code))||{outages:0,customers:0,percent_out:0,observed_at:snap.timestamp})}}))}}renderOutageTable();renderZipOutages();updateSnapshotDisplay();$('#mapModeLabel').textContent='Historical ZIP playback · '+time(snap.timestamp_iso||snap.timestamp);$('#timelineLive').classList.remove('active');buildIncidentSummary()}
+function returnLive(){clearInterval(timelineTimer);timelineTimer=null;$('#timelinePlay').textContent='▶';isHistoricalMode=false;$('#timelineLive').classList.add('active');outages().then(buildIncidentSummary).catch(console.error)}
+/* Data Sources dialog */
+(()=>{const modal=$("#dataSourcesModal"),open=()=>{modal.hidden=false;modal.setAttribute("aria-hidden","false");document.body.classList.add("modal-open");setTimeout(()=>$("#dataSourcesClose")?.focus(),0)},close=()=>{modal.hidden=true;modal.setAttribute("aria-hidden","true");document.body.classList.remove("modal-open");$("#dataSourcesBtn")?.focus()};$("#dataSourcesBtn")?.addEventListener("click",open);$("#dataSourcesClose")?.addEventListener("click",close);$$(`[data-close-data-sources]`).forEach(x=>x.addEventListener("click",close));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal?.hidden)close()})})();

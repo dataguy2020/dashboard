@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 const DB_HOST = '127.0.0.1';
 const DB_PORT = 3306;
-const DB_NAME = 'replace_with_database_name';
-const DB_USER = 'replace_with_database_user';
-const DB_PASS = 'replace_with_database_password';
+const DB_NAME = 'dashboard';
+const DB_USER = 'dashboard';
+const DB_PASS = 'pphp_55fBdZ6TJ2B';
 const APP_TIMEZONE = 'America/New_York';
 
 date_default_timezone_set(APP_TIMEZONE);

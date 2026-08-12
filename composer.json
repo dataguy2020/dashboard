@@ -8,6 +8,11 @@
     "ext-pdo": "*",
     "ext-json": "*"
   },
+  "autoload": {
+    "psr-4": {
+      "MarylandEoc\\": "src/"
+    }
+  },
   "scripts": {
     "lint": "find . -type f -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l"
   },

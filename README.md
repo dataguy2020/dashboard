@@ -1,20 +1,16 @@
-# Maryland EOC Dashboard 4.6.0.3
-
-> ZIP-boundary database/import stabilization. Start with `docs/ZIP_BOUNDARY_PHASE1.md`.
-
-# Maryland EOC Dashboard 4.2.1.1
+# Chesapeake Operations Dashboard 5.0.0
 
 A PHP 8.4, MariaDB, Leaflet and Chart.js common operating picture for Maryland emergency operations.
 
-Current release: **4.2.1.1**
+Current release: **5.0.0**
 
 ## Included capabilities
 
-- Full-screen Maryland map with outage choropleth.
+- Full-screen Maryland map with ZIP-code outage choropleth.
 - Floating and collapsible operational panels.
 - METAR airport markers with flight-category status.
 - FAA advisories and PurpleAir AQI overlays.
-- Current and historical county outage playback.
+- Current and historical ZIP-code outage playback.
 - Dynamic legends and rich map popups.
 - Correlated power, weather, aviation and air-quality summaries.
 - Responsive light and dark themes.
@@ -40,11 +36,9 @@ The production target documented for this repository is:
 
 ```text
 Host: dashboard.dataguy2020.com
-Path: /var/www/html/dashbord
+Path: /var/www/html/dashboard
 Web stack: nginx -> Apache
 ```
-
-The spelling `dashbord` is intentionally preserved because it is the supplied production path.
 
 ## Health check
 
@@ -71,10 +65,24 @@ Version 4.3.1 reads `md_nwps_gauges` and `md_nwps_stageflow_current` through `ap
 Click the **Customers Out** KPI to open statewide outage history. Choose 24 hours, 7 days, 30 days, 90 days, 6 months, 1 year, 3 years, or all available data. The graph shows customers without power and the statewide outage percentage.
 
 
-## Version 4.6.0 map basemaps
-The primary operational map now opens with OpenStreetMap Streets and supports Esri Satellite, OpenTopoMap, or no basemap. Public tile services require internet access and their required attribution must remain visible.
+## Operational impact statements
 
+The incident summary combines power, weather, and aviation conditions into an operational-impact score. The displayed statements mean:
 
-## 4.6.0 ZIP outage setup
+- **NORMAL OPERATIONS** (score 0–1): No monitored condition currently meets an elevated threshold.
+- **ELEVATED OPERATIONS** (score 2–5): One or more monitored conditions require increased awareness.
+- **HIGH OPERATIONAL IMPACT** (score 6–9): Multiple or significant operational impacts are active.
+- **EMERGENCY OPERATIONS** (score 10 or greater): A critical or widespread condition requires immediate operational attention. This statement is also triggered at any score by at least 100,000 customers without power statewide or by one or more extreme weather alerts.
 
-See `docs/RELEASE-4.6.0.md`. Run the migration, then import `data/Maryland_ZCTAs.geojson` with the included CLI importer. The dashboard joins ZIP boundaries to live and historical ZIP outage tables.
+The score is calculated from the following active conditions:
+
+- Statewide customers without power: 1,000 or more adds 2 points; 5,000 or more adds 3; 25,000 or more adds 5; and 100,000 or more adds 8 and triggers **EMERGENCY OPERATIONS**. When fewer than 1,000 customers are out, a statewide outage rate of at least 0.5% adds 1 point.
+- Counties with an outage rate of at least 1%: 1 point per county, up to 2 points.
+- Weather: active warnings add 2 points, severe alerts add 3, or extreme alerts add 6 and trigger **EMERGENCY OPERATIONS**. Only the highest applicable weather category is scored.
+- FAA advisories: 1 point per active advisory, up to 3 points.
+- Airport conditions: two or more airports reporting IFR or LIFR add 2 points; otherwise, three or more airports below VFR add 1 point.
+
+During the initial feed load, the summary displays **ASSESSING...**. If a required assessment feed fails, it displays **DATA INCOMPLETE** instead of declaring an operational state because an all-clear cannot be determined.
+
+## Version 5.0.0 power operations and map basemaps
+Power operations now use the current and historical ZIP outage tables, joined to ZIP boundary geometry. The primary operational map opens with OpenStreetMap Streets and supports Esri Satellite, OpenTopoMap, or no basemap. Public tile services require internet access and their required attribution must remain visible.

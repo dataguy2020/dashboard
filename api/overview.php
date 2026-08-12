@@ -3,12 +3,21 @@ require __DIR__ . '/../config.php';
 require __DIR__ . '/alerts_data.php';
 safe_endpoint(function (): array {
     $pdo = db();
-    $latest = $pdo->query("SELECT MAX(dt_stamp) FROM md_power_outages_county")->fetchColumn();
-    $outage = ['outages'=>0,'customers'=>0,'percent'=>0,'dt_stamp'=>$latest];
+    $latest = $pdo->query("SELECT MAX(observed_at) FROM md_power_outages_zip_current WHERE CHAR_LENGTH(zip_code)=5 AND zip_code NOT REGEXP '[^0-9]'")->fetchColumn();
+    $outage = ['outages'=>0,'customers'=>0,'percent'=>null,'dt_stamp'=>$latest,'source'=>'zip'];
     if ($latest) {
-        $s=$pdo->prepare("SELECT COALESCE(SUM(outages),0) outages, COALESCE(SUM(customers),0) customers FROM md_power_outages_county WHERE dt_stamp=?");
-        $s->execute([$latest]); $r=$s->fetch();
-        $outage=['outages'=>(int)$r['outages'],'customers'=>(int)$r['customers'],'percent'=>(float)$r['customers']>0?(float)$r['outages']/(float)$r['customers']*100:0,'dt_stamp'=>$latest];
+        $s=$pdo->prepare("SELECT COALESCE(SUM(outages),0) outages, COALESCE(SUM(customers),0) customers FROM md_power_outages_zip_current WHERE CHAR_LENGTH(zip_code)=5 AND zip_code NOT REGEXP '[^0-9]'");
+        $s->execute(); $r=$s->fetch();
+        $outage=['outages'=>(int)$r['outages'],'customers'=>(int)$r['customers'],'percent'=>(float)$r['customers']>0?(float)$r['outages']/(float)$r['customers']*100:null,'dt_stamp'=>$latest,'source'=>'zip'];
+    }
+    // Fall back to the valid county snapshot when ZIP customer coverage is absent.
+    if ($outage['customers'] <= 0) {
+        $countyLatest=$pdo->query("SELECT MAX(dt_stamp) FROM md_power_outages_county")->fetchColumn();
+        if ($countyLatest) {
+            $s=$pdo->prepare("SELECT COALESCE(SUM(outages),0) outages, COALESCE(SUM(customers),0) customers FROM md_power_outages_county WHERE dt_stamp=?");
+            $s->execute([$countyLatest]); $r=$s->fetch();
+            $outage=['outages'=>(int)$r['outages'],'customers'=>(int)$r['customers'],'percent'=>(float)$r['customers']>0?(float)$r['outages']/(float)$r['customers']*100:null,'dt_stamp'=>$countyLatest,'source'=>'county_fallback'];
+        }
     }
     $gas=$pdo->query("SELECT price_date, regular, mid_grade, premium, diesel FROM usa_state_gas_prices WHERE state_code='MD' OR state_name='Maryland' ORDER BY price_date DESC LIMIT 1")->fetch() ?: null;
     $metarCount=(int)$pdo->query("SELECT COUNT(DISTINCT station_id) FROM aviation_metar")->fetchColumn();

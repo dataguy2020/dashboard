@@ -7,7 +7,8 @@ declare(strict_types=1);
  * Processing order:
  * 1. Select only non-cancelled alerts whose actual hazard end (`ends`) or
  *    fallback message expiration (`expires`) has not passed.
- * 2. Keep only the newest CAP revision for each event/area/time segment.
+ * 2. Exclude cancellation messages and keep only the newest CAP revision for
+ *    each event/area/end-time segment.
  * 3. Combine matching geographic segments into one dashboard card.
  */
 function current_weather_alert_groups(PDO $pdo): array
@@ -75,7 +76,9 @@ function current_weather_alert_groups(PDO $pdo): array
         $where[] = sprintf("LOWER(COALESCE(%s, '')) <> 'cancel'", $quote($fields['message_type']));
     }
     if ($fields['status']) {
-        $where[] = sprintf("LOWER(COALESCE(%s, 'actual')) NOT IN ('cancelled','canceled','expired')", $quote($fields['status']));
+        // CAP Test, Exercise, Draft, and System messages are not operational
+        // weather alerts and must not contribute to dashboard alert counts.
+        $where[] = sprintf("LOWER(COALESCE(%s, 'actual')) = 'actual'", $quote($fields['status']));
     }
 
     $sentOrder = $fields['sent'] ? $quote($fields['sent']) : $endExpression;
@@ -94,6 +97,8 @@ function current_weather_alert_groups(PDO $pdo): array
     $normalizeText = static fn($value): string => preg_replace('/\s+/', ' ', trim((string)$value)) ?? '';
 
     // Newest row wins for a CAP revision of the same geographic segment.
+    // Some ingesters persist NWS cancellation messages with message_type
+    // "Alert", so message_type alone is not sufficient to identify them.
     $segments = [];
     foreach ($rows as $row) {
         foreach (['effective', 'sent', 'expires', 'ends'] as $dateField) {
@@ -101,11 +106,16 @@ function current_weather_alert_groups(PDO $pdo): array
         }
         $row['display_expires'] = $row['ends'] ?: $row['expires'];
         $event = $normalizeText($row['event'] ?? '') ?: 'Weather Alert';
+        $headline = $normalizeText($row['headline'] ?? '');
+        $description = $normalizeText($row['description'] ?? '');
+        if (preg_match('/\\b(?:has been |is )?cancel(?:led|ed)\\b/i', $headline)
+            || preg_match('/\\b(?:has been |is )?cancel(?:led|ed)\\b/i', $description)) {
+            continue;
+        }
         $area = $normalizeText($row['area'] ?? '') ?: 'Area not specified';
         $segmentKey = strtolower(implode('|', [
             $event,
             $area,
-            (string)($row['effective'] ?? ''),
             (string)($row['display_expires'] ?? ''),
         ]));
         if (!isset($segments[$segmentKey])) {

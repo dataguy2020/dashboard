@@ -8,7 +8,7 @@ $url = 'https://api.rainviewer.com/public/weather-maps.json';
 $context = stream_context_create([
     'http' => [
         'timeout' => 8,
-        'user_agent' => 'Maryland-EOC-Dashboard/1.0',
+        'user_agent' => 'Chesapeake-Operations-Dashboard/1.0',
         'ignore_errors' => true,
     ],
 ]);

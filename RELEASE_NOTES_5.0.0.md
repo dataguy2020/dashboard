@@ -1,4 +1,4 @@
-# Maryland EOC Dashboard 5.0.0 Release Notes
+# Chesapeake Operations Dashboard 5.0.0 Release Notes
 
 Release 5.0.0 changes the dashboard's primary power-operations model from county-level outage reporting to ZIP-code-level current conditions and history. It also begins a backend modernization that separates HTTP handling from database access while preserving the existing public endpoint paths.
 

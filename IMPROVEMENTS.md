@@ -1,8 +1,8 @@
-# Maryland EOC Dashboard Modernization Roadmap
+# Chesapeake Operations Dashboard Modernization Roadmap
 
 | Document attribute | Value |
 | --- | --- |
-| Product | Maryland EOC Dashboard |
+| Product | Chesapeake Operations Dashboard |
 | Baseline | Version 5.0.0 |
 | Status | Proposed modernization backlog |
 | Primary audience | Product owners, EOC operators, engineering, GIS, security, and operations teams |
@@ -10,7 +10,7 @@
 
 ## Purpose
 
-This document defines the prioritized modernization roadmap for the Maryland EOC Dashboard. It is based on the current PHP, MariaDB, Leaflet, Chart.js, JavaScript, CSS, API, and deployment architecture.
+This document defines the prioritized modernization roadmap for the Chesapeake Operations Dashboard. It is based on the current PHP, MariaDB, Leaflet, Chart.js, JavaScript, CSS, API, and deployment architecture.
 
 The primary objective is operational reliability: the dashboard must communicate data age and uncertainty, tolerate partial feed failure, preserve operator context, and remain safe to deploy and use during an incident.
 
@@ -269,7 +269,7 @@ Replace the RainViewer integration with official NOAA/NWS radar services and use
 - Identify NOAA/NWS as the source and do not imply government endorsement or affiliation.
 - Do not present a modified dashboard rendering as an unaltered official NWS product.
 - Treat NOAA and NWS names and visual identifiers as protected marks; use them only for permitted source identification.
-- Suggested notice: “Radar data: NOAA/NWS Multi-Radar Multi-Sensor System and WSR-88D network. Display adapted by the Maryland EOC Dashboard; not an official NWS product.”
+- Suggested notice: “Radar data: NOAA/NWS Multi-Radar Multi-Sensor System and WSR-88D network. Display adapted by the Chesapeake Operations Dashboard; not an official NWS product.”
 - The public services are provided as-is and without an uptime guarantee; implement timeouts, stale-data labeling, bounded retry, and degraded-state behavior.
 
 **Acceptance criteria**

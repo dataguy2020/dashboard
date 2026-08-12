@@ -1,4 +1,4 @@
-# Maryland EOC Dashboard 4.2.2
+# Chesapeake Operations Dashboard 4.2.2
 
 This maintenance release redesigns the dashboard for phones. A persistent bottom navigation switches between the live map, Operations, and Intelligence. Information panels become full-screen mobile workspaces, controls use larger touch targets, and dense content is reorganized for narrow screens. No database or NiFi changes are required.
 

@@ -1,23 +1,18 @@
-# 4.6.0.3 - 2026-08-11
-
-- Made ZIP-code outages the default outage view and map layer.
-- Routed dashboard ZIP outage requests through the compatibility endpoint.
-- Added a legacy-deployment fallback to the ZIP outage endpoint while preserving the application repository path for complete deployments.
-- Corrected dashboard initialization so the selected outage view is applied before the first refresh.
-- Corrected the default deployment directory from `dashbord` to `dashboard`.
-- Removed the SonarCloud validation job and its related CI variables.
-- Synchronized visible version labels, asset cache keys, README, and health-check version metadata with release 4.6.0.3.
-
-# 4.6.0
-
-- Added Maryland ZCTA polygon import and database migration.
-- Added county/ZIP outage view switch, ZIP choropleth, search, opacity control, leaderboards, census context, and historical ZIP charts.
-- Corrected the ZIP API to use `md_power_outages_zip_current`.
-- Added estimated affected-population analytics with clear derived-data labeling.
-
 # Changelog
 
-## 4.6.0
+## 5.0.0
+
+- Made ZIP-code power outages the primary power operations model.
+- Updated current and historical power APIs for `md_power_outages_zip_current` and `md_power_outages_zip_history`.
+- Added ZIP search, sorting, summaries, boundary coverage, direct map selection, and ZIP-specific history.
+- Removed the dependency on county outage data for current power operations.
+- Routed dashboard ZIP outage requests through the compatibility endpoint, with a fallback for partially synchronized legacy deployments.
+- Applied the selected ZIP outage view during initial data loading so the first refresh uses the configured view and map layer.
+- Corrected the default deployment directory from `dashbord` to `dashboard`.
+- Removed the SonarCloud validation job and its related CI variables.
+
+
+## 4.5.0
 - Added OpenStreetMap Streets as the default detailed roadway basemap.
 - Added Esri Satellite, OpenTopoMap, and No Basemap options.
 - Increased maximum map zoom from 13 to 19 for street-level operational viewing.
@@ -185,7 +180,7 @@
 - Retained Maryland auto-fit while allowing surrounding Mid-Atlantic basemap tiles to render.
 - Reduced the minimum zoom to 6 for better responsive map coverage.
 
-All notable changes to the Maryland EOC Dashboard are documented here.
+All notable changes to the Chesapeake Operations Dashboard are documented here.
 
 ## 4.0.0 - 2026-07-18
 
@@ -215,23 +210,3 @@ All notable changes to the Maryland EOC Dashboard are documented here.
 - Added visible contributing factors for Elevated, High, and Emergency operational states.
 - Added a normal-state explanation when no monitored threshold is met.
 - Added statewide outage percentage, county impact, weather severity, FAA advisory, and flight-category inputs.
-
-## 4.6.0.1 Phase 1
-
-- Corrected the ZIP boundary importer for the production `geometry_json` schema.
-- Added safe migration, validation, rollback, metadata tracking, centroid calculation, and GeoJSON optimization tools.
-
-## 4.6.0.1 Phase 3
-
-- Added schema-tolerant ZIP outage GeoJSON API.
-- Added ZIP statistics, search, history, and leaderboard endpoints.
-- Added idempotent ZIP API indexes.
-- Added command-line Phase 2 validation.
-- Removed API dependency on `zip_name`, `arcgis_oid`, and spatial `geom` columns.
-
-## 4.6.0.1 Phase 3
-- Connected ZIP choropleth rendering to the Phase 2 GeoJSON endpoint.
-- Added statistics endpoint integration with frontend fallback behavior.
-- Added Enter-to-search and zoom for ZIP filters.
-- Added empty-state feedback for unmatched ZIP searches.
-- Added Phase 3 deployment and release documentation.
