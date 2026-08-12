@@ -82,7 +82,7 @@
       } ],
       "componentType" : "CONNECTION",
       "destination" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "971f3ea5-019f-1000-565c-42da55a35e23",
         "name" : "PutSQL - METAR Data",
@@ -115,7 +115,7 @@
       } ],
       "componentType" : "CONNECTION",
       "destination" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "971fc99f-019f-1000-3db0-011f2fc09b6e",
         "name" : "PutSQL - Weather Alerts",
@@ -147,7 +147,7 @@
       } ],
       "componentType" : "CONNECTION",
       "destination" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "971c059d-019f-1000-432a-c05d51f61592",
         "name" : "PutSQL - MD River Data",
@@ -253,7 +253,7 @@
       } ],
       "componentType" : "CONNECTION",
       "destination" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "971fc99f-019f-1000-3db0-011f2fc09b6e",
         "name" : "PutSQL - Weather Alerts",
@@ -388,7 +388,7 @@
       } ],
       "componentType" : "CONNECTION",
       "destination" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "971f3ea5-019f-1000-565c-42da55a35e23",
         "name" : "PutSQL - METAR Data",
@@ -452,7 +452,7 @@
       } ],
       "componentType" : "CONNECTION",
       "destination" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "97216adb-019f-1000-595d-73a21e1ad74a",
         "name" : "PutSQL - Gas Prices",
@@ -485,7 +485,7 @@
       } ],
       "componentType" : "CONNECTION",
       "destination" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "971d1cc8-019f-1000-7e77-9e042dcd837e",
         "name" : "PutSQL - Airport Delays",
@@ -563,7 +563,7 @@
       "prioritizers" : [ ],
       "selectedRelationships" : [ "retry" ],
       "source" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "971fc99f-019f-1000-3db0-011f2fc09b6e",
         "name" : "PutSQL - Weather Alerts",
@@ -596,7 +596,7 @@
       "prioritizers" : [ ],
       "selectedRelationships" : [ "retry" ],
       "source" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "97216adb-019f-1000-595d-73a21e1ad74a",
         "name" : "PutSQL - Gas Prices",
@@ -629,7 +629,7 @@
       "prioritizers" : [ ],
       "selectedRelationships" : [ "retry" ],
       "source" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "0e828ba8-4116-3403-a6c6-9da323e3ff9b",
         "name" : "PutSQL - Power Outages",
@@ -691,7 +691,7 @@
       "prioritizers" : [ ],
       "selectedRelationships" : [ "retry" ],
       "source" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "971d1cc8-019f-1000-7e77-9e042dcd837e",
         "name" : "PutSQL - Airport Delays",
@@ -724,7 +724,7 @@
       "prioritizers" : [ ],
       "selectedRelationships" : [ "retry" ],
       "source" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "971e87d7-019f-1000-70cd-baf39a6fb489",
         "name" : "PutSQL - FAA Reference Data",
@@ -779,7 +779,7 @@
       "bends" : [ ],
       "componentType" : "CONNECTION",
       "destination" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "b8fe9d4a-019f-1000-4afd-0eedc411800a",
         "name" : "PutSQL - ZIP Outage Current",
@@ -1096,7 +1096,7 @@
       "prioritizers" : [ ],
       "selectedRelationships" : [ "retry" ],
       "source" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "972168b1-019f-1000-5f3e-7eca63b294b7",
         "name" : "PutSQL - AA County News",
@@ -1115,7 +1115,7 @@
       } ],
       "componentType" : "CONNECTION",
       "destination" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "97216cf0-019f-1000-77c6-3cbf52c8f0da",
         "name" : "PutSQL - Firework Permits",
@@ -1151,7 +1151,7 @@
       } ],
       "componentType" : "CONNECTION",
       "destination" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "971e87d7-019f-1000-70cd-baf39a6fb489",
         "name" : "PutSQL - FAA Reference Data",
@@ -1201,7 +1201,7 @@
       "prioritizers" : [ ],
       "selectedRelationships" : [ "retry" ],
       "source" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "971c059d-019f-1000-432a-c05d51f61592",
         "name" : "PutSQL - MD River Data",
@@ -1214,7 +1214,7 @@
       "bends" : [ ],
       "componentType" : "CONNECTION",
       "destination" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "b8fe928b-019f-1000-8c2f-816a0e0aec55",
         "name" : "PutSQL - ZIP Outage History",
@@ -1317,7 +1317,7 @@
       } ],
       "componentType" : "CONNECTION",
       "destination" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "0e828ba8-4116-3403-a6c6-9da323e3ff9b",
         "name" : "PutSQL - Power Outages",
@@ -1366,7 +1366,7 @@
       "prioritizers" : [ ],
       "selectedRelationships" : [ "retry" ],
       "source" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "971f3ea5-019f-1000-565c-42da55a35e23",
         "name" : "PutSQL - METAR Data",
@@ -1385,7 +1385,7 @@
       } ],
       "componentType" : "CONNECTION",
       "destination" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "971d1cc8-019f-1000-7e77-9e042dcd837e",
         "name" : "PutSQL - Airport Delays",
@@ -1650,7 +1650,7 @@
       } ],
       "componentType" : "CONNECTION",
       "destination" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "971c059d-019f-1000-432a-c05d51f61592",
         "name" : "PutSQL - MD River Data",
@@ -1700,7 +1700,7 @@
       "prioritizers" : [ ],
       "selectedRelationships" : [ "retry" ],
       "source" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "97216cf0-019f-1000-77c6-3cbf52c8f0da",
         "name" : "PutSQL - Firework Permits",
@@ -1716,7 +1716,7 @@
       } ],
       "componentType" : "CONNECTION",
       "destination" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "97216adb-019f-1000-595d-73a21e1ad74a",
         "name" : "PutSQL - Gas Prices",
@@ -1780,7 +1780,7 @@
       } ],
       "componentType" : "CONNECTION",
       "destination" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "0e828ba8-4116-3403-a6c6-9da323e3ff9b",
         "name" : "PutSQL - Power Outages",
@@ -1813,7 +1813,7 @@
       } ],
       "componentType" : "CONNECTION",
       "destination" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "972168b1-019f-1000-5f3e-7eca63b294b7",
         "name" : "PutSQL - AA County News",
@@ -2040,7 +2040,7 @@
       } ],
       "componentType" : "CONNECTION",
       "destination" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "972168b1-019f-1000-5f3e-7eca63b294b7",
         "name" : "PutSQL - AA County News",
@@ -2073,7 +2073,7 @@
       } ],
       "componentType" : "CONNECTION",
       "destination" : {
-        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+        "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
         "groupId" : "flow-contents-group",
         "id" : "971e87d7-019f-1000-70cd-baf39a6fb489",
         "name" : "PutSQL - FAA Reference Data",
@@ -2626,7 +2626,7 @@
         "group" : "org.apache.nifi",
         "version" : "2.9.0"
       },
-      "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+      "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
       "componentType" : "PROCESSOR",
       "concurrentlySchedulableTaskCount" : 1,
       "executionNode" : "ALL",
@@ -4130,7 +4130,7 @@
         "group" : "org.apache.nifi",
         "version" : "2.9.0"
       },
-      "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+      "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
       "componentType" : "PROCESSOR",
       "concurrentlySchedulableTaskCount" : 1,
       "executionNode" : "ALL",
@@ -4227,7 +4227,7 @@
         "group" : "org.apache.nifi",
         "version" : "2.9.0"
       },
-      "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+      "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
       "componentType" : "PROCESSOR",
       "concurrentlySchedulableTaskCount" : 1,
       "executionNode" : "ALL",
@@ -4324,7 +4324,7 @@
         "group" : "org.apache.nifi",
         "version" : "2.9.0"
       },
-      "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+      "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
       "componentType" : "PROCESSOR",
       "concurrentlySchedulableTaskCount" : 1,
       "executionNode" : "ALL",
@@ -4421,7 +4421,7 @@
         "group" : "org.apache.nifi",
         "version" : "2.9.0"
       },
-      "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+      "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
       "componentType" : "PROCESSOR",
       "concurrentlySchedulableTaskCount" : 1,
       "executionNode" : "ALL",
@@ -4518,7 +4518,7 @@
         "group" : "org.apache.nifi",
         "version" : "2.9.0"
       },
-      "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+      "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
       "componentType" : "PROCESSOR",
       "concurrentlySchedulableTaskCount" : 1,
       "executionNode" : "ALL",
@@ -4615,7 +4615,7 @@
         "group" : "org.apache.nifi",
         "version" : "2.9.0"
       },
-      "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+      "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
       "componentType" : "PROCESSOR",
       "concurrentlySchedulableTaskCount" : 1,
       "executionNode" : "ALL",
@@ -4712,7 +4712,7 @@
         "group" : "org.apache.nifi",
         "version" : "2.9.0"
       },
-      "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+      "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
       "componentType" : "PROCESSOR",
       "concurrentlySchedulableTaskCount" : 1,
       "executionNode" : "ALL",
@@ -4809,7 +4809,7 @@
         "group" : "org.apache.nifi",
         "version" : "2.9.0"
       },
-      "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+      "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
       "componentType" : "PROCESSOR",
       "concurrentlySchedulableTaskCount" : 1,
       "executionNode" : "ALL",
@@ -5400,7 +5400,7 @@
         "group" : "org.apache.nifi",
         "version" : "2.9.0"
       },
-      "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+      "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
       "componentType" : "PROCESSOR",
       "concurrentlySchedulableTaskCount" : 1,
       "executionNode" : "ALL",
@@ -5497,7 +5497,7 @@
         "group" : "org.apache.nifi",
         "version" : "2.9.0"
       },
-      "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task and autocommit; upstream SQL is idempotent.",
+      "comments" : "Dedicated SQL writer for this feed. Uses one concurrent task, autocommit, bounded retry handling, and a separate failure queue.",
       "componentType" : "PROCESSOR",
       "concurrentlySchedulableTaskCount" : 1,
       "executionNode" : "ALL",
