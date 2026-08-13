@@ -2,14 +2,15 @@
 
 Release 5.0.0 changes the dashboard's primary power-operations model from county-level outage reporting to ZIP-code-level current conditions and history. It also begins a backend modernization that separates HTTP handling from database access while preserving the existing public endpoint paths.
 
-These notes describe the changes between the supplied `eoc-dashboard-4.5.0.zip` baseline and the current `eoc-dashboard-5.0.0` implementation.
+These notes describe the changes from tag `4.6.0.1.Phase.3` through the current `5.0.0` implementation.
 
 ## Highlights
 
 - Made ZIP-code power outages the default operational view.
 - Added a statewide ZIP outage choropleth backed by ZIP boundary geometry.
 - Added current and historical ZIP outage APIs, ZIP-specific history, and historical map playback.
-- Updated statewide outage totals and operational summaries to use ZIP data rather than county data.
+- Updated ZIP operational summaries and history to use ZIP data.
+- Retained county snapshots as the authoritative live statewide total where ZIP allocations overlap.
 - Added a shared PHP HTTP layer and a dedicated power-outage repository.
 - Retained county boundaries and county data as an optional secondary view where available.
 
@@ -24,9 +25,10 @@ These notes describe the changes between the supplied `eoc-dashboard-4.5.0.zip` 
   - Customers out, customers served, and percent out.
   - Observation, first-seen, last-seen, and ingestion timestamps.
 - Added timestamp fallbacks so `observed_at`, `last_seen_at`, and `ingest_time` can provide the best available snapshot time.
-- Calculated statewide customer and outage totals from ZIP records.
+- Limited live ZIP queries to records from the most recent five-minute snapshot window.
+- Calculated ZIP-level customer and outage totals and coverage counts from current ZIP records.
 - Added active-ZIP, total-ZIP, and mapped-ZIP counts.
-- Preserved county querying in the repository for the optional county view; live ZIP operations no longer depend on county outage rows.
+- Preserved county querying in the repository for the optional county view and live statewide-total fallback.
 
 ## Map and operations interface
 
@@ -42,6 +44,7 @@ These notes describe the changes between the supplied `eoc-dashboard-4.5.0.zip` 
 - Added dynamic choropleth legends and selected-ZIP highlighting.
 - Added ZIP boundary coverage reporting so records without usable geometry remain visible in operational totals and tables.
 - Simplified large Polygon and MultiPolygon rings before returning them to the browser, reducing GeoJSON payload and rendering cost while keeping rings closed.
+- Added optional municipal-boundary overlays for Pennsylvania, Virginia, West Virginia, and Delaware.
 - Updated the map mode and snapshot displays for live and historical ZIP conditions.
 
 ## Historical outages and playback
@@ -59,10 +62,10 @@ These notes describe the changes between the supplied `eoc-dashboard-4.5.0.zip` 
 
 ## Operational summaries
 
-- Updated the Customers Out and Statewide Outage KPIs to use totals aggregated from current ZIP records.
-- Updated the correlated incident summary to use ZIP-derived statewide power conditions.
-- Updated the overview endpoint's power query to aggregate `md_power_outages_zip_current`.
-- Removed the runtime dependency on county outage data for primary statewide power status.
+- Updated ZIP-based Customers Out and Statewide Outage displays, charts, and incident summaries.
+- Used the latest county snapshot as the authoritative live statewide total where ZIP allocations overlap.
+- Updated the overview endpoint to de-duplicate current ZIP records within the latest snapshot window.
+- Kept county data available for the optional county view and statewide-total fallback.
 
 ## API changes
 
@@ -104,6 +107,7 @@ These notes describe the changes between the supplied `eoc-dashboard-4.5.0.zip` 
 - Retained county-specific rendering paths for the optional county display.
 - Updated visible product labels, browser title, README, changelog, and `VERSION` metadata to 5.0.0.
 - Updated CSS and JavaScript cache-busting references for the 5.0.0 asset set.
+- Added a Data Sources dialog with feed/map-service attribution and a non-endorsement notice.
 
 ## Documentation
 
@@ -111,6 +115,12 @@ These notes describe the changes between the supplied `eoc-dashboard-4.5.0.zip` 
 - Added architecture documentation covering browser, controller, HTTP, repository, bootstrap, database, error-contract, and extension responsibilities.
 - Documented the preferred controller-to-repository request flow and the migration path for remaining legacy endpoints.
 - Documented that database credentials and dumps remain outside the distributable repository and that the web account should use read-only access to required tables or views.
+
+
+## Weather-alert corrections
+
+- Excluded cancelled, cleared, expired, test, exercise, draft, and system CAP messages from active operational alerts.
+- Retained recent cancellation messages long enough to suppress the older revision they cancel.
 
 ## Deployment and compatibility notes
 

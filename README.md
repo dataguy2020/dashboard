@@ -1,8 +1,8 @@
-# Chesapeake Operations Dashboard 5.0.0
+# Chesapeake Operations Dashboard 5.0.1
 
 A PHP 8.4, MariaDB, Leaflet and Chart.js common operating picture for Maryland emergency operations.
 
-Current release: **5.0.0**
+Current release: **5.0.1**
 
 ## Included capabilities
 
@@ -11,6 +11,8 @@ Current release: **5.0.0**
 - METAR airport markers with flight-category status.
 - FAA advisories and PurpleAir AQI overlays.
 - Current and historical ZIP-code outage playback.
+- Optional municipal-boundary overlay for Pennsylvania, Virginia, West Virginia, and Delaware.
+- Data-sources dialog with provider attribution and a non-endorsement notice.
 - Dynamic legends and rich map popups.
 - Correlated power, weather, aviation and air-quality summaries.
 - Responsive light and dark themes.
@@ -46,6 +48,32 @@ Web stack: nginx -> Apache
 curl -fsS https://dashboard.dataguy2020.com/api/health.php
 ```
 
+## Schema-only database export
+
+Export the configured database definition without any table rows:
+
+```bash
+tools/export_schema.sh
+```
+
+The script reads the existing `config.php`, writes a timestamped SQL file under
+`exports/`, and includes tables, views, triggers, procedures, functions, and
+events. It uses a temporary credentials file with mode `0600`, so the database
+password is not exposed through the process list. The MySQL/MariaDB client
+package (`mysqldump`) and PHP CLI must be installed.
+
+Specify a destination when needed:
+
+```bash
+tools/export_schema.sh --output /srv/backups/dashboard-schema.sql
+```
+
+Restore into a database server with:
+
+```bash
+mysql -u YOUR_USER -p < exports/schema-YYYYmmdd-HHMMSS.sql
+```
+
 ## GitLab repository
 
 ```text
@@ -62,7 +90,9 @@ Version 4.3.1 reads `md_nwps_gauges` and `md_nwps_stageflow_current` through `ap
 
 ## Statewide outage history
 
-Click the **Customers Out** KPI to open statewide outage history. Choose 24 hours, 7 days, 30 days, 90 days, 6 months, 1 year, 3 years, or all available data. The graph shows customers without power and the statewide outage percentage.
+Click the **Customers Out** KPI to open statewide ZIP outage history. Choose 24 hours, 7 days, 30 days, 90 days, 6 months, 1 year, 3 years, or all available data. The graph shows customers without power and the statewide outage percentage.
+
+The ZIP layer supports history playback, search, sorting, and direct map or table selection. County data remains available as a secondary view; when ZIP allocations overlap, the latest county snapshot supplies the live statewide total.
 
 
 ## Operational impact statements
@@ -84,5 +114,10 @@ The score is calculated from the following active conditions:
 
 During the initial feed load, the summary displays **ASSESSING...**. If a required assessment feed fails, it displays **DATA INCOMPLETE** instead of declaring an operational state because an all-clear cannot be determined.
 
-## Version 5.0.0 power operations and map basemaps
-Power operations now use the current and historical ZIP outage tables, joined to ZIP boundary geometry. The primary operational map opens with OpenStreetMap Streets and supports Esri Satellite, OpenTopoMap, or no basemap. Public tile services require internet access and their required attribution must remain visible.
+## Version 5.0.1 power operations and map basemaps
+
+Power operations use the current and historical ZIP outage tables joined to ZIP boundary geometry. County outages remain available as a secondary layer and provide the authoritative live statewide total when ZIP allocations overlap.
+
+The primary operational map opens with OpenStreetMap Streets and supports Esri Satellite, OpenTopoMap, or no basemap. It also offers municipal boundaries for Pennsylvania, Virginia, West Virginia, and Delaware. Public tile services require internet access and their required attribution must remain visible.
+
+Use **Data Sources** in the dashboard header to review operational-feed and map-service attribution. Source data can be delayed by its publisher and polling interval.

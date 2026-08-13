@@ -1,15 +1,36 @@
 # Changelog
 
-## 5.0.0
+## 5.0.1 — 2026-08-13
 
-- Made ZIP-code power outages the primary power operations model.
-- Updated current and historical power APIs for `md_power_outages_zip_current` and `md_power_outages_zip_history`.
-- Added ZIP search, sorting, summaries, boundary coverage, direct map selection, and ZIP-specific history.
-- Removed the dependency on county outage data for current power operations.
-- Routed dashboard ZIP outage requests through the compatibility endpoint, with a fallback for partially synchronized legacy deployments.
-- Applied the selected ZIP outage view during initial data loading so the first refresh uses the configured view and map layer.
+- Updated release metadata and browser asset cache-busting references.
+
+## 5.0.0 — 2026-08-12
+
+### Added
+
+- Made ZIP-code power outages the primary operational view, with a ZIP choropleth, ZIP/county view selector, search, sorting, direct map and table selection, coverage reporting, and selected-ZIP summaries.
+- Added current and historical ZIP outage support using `md_power_outages_zip_current`, `md_power_outages_zip_history`, and ZIP boundary geometry.
+- Added ZIP-specific and statewide outage history, historical ZIP snapshots, and map playback with selectable ranges, scrubbing, play/pause, speed controls, and return-to-live behavior.
+- Added shared HTTP endpoint, JSON response, and query-parameter helpers, plus a dedicated `PowerOutageRepository` to centralize outage queries, normalization, aggregation, and geometry simplification.
+- Added a consistent response envelope and request ID header for migrated power endpoints while preserving their public paths.
+- Added optional municipal-boundary overlays for Pennsylvania, Virginia, West Virginia, and Delaware.
+- Added a data-sources dialog with source attribution and non-endorsement information.
+
+### Changed
+
+- Updated current power, history, snapshot, and overview APIs to use ZIP data; county data remains available as an optional secondary view.
+- Updated statewide power KPIs, incident summaries, charts, map labels, filters, and playback to use ZIP-based data and terminology.
+- Kept county snapshots as the authoritative live statewide total where ZIP allocations can overlap, and limited live ZIP queries to the most recent five-minute snapshot window.
+- Simplified large ZIP polygons before sending them to the browser to reduce GeoJSON payload and rendering cost.
+- Added a compatibility fallback for partially synchronized deployments that do not yet contain the new application bootstrap.
+- Updated dashboard labels, cache-busting references, README, architecture documentation, and version metadata for 5.0.0.
 - Corrected the default deployment directory from `dashbord` to `dashboard`.
 - Removed the SonarCloud validation job and its related CI variables.
+
+### Fixed
+
+- Prevented cancelled, cleared, expired, test, exercise, draft, and system weather alerts from appearing as active operational alerts; recent cancellation records now suppress their older alert revisions.
+- Retained county boundaries in the ZIP view and corrected county-layer rendering and summary fallback behavior.
 
 
 ## 4.5.0
