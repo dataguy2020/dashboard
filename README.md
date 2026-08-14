@@ -1,13 +1,13 @@
-# Chesapeake Operations Dashboard 5.0.1
+# Chesapeake Operations Dashboard 5.1.0
 
 A PHP 8.4, MariaDB, Leaflet and Chart.js common operating picture for Maryland emergency operations.
 
-Current release: **5.0.1**
+Current release: **5.1.0**
 
 ## Included capabilities
 
-- Full-screen Maryland map with ZIP-code outage choropleth.
-- Floating and collapsible operational panels.
+- Responsive operations-center dashboard with a prominent interactive Maryland ZIP-code outage choropleth.
+- Responsive operational and intelligence panels with preserved collapsible controls.
 - METAR airport markers with flight-category status.
 - FAA advisories and PurpleAir AQI overlays.
 - Current and historical ZIP-code outage playback.
