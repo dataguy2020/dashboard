@@ -1,0 +1,4 @@
+Add your current sanitized application source archive to this folder and name it:
+dashboard-source.tar.gz
+
+The earlier source archive is not available in the current conversation file set, so it could not be bundled automatically.
