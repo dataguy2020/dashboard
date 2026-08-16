@@ -1,0 +1,23 @@
+Use CODEX_IMPLEMENTATION_SPEC.md as the authoritative implementation specification.
+
+IMPORTANT STARTING STATE:
+- The supplied riverData_CURRENT_md_nwps.json is the current NiFi 2.9.0 flow.
+- The live database still uses md_nwps_* table names.
+- Do NOT assume the database or flow has already been renamed.
+- The current flow is Maryland-only and hard-codes MD.
+
+Implement the migration in phases:
+1. rename live md_nwps_* tables to nwps_*
+2. extend the schema for regional persistent cache/poll health
+3. update the database-side NiFi 2.9.0 process group
+4. update the river NiFi 2.9.0 process group
+5. expand to PA, MD, VA, WV, DC, DE
+6. run /nwps/v1/gauges every 12 hours for discovery/cache only
+7. poll individual cached gauge IDs every 10 minutes
+8. normalize into nwps_stageflow_current and nwps_stageflow_history
+9. preserve cached IDs and last-known-good data through NOAA timeouts
+10. produce all deliverables and validation evidence listed in the spec
+
+Do not introduce a NiFi Flow Registry dependency.
+Do not upgrade NiFi processor bundles beyond 2.9.0.
+Preserve existing component identifiers where practical.

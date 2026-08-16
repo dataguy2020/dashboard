@@ -1,0 +1,117 @@
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/../config.php';
+
+function event_body(): array
+{
+    $raw = (string) file_get_contents('php://input');
+    if ($raw === '' && PHP_SAPI === 'cli') $raw = (string) stream_get_contents(STDIN);
+    $body = json_decode($raw, true);
+    return is_array($body) ? $body : [];
+}
+
+function event_current_payload(PDO $pdo): array
+{
+    $county = $pdo->query("SELECT c.AREA area,c.outages,c.customers,c.percent_out,c.dt_stamp FROM md_power_outages_county c JOIN (SELECT AREA,MAX(dt_stamp) t FROM md_power_outages_county GROUP BY AREA) x ON x.AREA=c.AREA AND x.t=c.dt_stamp ORDER BY c.AREA")->fetchAll();
+    $alerts = $pdo->query("SELECT alert_id,EVENT event,headline,severity,certainty,urgency,area_desc,effective,onset,expires,sent,STATUS status,instruction,last_seen_at,ends FROM weather_alerts WHERE (STATUS IS NULL OR UPPER(STATUS) NOT IN ('CANCELLED','EXPIRED')) AND (expires IS NULL OR expires>=UTC_TIMESTAMP()) AND (ends IS NULL OR ends>=UTC_TIMESTAMP()) ORDER BY COALESCE(onset,effective,sent) DESC LIMIT 200")->fetchAll();
+    $roads = $pdo->query("SELECT rc_guid,road_name,closure_type,closure_summary,jurisdiction,zipcode,direction,lanes,latitude,longitude,closure_start_utc,closure_end_utc,last_seen_at,source_polled_at FROM md_road_closures_current WHERE current_status='ACTIVE' ORDER BY source_polled_at DESC LIMIT 500")->fetchAll();
+    $rivers = $pdo->query("SELECT g.gauge_id,g.gauge_name,g.station_name,g.waterbody_name,g.county_name,g.latitude,g.longitude,c.observed_at,c.stage_value,c.flow_value,c.forecast_at,c.forecast_stage,c.forecast_flow,c.flood_category,c.trend,c.source_polled_at FROM nwps_gauges g LEFT JOIN nwps_stageflow_current c ON c.gauge_id=g.gauge_id WHERE g.state_code='MD' AND g.active=1 AND g.active_flag=1 ORDER BY g.station_name")->fetchAll();
+    $metar = $pdo->query("SELECT m.station_id,m.obs_time,m.raw_observation,m.temp_c,m.dewpoint_c,m.wind_dir_degrees,m.wind_speed_kt,m.wind_gust_kt,m.visibility_statute_mi,m.altim_in_hg,m.flight_category,a.faa_id,a.airport_name,a.city,a.state,a.county,a.latitude,a.longitude FROM aviation_metar m JOIN (SELECT station_id,MAX(obs_time) t FROM aviation_metar GROUP BY station_id) x ON x.station_id=m.station_id AND x.t=m.obs_time LEFT JOIN airport_reference a ON a.station_id=m.station_id OR a.faa_id=m.station_id OR CONCAT('K',a.faa_id)=m.station_id ORDER BY m.station_id LIMIT 200")->fetchAll();
+    $faa = $pdo->query("SELECT airport_code,event_type,reason,avg_delay,max_delay,faa_start_time,faa_end_time,ground_stop_start_utc,ground_stop_end_utc,impacting_condition,faa_comments,last_seen_at FROM faa_airport_current_status WHERE active=1 ORDER BY last_seen_at DESC LIMIT 200")->fetchAll();
+    $gas = $pdo->query("SELECT price_date,regular,mid_grade,premium,diesel,SOURCE source,loaded_at FROM usa_state_gas_prices WHERE state_code='MD' OR state_name='Maryland' ORDER BY price_date DESC LIMIT 1")->fetch() ?: null;
+    $newsQuery = $pdo->prepare("SELECT url_hash,article_url,title,published_date,department,article_text,source,first_seen,last_seen FROM aa_county_news WHERE published_date IS NULL OR published_date<=? ORDER BY COALESCE(published_date,DATE(first_seen)) DESC,last_seen DESC LIMIT 200");
+    $newsQuery->execute([date('Y-m-d')]);
+    $news = $newsQuery->fetchAll();
+    $zips = $pdo->query("SELECT zip_code,outages,customers,percent_out,observed_at,last_seen_at FROM md_power_outages_zip_current WHERE zip_code REGEXP 0x5e5b302d395d7b357d24 ORDER BY zip_code LIMIT 500")->fetchAll();
+    $customersOut = array_sum(array_map(static fn(array $r): int => (int) $r['outages'], $county));
+    $customers = array_sum(array_map(static fn(array $r): int => (int) $r['customers'], $county));
+
+    return compact('county', 'alerts', 'roads', 'rivers', 'metar', 'faa', 'gas', 'news', 'zips') + [
+        'summary' => [
+            'active_alerts' => count($alerts), 'customers_out' => $customersOut,
+            'customers_represented' => $customers, 'road_closures' => count($roads),
+            'flood_stage_gauges' => count(array_filter($rivers, static fn(array $r): bool => in_array(strtoupper((string) $r['flood_category']), ['MINOR', 'MODERATE', 'MAJOR'], true))),
+            'airports_impacted' => count(array_unique(array_column($faa, 'airport_code'))),
+        ],
+    ];
+}
+
+function event_capture(PDO $pdo, int $eventId, string $trigger): array
+{
+    $payload = event_current_payload($pdo);
+    $capturedAt = date('Y-m-d H:i:s');
+    $summary = $payload['summary'] + ['captured_at' => $capturedAt];
+    $insert = $pdo->prepare('INSERT INTO operations_event_snapshots (event_id,captured_at,trigger_type,summary_json,payload_json) VALUES (?,?,?,?,?)');
+    $insert->execute([$eventId, $capturedAt, $trigger, json_encode($summary, JSON_THROW_ON_ERROR), json_encode($payload, JSON_THROW_ON_ERROR)]);
+    return ['snapshot_id' => (int) $pdo->lastInsertId(), 'captured_at' => $capturedAt, 'summary' => $summary];
+}
+
+if (!defined('EVENTS_LIBRARY_ONLY')) safe_endpoint(function (): array {
+    $pdo = db();
+    $method = $_SERVER['REQUEST_METHOD'] ?? getenv('REQUEST_METHOD') ?: 'GET';
+    $action = (string) ($_GET['action'] ?? 'list');
+    $body = $method === 'POST' ? event_body() : [];
+    $action = (string) ($body['action'] ?? $action);
+
+    if ($action === 'list') {
+        $events = $pdo->query("SELECT e.event_id,e.event_name,e.incident_reference,e.event_description,e.objectives,e.capture_interval_minutes,e.status,e.started_at,e.ended_at,e.created_at,e.updated_at,COUNT(s.snapshot_id) snapshot_count,MAX(s.captured_at) last_capture_at FROM operations_events e LEFT JOIN operations_event_snapshots s ON s.event_id=e.event_id GROUP BY e.event_id ORDER BY e.status='ACTIVE' DESC,e.started_at DESC LIMIT 100")->fetchAll();
+        return ['events' => $events];
+    }
+    if ($action === "timeline") { $eventId=(int)($_GET["event_id"]??0); $q=$pdo->prepare("SELECT timeline_id,event_id,occurred_at,category,title,details,source_url FROM operations_event_timeline WHERE event_id=? ORDER BY occurred_at,timeline_id"); $q->execute([$eventId]); return ["timeline"=>$q->fetchAll()]; }
+    if ($action === 'snapshots') {
+        $eventId = (int) ($_GET['event_id'] ?? 0);
+        $q = $pdo->prepare('SELECT snapshot_id,event_id,captured_at,trigger_type,summary_json FROM operations_event_snapshots WHERE event_id=? ORDER BY captured_at DESC LIMIT 500');
+        $q->execute([$eventId]);
+        $snapshots = $q->fetchAll();
+        foreach ($snapshots as &$snapshot) $snapshot['summary'] = json_decode((string) $snapshot['summary_json'], true);
+        return ['snapshots' => $snapshots];
+    }
+    if ($action === 'snapshot') {
+        $snapshotId = (int) ($_GET['snapshot_id'] ?? 0);
+        $q = $pdo->prepare('SELECT snapshot_id,event_id,captured_at,trigger_type,summary_json,payload_json FROM operations_event_snapshots WHERE snapshot_id=?');
+        $q->execute([$snapshotId]);
+        $snapshot = $q->fetch();
+        if (!$snapshot) throw new RuntimeException('Event snapshot not found.');
+        return ['snapshot' => ['snapshot_id' => (int) $snapshot['snapshot_id'], 'event_id' => (int) $snapshot['event_id'], 'captured_at' => $snapshot['captured_at'], 'trigger_type' => $snapshot['trigger_type'], 'summary' => json_decode((string) $snapshot['summary_json'], true), 'payload' => json_decode((string) $snapshot['payload_json'], true)]];
+    }
+    if ($method !== 'POST') throw new RuntimeException('This action requires POST.');
+    if ($action === 'start') {
+        $name = trim((string) ($body['event_name'] ?? ''));
+        $description = trim((string) ($body['event_description'] ?? ''));
+        $captureInterval = (int) ($body['capture_interval_minutes'] ?? 15);
+        if ($captureInterval < 5 || $captureInterval > 240) throw new RuntimeException('Capture interval must be between 5 and 240 minutes.');
+        if ($name === '' || mb_strlen($name) > 160 || mb_strlen($description) > 4000) throw new RuntimeException('Provide an event name of 160 characters or fewer.');
+        $pdo->beginTransaction();
+        try {
+            $q = $pdo->prepare("INSERT INTO operations_events (event_name,event_description,capture_interval_minutes,status,started_at) VALUES (?,?,?,'ACTIVE',?)");
+            $q->execute([$name, $description ?: null, $captureInterval, date('Y-m-d H:i:s')]);
+            $eventId = (int) $pdo->lastInsertId();
+            $capture = event_capture($pdo, $eventId, 'START');
+            $pdo->commit();
+            return ['event_id' => $eventId, 'capture' => $capture];
+        } catch (Throwable $e) { $pdo->rollBack(); throw $e; }
+    }
+    if ($action === "add_timeline") { $eventId=(int)($body["event_id"]??0); $title=trim((string)($body["title"]??"")); $category=strtoupper((string)($body["category"]??"OTHER")); $occurredAt=(string)($body["occurred_at"]??date("Y-m-d H:i:s")); $details=trim((string)($body["details"]??"")); $sourceUrl=trim((string)($body["source_url"]??"")); if($eventId<1||$title===""||!in_array($category,["DECLARATION","EOC","DECISION","PUBLIC_INFORMATION","RESTORATION","OBSERVATION","OTHER"],true)) throw new RuntimeException("Provide a valid timeline entry."); $q=$pdo->prepare("INSERT INTO operations_event_timeline (event_id,occurred_at,category,title,details,source_url) VALUES (?,?,?,?,?,?)"); $q->execute([$eventId,$occurredAt,$category,$title,$details?:null,$sourceUrl?:null]); return ["timeline_id"=>(int)$pdo->lastInsertId()]; }
+    $eventId = (int) ($body['event_id'] ?? 0);
+    $check = $pdo->prepare('SELECT status FROM operations_events WHERE event_id=?'); $check->execute([$eventId]);
+    $event = $check->fetch();
+    if (!$event) throw new RuntimeException('Event not found.');
+    if ($action === 'capture') {
+        if ($event['status'] !== 'ACTIVE') throw new RuntimeException('Only active events can receive snapshots.');
+        return ['capture' => event_capture($pdo, $eventId, strtoupper((string) ($body['trigger_type'] ?? 'MANUAL')) === 'AUTO' ? 'AUTO' : 'MANUAL')];
+    }
+    if ($action === 'update_interval') {
+        if ($event['status'] !== 'ACTIVE') throw new RuntimeException('Only active events can change the capture interval.');
+        $interval = (int) ($body['capture_interval_minutes'] ?? 15);
+        if ($interval < 5 || $interval > 240) throw new RuntimeException('Capture interval must be between 5 and 240 minutes.');
+        $q = $pdo->prepare('UPDATE operations_events SET capture_interval_minutes=? WHERE event_id=?');
+        $q->execute([$interval, $eventId]);
+        return ['event_id' => $eventId, 'capture_interval_minutes' => $interval];
+    }
+    if ($action === 'close') {
+        $q = $pdo->prepare("UPDATE operations_events SET status='CLOSED',ended_at=? WHERE event_id=?"); $q->execute([date('Y-m-d H:i:s'), $eventId]);
+        return ['event_id' => $eventId, 'status' => 'CLOSED'];
+    }
+    throw new RuntimeException('Unknown event action.');
+});

@@ -38,3 +38,9 @@ Thumbs.db
 .deploy/
 
 aacounty/config.php
+
+!migrations/
+!migrations/20260814_operations_events.sql
+
+!migrations/20260814_event_snapshot_historical.sql
+!migrations/20260814_event_context_and_timeline.sql

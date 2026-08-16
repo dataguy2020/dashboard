@@ -46,6 +46,10 @@ function current_weather_alert_groups(PDO $pdo): array
         'status'       => $pick(['status']),
         'message_type' => $pick(['message_type', 'messageType']),
         'response'     => $pick(['response']),
+        'source_area'  => $pick(['source_area']),
+        'sender'       => $pick(['sender']),
+        'sender_name'  => $pick(['sender_name']),
+        'last_seen_at' => $pick(['last_seen_at']),
     ];
 
     if (!$fields['ends'] && !$fields['expires']) {
@@ -93,6 +97,45 @@ function current_weather_alert_groups(PDO $pdo): array
         'recent_cutoff' => $recentCutoff->format('Y-m-d H:i:s'),
     ]);
     $rows = $statement->fetchAll();
+
+    // NOAA may briefly retain both a superseded alert and its replacement.
+    // Keep the newest record only when it is the same event/source area and
+    // shares at least one named forecast area; distinct simultaneous alerts
+    // remain visible.
+    $areaParts = static function ($value): array {
+        $parts = preg_split('/\s*;\s*/', mb_strtolower(trim((string)$value))) ?: [];
+        return array_values(array_filter(array_map(
+            static fn(string $part): string => preg_replace('/\s+/', ' ', trim($part)) ?? '',
+            $parts
+        )));
+    };
+    $newestCoverage = [];
+    $deduplicatedRows = [];
+    foreach ($rows as $row) {
+        $messageType = strtolower(trim((string)($row['message_type'] ?? '')));
+        $response = strtolower(trim((string)($row['response'] ?? '')));
+        $isCancellation = $messageType === 'cancel' || $response === 'allclear';
+        $revisionKey = strtolower(implode('|', [
+            trim((string)($row['event'] ?? '')),
+            trim((string)($row['source_area'] ?? '')),
+            trim((string)($row['sender'] ?? '')),
+        ]));
+        $parts = $areaParts($row['area'] ?? '');
+        $overlapsNewer = false;
+        if (!$isCancellation && isset($newestCoverage[$revisionKey])) {
+            $overlapsNewer = (bool)array_intersect($parts, $newestCoverage[$revisionKey]);
+        }
+        if (!$overlapsNewer) {
+            $deduplicatedRows[] = $row;
+        }
+        if (!$isCancellation) {
+            $newestCoverage[$revisionKey] = array_values(array_unique(array_merge(
+                $newestCoverage[$revisionKey] ?? [],
+                $parts
+            )));
+        }
+    }
+    $rows = $deduplicatedRows;
 
     $normalizeTime = static function ($value): ?string {
         $value = trim((string)$value);

@@ -28,8 +28,8 @@ safe_endpoint(function (): array {
                 c.trend,
                 c.source_polled_at,
                 g.last_seen_at
-            FROM md_nwps_gauges g
-            LEFT JOIN md_nwps_stageflow_current c ON c.gauge_id = g.gauge_id
+            FROM nwps_gauges g
+            LEFT JOIN nwps_stageflow_current c ON c.gauge_id = g.gauge_id
             WHERE g.state_code = 'MD'
               AND g.active = 1
               AND g.active_flag = 1
@@ -58,7 +58,7 @@ safe_endpoint(function (): array {
                            flow_value,
                            forecast_stage,
                            forecast_flow
-                       FROM md_nwps_stageflow_history
+                       FROM nwps_stageflow_history
                        WHERE COALESCE(valid_time, observed_at, forecast_at) >= UTC_TIMESTAMP() - INTERVAL 7 DAY
                        ORDER BY gauge_id, COALESCE(valid_time, observed_at, forecast_at) DESC";
         foreach ($pdo->query($historySql)->fetchAll() as $historyRow) {

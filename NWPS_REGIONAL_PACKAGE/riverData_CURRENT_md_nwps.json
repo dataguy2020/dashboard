@@ -1,0 +1,1134 @@
+{
+  "externalControllerServices": {},
+  "flow": {
+    "createdTimestamp": 1784950961194,
+    "description": "",
+    "identifier": "MDRiverData",
+    "lastModifiedTimestamp": 1784950961194,
+    "name": "MDRiverData",
+    "versionCount": 0
+  },
+  "flowContents": {
+    "comments": "",
+    "componentType": "PROCESS_GROUP",
+    "connections": [
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "5972b8d1-e1c0-33d1-8d61-8ab965e0ba91",
+          "name": "Filter Maryland + Create StageFlow Requests",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "21701817-6e25-3a11-94bd-caa3088a6218",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "Response"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "8d1c4a00-5045-330d-bff8-ea696d29bfcd",
+          "name": "GET NWPS Gauge Catalog",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 2
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "8d1c4a00-5045-330d-bff8-ea696d29bfcd",
+          "name": "GET NWPS Gauge Catalog",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "4128d385-6d5c-307b-b444-3997cbaaa98b",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "1574e0e4-7214-356f-9acd-7eae77f8caed",
+          "name": "Schedule Maryland Gauge Poll",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 1
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "groupId": "flow-contents-group",
+          "id": "4b7ac7b0-903c-364c-8be9-e418d44e146e",
+          "name": "MDRiverDataOutput",
+          "type": "OUTPUT_PORT"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "910ea347-3239-3cf4-8237-cdfbcb67701c",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "77e782fa-46cc-3da5-bc3c-54add4c92793",
+          "name": "Build Optimized NWPS MariaDB SQL",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 5
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "470e0508-cbce-34f7-9d5d-46653e240963",
+          "name": "GET Gauge StageFlow",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "d6a5b311-2047-3739-b3e6-e14f80a6bcd6",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "5972b8d1-e1c0-33d1-8d61-8ab965e0ba91",
+          "name": "Filter Maryland + Create StageFlow Requests",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 3
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "77e782fa-46cc-3da5-bc3c-54add4c92793",
+          "name": "Build Optimized NWPS MariaDB SQL",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "f73cd654-2fa6-3063-b41a-0626619cdcfb",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "Response"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "470e0508-cbce-34f7-9d5d-46653e240963",
+          "name": "GET Gauge StageFlow",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 4
+      }
+    ],
+    "controllerServices": [],
+    "defaultBackPressureDataSizeThreshold": "1 GB",
+    "defaultBackPressureObjectThreshold": 10000,
+    "defaultFlowFileExpiration": "0 sec",
+    "executionEngine": "INHERITED",
+    "externalControllerServiceReferences": {},
+    "flowFileConcurrency": "UNBOUNDED",
+    "flowFileOutboundPolicy": "STREAM_WHEN_AVAILABLE",
+    "funnels": [],
+    "identifier": "flow-contents-group",
+    "inputPorts": [],
+    "labels": [],
+    "maxConcurrentTasks": 1,
+    "name": "Maryland_River_Data",
+    "outputPorts": [
+      {
+        "allowRemoteAccess": false,
+        "componentType": "OUTPUT_PORT",
+        "concurrentlySchedulableTaskCount": 1,
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "4b7ac7b0-903c-364c-8be9-e418d44e146e",
+        "name": "MDRiverDataOutput",
+        "portFunction": "STANDARD",
+        "position": {
+          "x": 213.99998450304201,
+          "y": 447.500061922472
+        },
+        "scheduledState": "ENABLED",
+        "type": "OUTPUT_PORT"
+      }
+    ],
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "processGroups": [],
+    "processors": [
+      {
+        "autoTerminatedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "PRIMARY",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "1574e0e4-7214-356f-9acd-7eae77f8caed",
+        "maxBackoffPeriod": "10 mins",
+        "name": "Schedule Maryland Gauge Poll",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": -574.000015496958,
+          "y": -319.499938077528
+        },
+        "properties": {
+          "File Size": "0B",
+          "Batch Size": "1",
+          "Unique FlowFiles": "false",
+          "Character Set": "UTF-8",
+          "Data Format": "Text",
+          "Custom Text": "{}"
+        },
+        "propertyDescriptors": {
+          "File Size": {
+            "displayName": "File Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "File Size",
+            "sensitive": false
+          },
+          "Batch Size": {
+            "displayName": "Batch Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Batch Size",
+            "sensitive": false
+          },
+          "Unique FlowFiles": {
+            "displayName": "Unique FlowFiles",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Unique FlowFiles",
+            "sensitive": false
+          },
+          "Mime Type": {
+            "displayName": "Mime Type",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Mime Type",
+            "sensitive": false
+          },
+          "Custom Text": {
+            "displayName": "Custom Text",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Custom Text",
+            "sensitive": false
+          },
+          "Character Set": {
+            "displayName": "Character Set",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Character Set",
+            "sensitive": false
+          },
+          "Data Format": {
+            "displayName": "Data Format",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Data Format",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "10 min",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.GenerateFlowFile",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [
+          "Failure",
+          "No Retry",
+          "Original",
+          "Retry"
+        ],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "470e0508-cbce-34f7-9d5d-46653e240963",
+        "maxBackoffPeriod": "10 mins",
+        "name": "GET Gauge StageFlow",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": -552.0,
+          "y": -8.0
+        },
+        "properties": {
+          "Request Content-Encoding": "DISABLED",
+          "Request Multipart Form-Data Filename Enabled": "true",
+          "Request Chunked Transfer-Encoding Enabled": "false",
+          "HTTP/2 Disabled": "False",
+          "Connection Timeout": "30 secs",
+          "Response Cookie Strategy": "DISABLED",
+          "Socket Read Timeout": "90 secs",
+          "Socket Idle Connections": "5",
+          "Request Body Enabled": "true",
+          "OAuth2 Access Token Refresh Strategy": "ON_TOKEN_EXPIRATION",
+          "HTTP URL": "${nwps.stageflow.url}",
+          "Socket Idle Timeout": "5 mins",
+          "Response Redirects Enabled": "True",
+          "Socket Write Timeout": "90 secs",
+          "Response FlowFile Naming Strategy": "RANDOM",
+          "Response Cache Enabled": "false",
+          "accept": "application/json",
+          "Request Date Header Enabled": "True",
+          "Request Failure Penalization Enabled": "false",
+          "Response Body Attribute Size": "256",
+          "Response Generation Required": "false",
+          "Request User-Agent": "Maryland-EOC-NiFi/2.9 optimized NWPS ingest",
+          "Response Header Request Attributes Enabled": "false",
+          "HTTP Method": "GET",
+          "Request Content-Type": "${mime.type}",
+          "Request Digest Authentication Enabled": "false",
+          "Response Cache Size": "10MB",
+          "Response Body Ignored": "false"
+        },
+        "propertyDescriptors": {
+          "Request Content-Encoding": {
+            "displayName": "Request Content-Encoding",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Content-Encoding",
+            "sensitive": false
+          },
+          "Request Multipart Form-Data Filename Enabled": {
+            "displayName": "Request Multipart Form-Data Filename Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Multipart Form-Data Filename Enabled",
+            "sensitive": false
+          },
+          "Request Chunked Transfer-Encoding Enabled": {
+            "displayName": "Request Chunked Transfer-Encoding Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Chunked Transfer-Encoding Enabled",
+            "sensitive": false
+          },
+          "Response Header Request Attributes Prefix": {
+            "displayName": "Response Header Request Attributes Prefix",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Header Request Attributes Prefix",
+            "sensitive": false
+          },
+          "Proxy Configuration Service": {
+            "displayName": "Proxy Configuration Service",
+            "dynamic": false,
+            "identifiesControllerService": true,
+            "name": "Proxy Configuration Service",
+            "sensitive": false
+          },
+          "HTTP/2 Disabled": {
+            "displayName": "HTTP/2 Disabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "HTTP/2 Disabled",
+            "sensitive": false
+          },
+          "Connection Timeout": {
+            "displayName": "Connection Timeout",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Connection Timeout",
+            "sensitive": false
+          },
+          "Response Cookie Strategy": {
+            "displayName": "Response Cookie Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Cookie Strategy",
+            "sensitive": false
+          },
+          "Request Password": {
+            "displayName": "Request Password",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Password",
+            "sensitive": true
+          },
+          "Socket Read Timeout": {
+            "displayName": "Socket Read Timeout",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Socket Read Timeout",
+            "sensitive": false
+          },
+          "Socket Idle Connections": {
+            "displayName": "Socket Idle Connections",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Socket Idle Connections",
+            "sensitive": false
+          },
+          "Request Body Enabled": {
+            "displayName": "Request Body Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Body Enabled",
+            "sensitive": false
+          },
+          "OAuth2 Access Token Refresh Strategy": {
+            "displayName": "OAuth2 Access Token Refresh Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "OAuth2 Access Token Refresh Strategy",
+            "sensitive": false
+          },
+          "HTTP URL": {
+            "displayName": "HTTP URL",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "HTTP URL",
+            "sensitive": false
+          },
+          "Request OAuth2 Access Token Provider": {
+            "displayName": "Request OAuth2 Access Token Provider",
+            "dynamic": false,
+            "identifiesControllerService": true,
+            "name": "Request OAuth2 Access Token Provider",
+            "sensitive": false
+          },
+          "Socket Idle Timeout": {
+            "displayName": "Socket Idle Timeout",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Socket Idle Timeout",
+            "sensitive": false
+          },
+          "Response Redirects Enabled": {
+            "displayName": "Response Redirects Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Redirects Enabled",
+            "sensitive": false
+          },
+          "Socket Write Timeout": {
+            "displayName": "Socket Write Timeout",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Socket Write Timeout",
+            "sensitive": false
+          },
+          "Request Header Attributes Pattern": {
+            "displayName": "Request Header Attributes Pattern",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Header Attributes Pattern",
+            "sensitive": false
+          },
+          "Response FlowFile Naming Strategy": {
+            "displayName": "Response FlowFile Naming Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response FlowFile Naming Strategy",
+            "sensitive": false
+          },
+          "Response Cache Enabled": {
+            "displayName": "Response Cache Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Cache Enabled",
+            "sensitive": false
+          },
+          "accept": {
+            "displayName": "accept",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "accept",
+            "sensitive": false
+          },
+          "Request Date Header Enabled": {
+            "displayName": "Request Date Header Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Date Header Enabled",
+            "sensitive": false
+          },
+          "Request Failure Penalization Enabled": {
+            "displayName": "Request Failure Penalization Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Failure Penalization Enabled",
+            "sensitive": false
+          },
+          "Response Body Attribute Size": {
+            "displayName": "Response Body Attribute Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Body Attribute Size",
+            "sensitive": false
+          },
+          "SSL Context Service": {
+            "displayName": "SSL Context Service",
+            "dynamic": false,
+            "identifiesControllerService": true,
+            "name": "SSL Context Service",
+            "sensitive": false
+          },
+          "Response Generation Required": {
+            "displayName": "Response Generation Required",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Generation Required",
+            "sensitive": false
+          },
+          "Request User-Agent": {
+            "displayName": "Request User-Agent",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request User-Agent",
+            "sensitive": false
+          },
+          "Response Header Request Attributes Enabled": {
+            "displayName": "Response Header Request Attributes Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Header Request Attributes Enabled",
+            "sensitive": false
+          },
+          "HTTP Method": {
+            "displayName": "HTTP Method",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "HTTP Method",
+            "sensitive": false
+          },
+          "Request Username": {
+            "displayName": "Request Username",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Username",
+            "sensitive": false
+          },
+          "Request Content-Type": {
+            "displayName": "Request Content-Type",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Content-Type",
+            "sensitive": false
+          },
+          "Response Body Attribute Name": {
+            "displayName": "Response Body Attribute Name",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Body Attribute Name",
+            "sensitive": false
+          },
+          "Request Digest Authentication Enabled": {
+            "displayName": "Request Digest Authentication Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Digest Authentication Enabled",
+            "sensitive": false
+          },
+          "Request Multipart Form-Data Name": {
+            "displayName": "Request Multipart Form-Data Name",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Multipart Form-Data Name",
+            "sensitive": false
+          },
+          "Response Cache Size": {
+            "displayName": "Response Cache Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Cache Size",
+            "sensitive": false
+          },
+          "Response Body Ignored": {
+            "displayName": "Response Body Ignored",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Body Ignored",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.InvokeHTTP",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [
+          "failure"
+        ],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-groovyx-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "5972b8d1-e1c0-33d1-8d61-8ab965e0ba91",
+        "maxBackoffPeriod": "10 mins",
+        "name": "Filter Maryland + Create StageFlow Requests",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": 339.999984503042,
+          "y": 31.500061922472014
+        },
+        "properties": {
+          "Script Body": "import groovy.json.JsonSlurper\nimport java.nio.charset.StandardCharsets\n\ndef ff = session.get()\nif (!ff) return\n\ntry {\n    String text = ''\n\n    session.read(ff, { input ->\n        text = input.getText(StandardCharsets.UTF_8.name())\n    } as InputStreamCallback)\n\n    def root = new JsonSlurper().parseText(text)\n\n    /*\n     * Locate the gauge collection even if NOAA changes the wrapper\n     * property between gauges, data, items, features, or results.\n     */\n    def findGaugeList\n\n    findGaugeList = { obj ->\n        if (obj instanceof List) {\n            if (obj.isEmpty() || obj[0] instanceof Map) {\n                return obj\n            }\n\n            for (def item : obj) {\n                def found = findGaugeList(item)\n\n                if (found instanceof List && !found.isEmpty()) {\n                    return found\n                }\n            }\n        } else if (obj instanceof Map) {\n            for (def key : ['gauges', 'data', 'items', 'features', 'results']) {\n                if (obj.containsKey(key)) {\n                    def found = findGaugeList(obj[key])\n\n                    if (found instanceof List) {\n                        return found\n                    }\n                }\n            }\n\n            for (def value : obj.values()) {\n                def found = findGaugeList(value)\n\n                if (found instanceof List && !found.isEmpty()) {\n                    return found\n                }\n            }\n        }\n\n        return null\n    }\n\n    def gauges = findGaugeList(root)\n\n    if (!(gauges instanceof List)) {\n        throw new IllegalStateException('No gauge array found')\n    }\n\n    /*\n     * Read a value from either the gauge object or its nested\n     * properties object.\n     */\n    def pick = { Map gauge, List keys ->\n        def props = gauge.properties instanceof Map\n            ? gauge.properties\n            : [:]\n\n        for (String key : keys) {\n            def value = gauge[key] != null\n                ? gauge[key]\n                : props[key]\n\n            if (value != null && value.toString().trim()) {\n                return value.toString().trim()\n            }\n        }\n\n        return ''\n    }\n\n    int created = 0\n\n    gauges.each { raw ->\n        if (!(raw instanceof Map)) {\n            return\n        }\n\n        Map gauge = raw as Map\n\n        String state = pick(\n            gauge,\n            ['state', 'stateAbbreviation', 'state_code']\n        )\n\n        String locationText = [\n            pick(gauge, ['name', 'stationName']),\n            pick(gauge, ['location']),\n            pick(gauge, ['county'])\n        ].join(' ')\n\n        boolean isMaryland =\n            state.equalsIgnoreCase('MD') ||\n            state.equalsIgnoreCase('Maryland') ||\n            locationText ==~ /(?i).*(,\\s*MD\\b|\\bMaryland\\b).*/\n\n        if (!isMaryland) {\n            return\n        }\n\n        String gaugeId = pick(\n            gauge,\n            ['lid', 'gaugeId', 'gauge_id', 'id']\n        )\n\n        if (!gaugeId) {\n            return\n        }\n\n        def child = session.create(ff)\n\n        def attributes = [\n            'nwps.gauge.id':\n                gaugeId,\n\n            'nwps.gauge.name':\n                pick(gauge, ['name', 'gaugeName', 'gauge_name']),\n\n            'nwps.station.name':\n                pick(gauge, ['stationName', 'station_name', 'name']),\n\n            'nwps.waterbody.name':\n                pick(\n                    gauge,\n                    ['waterbodyName', 'waterbody_name', 'riverName']\n                ),\n\n            'nwps.county.name':\n                pick(gauge, ['county', 'countyName', 'county_name']),\n\n            'nwps.state.code':\n                'MD',\n\n            'nwps.latitude':\n                pick(gauge, ['latitude', 'lat']),\n\n            'nwps.longitude':\n                pick(gauge, ['longitude', 'lon', 'lng']),\n\n            'nwps.wfo':\n                pick(gauge, ['wfo']),\n\n            'nwps.rfc':\n                pick(gauge, ['rfc']),\n\n            'nwps.action.stage':\n                pick(gauge, ['actionStage', 'action_stage']),\n\n            'nwps.minor.stage':\n                pick(gauge, ['minorStage', 'minor_stage']),\n\n            'nwps.moderate.stage':\n                pick(gauge, ['moderateStage', 'moderate_stage']),\n\n            'nwps.major.stage':\n                pick(gauge, ['majorStage', 'major_stage']),\n\n            'nwps.record.stage':\n                pick(gauge, ['recordStage', 'record_stage']),\n\n            'nwps.stageflow.url':\n                'https://api.water.noaa.gov/nwps/v1/gauges/' +\n                java.net.URLEncoder.encode(gaugeId, 'UTF-8') +\n                '/stageflow',\n\n            'filename':\n                'nwps-stageflow-' + gaugeId + '.json'\n        ]\n\n        child = session.putAllAttributes(\n            child,\n            attributes.collectEntries { key, value ->\n                [(key): value ?: '']\n            }\n        )\n\n        session.transfer(child, REL_SUCCESS)\n        created++\n    }\n\n    log.info(\n        'Created {} Maryland NWPS gauge requests',\n        [created] as Object[]\n    )\n\n    /*\n     * Remove the original full catalog FlowFile after all child\n     * requests have been created.\n     */\n    session.remove(ff)\n\n} catch (Exception e) {\n    log.error('Unable to extract Maryland gauges', e)\n\n    ff = session.putAttribute(\n        ff,\n        'nwps.error',\n        e.toString()\n    )\n\n    session.transfer(ff, REL_FAILURE)\n}",
+          "Failure Strategy": "rollback"
+        },
+        "propertyDescriptors": {
+          "Script File": {
+            "displayName": "Script File",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Script File",
+            "resourceDefinition": {
+              "cardinality": "SINGLE",
+              "resourceTypes": [
+                "FILE"
+              ]
+            },
+            "sensitive": false
+          },
+          "Additional Classpath": {
+            "displayName": "Additional Classpath",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Additional Classpath",
+            "sensitive": false
+          },
+          "Script Body": {
+            "displayName": "Script Body",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Script Body",
+            "sensitive": false
+          },
+          "Failure Strategy": {
+            "displayName": "Failure Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Failure Strategy",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.groovyx.ExecuteGroovyScript",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [
+          "failure"
+        ],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-groovyx-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "77e782fa-46cc-3da5-bc3c-54add4c92793",
+        "maxBackoffPeriod": "10 mins",
+        "name": "Build Optimized NWPS MariaDB SQL",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": -560.0,
+          "y": 392.0
+        },
+        "properties": {
+          "Script Body": "import groovy.json.JsonSlurper\nimport java.nio.charset.StandardCharsets\nimport java.time.Instant\nimport java.time.OffsetDateTime\nimport java.time.ZoneOffset\nimport java.time.format.DateTimeFormatter\nimport java.security.MessageDigest\n\ndef ff = session.get()\nif (!ff) return\n\n/*\n * SQL-quote strings and escape apostrophes.\n */\ndef q = { value ->\n    value == null || value.toString().trim() == ''\n        ? 'NULL'\n        : \"'\" + value.toString().replace(\"'\", \"''\") + \"'\"\n}\n\n/*\n * Convert numeric values to SQL-safe decimal literals.\n * NOAA's -999 sentinel becomes NULL.\n */\ndef num = { value ->\n    if (value == null) {\n        return 'NULL'\n    }\n\n    try {\n        def decimal = new BigDecimal(value.toString())\n\n        return decimal == new BigDecimal('-999')\n            ? 'NULL'\n            : decimal.toPlainString()\n\n    } catch (Exception ignored) {\n        return 'NULL'\n    }\n}\n\n/*\n * Normalize NOAA timestamps to UTC MariaDB DATETIME format.\n */\ndef utcSql = { value ->\n    if (!value) {\n        return null\n    }\n\n    try {\n        return Instant.parse(value.toString())\n            .atZone(ZoneOffset.UTC)\n            .format(\n                DateTimeFormatter.ofPattern(\n                    'yyyy-MM-dd HH:mm:ss'\n                )\n            )\n    } catch (Exception ignored) {\n        try {\n            return OffsetDateTime.parse(value.toString())\n                .withOffsetSameInstant(ZoneOffset.UTC)\n                .format(\n                    DateTimeFormatter.ofPattern(\n                        'yyyy-MM-dd HH:mm:ss'\n                    )\n                )\n        } catch (Exception ignoredAgain) {\n            return null\n        }\n    }\n}\n\n/*\n * Generate deterministic SHA-256 record hashes.\n */\ndef hash = { String input ->\n    MessageDigest\n        .getInstance('SHA-256')\n        .digest(input.getBytes(StandardCharsets.UTF_8))\n        .encodeHex()\n        .toString()\n}\n\ndef attr = { String name ->\n    ff.getAttribute(name) ?: ''\n}\n\n/*\n * Create one child FlowFile per generated SQL statement.\n */\ndef childSql = { String sql, String table, String kind ->\n    def child = session.create(ff)\n\n    child = session.putAllAttributes(\n        child,\n        [\n            'sql.table'     : table,\n            'sql.operation' : 'upsert',\n            'nwps.sql.kind' : kind,\n            'mime.type'     : 'text/plain'\n        ]\n    )\n\n    child = session.write(\n        child,\n        { output ->\n            output.write(\n                sql.getBytes(StandardCharsets.UTF_8)\n            )\n        } as OutputStreamCallback\n    )\n\n    session.transfer(child, REL_SUCCESS)\n}\n\ntry {\n    String text = ''\n\n    session.read(ff, { input ->\n        text = input.getText(StandardCharsets.UTF_8.name())\n    } as InputStreamCallback)\n\n    def root = new JsonSlurper().parseText(text)\n\n    Map observed =\n        root?.observed instanceof Map\n            ? root.observed as Map\n            : [:]\n\n    Map forecast =\n        root?.forecast instanceof Map\n            ? root.forecast as Map\n            : [:]\n\n    List observedData =\n        observed.data instanceof List\n            ? observed.data.findAll { it instanceof Map }\n            : []\n\n    List forecastData =\n        forecast.data instanceof List\n            ? forecast.data.findAll { it instanceof Map }\n            : []\n\n    String gaugeId = attr('nwps.gauge.id')\n\n    if (!gaugeId) {\n        throw new IllegalStateException(\n            'Missing nwps.gauge.id'\n        )\n    }\n\n    /*\n     * Select latest valid observation.\n     */\n    def latestObserved = observedData\n        .findAll { utcSql(it.validTime) }\n        .max { utcSql(it.validTime) ?: '' }\n\n    /*\n     * Preserve all forecast points with valid timestamps.\n     */\n    def futureForecast = forecastData.findAll {\n        utcSql(it.validTime)\n    }\n\n    /*\n     * Pick the highest forecast stage for the current summary.\n     */\n    def peakForecast = futureForecast\n        .findAll {\n            it.primary != null &&\n            it.primary.toString() != '-999'\n        }\n        .max {\n            new BigDecimal(it.primary.toString())\n        }\n\n    def currentForecast =\n        peakForecast ?:\n        (futureForecast ? futureForecast[0] : null)\n\n    BigDecimal stage = null\n\n    try {\n        if (\n            latestObserved?.primary != null &&\n            latestObserved.primary.toString() != '-999'\n        ) {\n            stage = new BigDecimal(\n                latestObserved.primary.toString()\n            )\n        }\n    } catch (Exception ignored) {\n        stage = null\n    }\n\n    def threshold = { String name ->\n        try {\n            return attr(name)\n                ? new BigDecimal(attr(name))\n                : null\n        } catch (Exception ignored) {\n            return null\n        }\n    }\n\n    BigDecimal major =\n        threshold('nwps.major.stage')\n\n    BigDecimal moderate =\n        threshold('nwps.moderate.stage')\n\n    BigDecimal minor =\n        threshold('nwps.minor.stage')\n\n    BigDecimal action =\n        threshold('nwps.action.stage')\n\n    String category = 'NO FLOODING'\n\n    if (stage != null) {\n        if (major != null && stage >= major) {\n            category = 'MAJOR'\n        } else if (\n            moderate != null &&\n            stage >= moderate\n        ) {\n            category = 'MODERATE'\n        } else if (\n            minor != null &&\n            stage >= minor\n        ) {\n            category = 'MINOR'\n        } else if (\n            action != null &&\n            stage >= action\n        ) {\n            category = 'ACTION'\n        }\n    }\n\n    /*\n     * Gauge metadata UPSERT.\n     */\n    String gaugeSql = \"\"\"\nINSERT INTO md_nwps_gauges\n(\n    gauge_id,\n    gauge_name,\n    station_name,\n    waterbody_name,\n    county_name,\n    state_code,\n    latitude,\n    longitude,\n    wfo,\n    rfc,\n    source_url,\n    active,\n    action_stage,\n    minor_stage,\n    moderate_stage,\n    major_stage,\n    record_stage,\n    active_flag,\n    source_updated_at,\n    last_seen_at,\n    raw_json\n)\nVALUES\n(\n    ${q(gaugeId)},\n    ${q(attr('nwps.gauge.name'))},\n    ${q(attr('nwps.station.name'))},\n    ${q(attr('nwps.waterbody.name'))},\n    ${q(attr('nwps.county.name'))},\n    ${q('MD')},\n    ${num(attr('nwps.latitude'))},\n    ${num(attr('nwps.longitude'))},\n    ${q(attr('nwps.wfo'))},\n    ${q(attr('nwps.rfc'))},\n    ${q(attr('nwps.stageflow.url'))},\n    1,\n    ${num(attr('nwps.action.stage'))},\n    ${num(attr('nwps.minor.stage'))},\n    ${num(attr('nwps.moderate.stage'))},\n    ${num(attr('nwps.major.stage'))},\n    ${num(attr('nwps.record.stage'))},\n    1,\n    UTC_TIMESTAMP(),\n    UTC_TIMESTAMP(),\n    NULL\n)\nON DUPLICATE KEY UPDATE\n    gauge_name = VALUES(gauge_name),\n    station_name = VALUES(station_name),\n    waterbody_name = VALUES(waterbody_name),\n    county_name = VALUES(county_name),\n    state_code = VALUES(state_code),\n    latitude = VALUES(latitude),\n    longitude = VALUES(longitude),\n    wfo = VALUES(wfo),\n    rfc = VALUES(rfc),\n    source_url = VALUES(source_url),\n    active = 1,\n    action_stage = VALUES(action_stage),\n    minor_stage = VALUES(minor_stage),\n    moderate_stage = VALUES(moderate_stage),\n    major_stage = VALUES(major_stage),\n    record_stage = VALUES(record_stage),\n    active_flag = 1,\n    source_updated_at = UTC_TIMESTAMP(),\n    last_seen_at = UTC_TIMESTAMP();\n\"\"\".trim()\n\n    childSql(\n        gaugeSql,\n        'md_nwps_gauges',\n        'gauge'\n    )\n\n    String observedTime =\n        utcSql(latestObserved?.validTime)\n\n    String forecastTime =\n        utcSql(currentForecast?.validTime)\n\n    String receivedTime =\n        utcSql(\n            observed?.issuedTime ?:\n            forecast?.issuedTime\n        )\n\n    /*\n     * Current gauge snapshot UPSERT.\n     */\n    String currentSql = \"\"\"\nINSERT INTO md_nwps_stageflow_current\n(\n    gauge_id,\n    observed_at,\n    stage_value,\n    flow_value,\n    forecast_at,\n    observed_time,\n    observed_stage,\n    observed_flow,\n    forecast_time,\n    forecast_stage,\n    forecast_flow,\n    flood_category,\n    source_received_at,\n    trend,\n    source_polled_at,\n    raw_json\n)\nVALUES\n(\n    ${q(gaugeId)},\n    ${q(observedTime)},\n    ${num(latestObserved?.primary)},\n    ${num(latestObserved?.secondary)},\n    ${q(forecastTime)},\n    ${q(observedTime)},\n    ${num(latestObserved?.primary)},\n    ${num(latestObserved?.secondary)},\n    ${q(forecastTime)},\n    ${num(currentForecast?.primary)},\n    ${num(currentForecast?.secondary)},\n    ${q(category)},\n    ${q(receivedTime)},\n    NULL,\n    UTC_TIMESTAMP(),\n    NULL\n)\nON DUPLICATE KEY UPDATE\n    observed_at = VALUES(observed_at),\n    stage_value = VALUES(stage_value),\n    flow_value = VALUES(flow_value),\n    forecast_at = VALUES(forecast_at),\n    observed_time = VALUES(observed_time),\n    observed_stage = VALUES(observed_stage),\n    observed_flow = VALUES(observed_flow),\n    forecast_time = VALUES(forecast_time),\n    forecast_stage = VALUES(forecast_stage),\n    forecast_flow = VALUES(forecast_flow),\n    flood_category = VALUES(flood_category),\n    source_received_at = VALUES(source_received_at),\n    trend = VALUES(trend),\n    source_polled_at = UTC_TIMESTAMP(),\n    raw_json = NULL;\n\"\"\".trim()\n\n    childSql(\n        currentSql,\n        'md_nwps_stageflow_current',\n        'current'\n    )\n\n    List historyRows = []\n\n    /*\n     * Store only the latest observation for each poll.\n     */\n    if (latestObserved && observedTime) {\n        String recordHash = hash(\n            gaugeId +\n            '|OBSERVED|' +\n            observedTime\n        )\n\n        historyRows << \"\"\"\n(\n    ${q(recordHash)},\n    ${q(gaugeId)},\n    ${q(observedTime)},\n    'OBSERVED',\n    ${q(observedTime)},\n    ${num(latestObserved.primary)},\n    ${num(latestObserved.secondary)},\n    NULL,\n    NULL,\n    NULL,\n    ${q(category)},\n    ${q(\n        utcSql(\n            latestObserved.generatedTime ?:\n            observed.issuedTime\n        )\n    )},\n    UTC_TIMESTAMP(),\n    NULL,\n    NULL\n)\n\"\"\".trim()\n    }\n\n    /*\n     * Store every valid forecast point.\n     */\n    futureForecast.each { point ->\n        String validTime =\n            utcSql(point.validTime)\n\n        if (!validTime) {\n            return\n        }\n\n        String recordHash = hash(\n            gaugeId +\n            '|FORECAST|' +\n            validTime\n        )\n\n        historyRows << \"\"\"\n(\n    ${q(recordHash)},\n    ${q(gaugeId)},\n    NULL,\n    'FORECAST',\n    ${q(validTime)},\n    NULL,\n    NULL,\n    ${q(validTime)},\n    ${num(point.primary)},\n    ${num(point.secondary)},\n    NULL,\n    ${q(\n        utcSql(\n            point.generatedTime ?:\n            forecast.issuedTime\n        )\n    )},\n    UTC_TIMESTAMP(),\n    NULL,\n    NULL\n)\n\"\"\".trim()\n    }\n\n    if (historyRows) {\n        String historySql = \"\"\"\nINSERT INTO md_nwps_stageflow_history\n(\n    record_hash,\n    gauge_id,\n    observed_at,\n    record_type,\n    valid_time,\n    stage_value,\n    flow_value,\n    forecast_at,\n    forecast_stage,\n    forecast_flow,\n    flood_category,\n    source_received_at,\n    source_polled_at,\n    trend,\n    raw_json\n)\nVALUES\n${historyRows.join(',\\n')}\nON DUPLICATE KEY UPDATE\n    observed_at = VALUES(observed_at),\n    stage_value = VALUES(stage_value),\n    flow_value = VALUES(flow_value),\n    forecast_at = VALUES(forecast_at),\n    forecast_stage = VALUES(forecast_stage),\n    forecast_flow = VALUES(forecast_flow),\n    flood_category = VALUES(flood_category),\n    source_received_at = VALUES(source_received_at),\n    source_polled_at = VALUES(source_polled_at),\n    trend = VALUES(trend),\n    raw_json = NULL;\n\"\"\".trim()\n\n        childSql(\n            historySql,\n            'md_nwps_stageflow_history',\n            'history'\n        )\n    }\n\n    log.info(\n        'Created optimized NWPS SQL for {}: latest observation plus {} forecast points',\n        [\n            gaugeId,\n            futureForecast.size()\n        ] as Object[]\n    )\n\n    session.remove(ff)\n\n} catch (Exception e) {\n    log.error(\n        'Unable to build optimized NWPS SQL',\n        e\n    )\n\n    ff = session.putAttribute(\n        ff,\n        'nwps.error',\n        e.toString()\n    )\n\n    session.transfer(ff, REL_FAILURE)\n}",
+          "Failure Strategy": "rollback"
+        },
+        "propertyDescriptors": {
+          "Script File": {
+            "displayName": "Script File",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Script File",
+            "resourceDefinition": {
+              "cardinality": "SINGLE",
+              "resourceTypes": [
+                "FILE"
+              ]
+            },
+            "sensitive": false
+          },
+          "Additional Classpath": {
+            "displayName": "Additional Classpath",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Additional Classpath",
+            "sensitive": false
+          },
+          "Script Body": {
+            "displayName": "Script Body",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Script Body",
+            "sensitive": false
+          },
+          "Failure Strategy": {
+            "displayName": "Failure Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Failure Strategy",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.groovyx.ExecuteGroovyScript",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [
+          "Failure",
+          "No Retry",
+          "Original",
+          "Retry"
+        ],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "8d1c4a00-5045-330d-bff8-ea696d29bfcd",
+        "maxBackoffPeriod": "10 mins",
+        "name": "GET NWPS Gauge Catalog",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": 192.0,
+          "y": -320.0
+        },
+        "properties": {
+          "Request Content-Encoding": "DISABLED",
+          "Request Multipart Form-Data Filename Enabled": "true",
+          "Request Chunked Transfer-Encoding Enabled": "false",
+          "HTTP/2 Disabled": "False",
+          "Connection Timeout": "30 secs",
+          "Response Cookie Strategy": "DISABLED",
+          "Socket Read Timeout": "2 mins",
+          "Socket Idle Connections": "5",
+          "Request Body Enabled": "true",
+          "OAuth2 Access Token Refresh Strategy": "ON_TOKEN_EXPIRATION",
+          "HTTP URL": "https://api.water.noaa.gov/nwps/v1/gauges",
+          "Socket Idle Timeout": "5 mins",
+          "Response Redirects Enabled": "True",
+          "Accept": "application/json",
+          "Socket Write Timeout": "2 mins",
+          "Response FlowFile Naming Strategy": "RANDOM",
+          "Response Cache Enabled": "false",
+          "Request Date Header Enabled": "True",
+          "header.Accept": "application/json",
+          "Request Failure Penalization Enabled": "false",
+          "Response Body Attribute Size": "256",
+          "Response Generation Required": "false",
+          "Request User-Agent": "Maryland-EOC-NiFi/2.9 optimized NWPS ingest",
+          "Response Header Request Attributes Enabled": "false",
+          "HTTP Method": "GET",
+          "Request Content-Type": "${mime.type}",
+          "Request Digest Authentication Enabled": "false",
+          "Response Cache Size": "10MB",
+          "Response Body Ignored": "false"
+        },
+        "propertyDescriptors": {
+          "Request Content-Encoding": {
+            "displayName": "Request Content-Encoding",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Content-Encoding",
+            "sensitive": false
+          },
+          "Request Multipart Form-Data Filename Enabled": {
+            "displayName": "Request Multipart Form-Data Filename Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Multipart Form-Data Filename Enabled",
+            "sensitive": false
+          },
+          "Request Chunked Transfer-Encoding Enabled": {
+            "displayName": "Request Chunked Transfer-Encoding Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Chunked Transfer-Encoding Enabled",
+            "sensitive": false
+          },
+          "Response Header Request Attributes Prefix": {
+            "displayName": "Response Header Request Attributes Prefix",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Header Request Attributes Prefix",
+            "sensitive": false
+          },
+          "Proxy Configuration Service": {
+            "displayName": "Proxy Configuration Service",
+            "dynamic": false,
+            "identifiesControllerService": true,
+            "name": "Proxy Configuration Service",
+            "sensitive": false
+          },
+          "HTTP/2 Disabled": {
+            "displayName": "HTTP/2 Disabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "HTTP/2 Disabled",
+            "sensitive": false
+          },
+          "Connection Timeout": {
+            "displayName": "Connection Timeout",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Connection Timeout",
+            "sensitive": false
+          },
+          "Response Cookie Strategy": {
+            "displayName": "Response Cookie Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Cookie Strategy",
+            "sensitive": false
+          },
+          "Request Password": {
+            "displayName": "Request Password",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Password",
+            "sensitive": true
+          },
+          "Socket Read Timeout": {
+            "displayName": "Socket Read Timeout",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Socket Read Timeout",
+            "sensitive": false
+          },
+          "Socket Idle Connections": {
+            "displayName": "Socket Idle Connections",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Socket Idle Connections",
+            "sensitive": false
+          },
+          "Request Body Enabled": {
+            "displayName": "Request Body Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Body Enabled",
+            "sensitive": false
+          },
+          "OAuth2 Access Token Refresh Strategy": {
+            "displayName": "OAuth2 Access Token Refresh Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "OAuth2 Access Token Refresh Strategy",
+            "sensitive": false
+          },
+          "HTTP URL": {
+            "displayName": "HTTP URL",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "HTTP URL",
+            "sensitive": false
+          },
+          "Request OAuth2 Access Token Provider": {
+            "displayName": "Request OAuth2 Access Token Provider",
+            "dynamic": false,
+            "identifiesControllerService": true,
+            "name": "Request OAuth2 Access Token Provider",
+            "sensitive": false
+          },
+          "Socket Idle Timeout": {
+            "displayName": "Socket Idle Timeout",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Socket Idle Timeout",
+            "sensitive": false
+          },
+          "Response Redirects Enabled": {
+            "displayName": "Response Redirects Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Redirects Enabled",
+            "sensitive": false
+          },
+          "Accept": {
+            "displayName": "Accept",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "Accept",
+            "sensitive": false
+          },
+          "Socket Write Timeout": {
+            "displayName": "Socket Write Timeout",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Socket Write Timeout",
+            "sensitive": false
+          },
+          "Request Header Attributes Pattern": {
+            "displayName": "Request Header Attributes Pattern",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Header Attributes Pattern",
+            "sensitive": false
+          },
+          "Response FlowFile Naming Strategy": {
+            "displayName": "Response FlowFile Naming Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response FlowFile Naming Strategy",
+            "sensitive": false
+          },
+          "Response Cache Enabled": {
+            "displayName": "Response Cache Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Cache Enabled",
+            "sensitive": false
+          },
+          "Request Date Header Enabled": {
+            "displayName": "Request Date Header Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Date Header Enabled",
+            "sensitive": false
+          },
+          "header.Accept": {
+            "displayName": "header.Accept",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "header.Accept",
+            "sensitive": false
+          },
+          "Request Failure Penalization Enabled": {
+            "displayName": "Request Failure Penalization Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Failure Penalization Enabled",
+            "sensitive": false
+          },
+          "Response Body Attribute Size": {
+            "displayName": "Response Body Attribute Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Body Attribute Size",
+            "sensitive": false
+          },
+          "SSL Context Service": {
+            "displayName": "SSL Context Service",
+            "dynamic": false,
+            "identifiesControllerService": true,
+            "name": "SSL Context Service",
+            "sensitive": false
+          },
+          "Response Generation Required": {
+            "displayName": "Response Generation Required",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Generation Required",
+            "sensitive": false
+          },
+          "Request User-Agent": {
+            "displayName": "Request User-Agent",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request User-Agent",
+            "sensitive": false
+          },
+          "Response Header Request Attributes Enabled": {
+            "displayName": "Response Header Request Attributes Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Header Request Attributes Enabled",
+            "sensitive": false
+          },
+          "HTTP Method": {
+            "displayName": "HTTP Method",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "HTTP Method",
+            "sensitive": false
+          },
+          "Request Username": {
+            "displayName": "Request Username",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Username",
+            "sensitive": false
+          },
+          "Request Content-Type": {
+            "displayName": "Request Content-Type",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Content-Type",
+            "sensitive": false
+          },
+          "Response Body Attribute Name": {
+            "displayName": "Response Body Attribute Name",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Body Attribute Name",
+            "sensitive": false
+          },
+          "Request Digest Authentication Enabled": {
+            "displayName": "Request Digest Authentication Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Digest Authentication Enabled",
+            "sensitive": false
+          },
+          "Request Multipart Form-Data Name": {
+            "displayName": "Request Multipart Form-Data Name",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Multipart Form-Data Name",
+            "sensitive": false
+          },
+          "Response Cache Size": {
+            "displayName": "Response Cache Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Cache Size",
+            "sensitive": false
+          },
+          "Response Body Ignored": {
+            "displayName": "Response Body Ignored",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Body Ignored",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.InvokeHTTP",
+        "yieldDuration": "1 sec"
+      }
+    ],
+    "remoteProcessGroups": [],
+    "scheduledState": "ENABLED",
+    "statelessFlowTimeout": "1 min"
+  },
+  "flowEncodingVersion": "1.0",
+  "latest": false,
+  "parameterContexts": {},
+  "parameterProviders": {},
+  "snapshotMetadata": {
+    "author": "michael",
+    "flowIdentifier": "MDRiverData",
+    "timestamp": 1784950962454
+  }
+}
