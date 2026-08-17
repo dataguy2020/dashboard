@@ -28,6 +28,12 @@ Enable the scheduled capture job once on the server (the five-minute cron freque
 
 The job uses a database advisory lock, so overlapping cron invocations cannot create duplicate captures. It only processes events whose status is `ACTIVE` and skips events captured within their saved interval.
 
+## Comments and images
+
+Select **View** for an event to add timestamped operational comments and attach up to five JPEG images to each comment. Each image must be 10 MB or smaller. Comments and images may be added to active or closed events; they remain associated with that event and are included whenever its PDF report is generated.
+
+Images are stored as validated JPEG attachments in protected event media storage and are served through the dashboard’s event-media endpoint. They are not placed in a public upload directory.
+
 ## End an event
 
 1. In the **Active event capture** section, select **Close event**.
@@ -55,14 +61,14 @@ County outage totals are retained separately from ZIP outages. They are never co
 
 Select **View** for an event, then:
 
-- choose **PDF report** to download a summary report containing event metadata and the captured snapshot timeline; or
+- choose a PDF template (**Executive**, **Operational**, **Public information**, or **After-action**) and then select **PDF report**; or
 - choose **Download JSON** beside any snapshot for its complete raw, source-backed records.
 
-The PDF is a summary. JSON is the complete event evidence export.
+PDF reports include the selected narrative, peak-impact trend/ranking graphics, event comments, embedded JPEG image attachments, and appendices for data sources/method, data availability/limitations, snapshot index, and operational timeline. JSON is the complete event evidence export.
 
 ## Storage and security
 
-Event metadata is stored in `operations_events`; snapshots are stored in `operations_event_snapshots`. No Disney tables or dashboard account/role tables are used.
+Event metadata is stored in `operations_events`; snapshots are stored in `operations_event_snapshots`; comments are stored in `operations_event_comments`; and image metadata is stored in `operations_event_media`. No Disney tables or dashboard account/role tables are used.
 
 The dashboard intentionally has no authentication. Restrict network access to trusted operational users because starting, closing, and capturing events write to the dashboard database.
 

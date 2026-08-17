@@ -98,10 +98,27 @@ php -r '
 
 database_name="$(php -r 'require $argv[1]; echo DB_NAME;' "$config_file")"
 
+# Chesapeake Operations Dashboard schema scope. Keep this list in step with new
+# operational migrations. It intentionally excludes Disney, account/role, backup,
+# and retired Maryland-only NWPS objects.
+schema_objects=(
+    aa_county_news airport_reference aviation_metar
+    faa_airport_advisories faa_airport_current_status
+    federal_roll_call_member_votes federal_roll_call_votes md_firework_permits
+    md_power_outages_county md_power_outages_zip_current md_power_outages_zip_history
+    md_road_closure_poll_runs md_road_closures_current md_road_closures_history md_road_closures_staging
+    md_zip_boundary_metadata md_zip_code_shapes
+    nwps_gauges nwps_poll_runs nwps_river_observations nwps_stageflow_current nwps_stageflow_history
+    operations_events operations_event_snapshots operations_event_timeline
+    operations_event_comments operations_event_media
+    usa_state_gas_prices weather_alerts
+    vw_md_road_closures_current vw_power_outages_zip_active vw_power_outages_zip_history_latest
+)
+
 dump_args=(
     "--defaults-extra-file=$client_defaults"
     --no-data
-    --databases
+    --skip-add-drop-table
     --triggers
     --no-tablespaces
     --single-transaction
@@ -116,7 +133,7 @@ fi
 temporary_output="${output_file}.tmp.$$"
 rm -f "$temporary_output"
 
-if ! mysqldump "${dump_args[@]}" "$database_name" > "$temporary_output"; then
+if ! mysqldump "${dump_args[@]}" "$database_name" "${schema_objects[@]}" > "$temporary_output"; then
     rm -f "$temporary_output"
     echo 'Schema export failed; no output file was created.' >&2
     exit 1

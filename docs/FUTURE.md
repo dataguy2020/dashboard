@@ -30,6 +30,8 @@ This roadmap separates improvements that strengthen operational reliability from
 ### Geographic operational picture
 
 - Add a map timeline slider for county outages, ZIP outages, road closures, rivers, weather alerts, and airport conditions where historical geometry/data is available.
+- Add an optional live weather-radar layer using an authoritative radar tile/service provider, with the radar observation time, refresh time, attribution, and availability state displayed on the map.
+- Add official NWS weather-alert polygons as a separately toggleable layer. Show the alert type, severity, effective/expiration time, source link, and most recent CAP revision; never infer a polygon when the alert feed provides text-only areas.
 - Add map clustering for dense point layers and a layer-specific search/filter panel.
 - Add county and ZIP comparison tools: current outage count, percent out, change since the previous snapshot, and rank.
 - Add optional municipal, legislative district, emergency-management zone, and watershed overlays only when authoritative boundary data is available.

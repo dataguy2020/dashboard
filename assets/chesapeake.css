@@ -16,3 +16,20 @@
 #overview-grid #county-legend span{gap:8px;min-width:0}
 #overview-grid #county-legend b{min-width:0;overflow-wrap:anywhere}
 @media(max-width:480px){#overview-grid .split{grid-template-columns:1fr;height:auto;min-height:0}#overview-grid .split>.donut,#overview-grid .split>.donut>.donut{max-width:220px;margin-inline:auto}#overview-grid #county-legend{padding-top:4px}}
+
+/* Match airport list badges to Leaflet METAR marker categories. */
+.flight-badge{font-weight:700;color:#061421}.flight-badge.flight-vfr{background:#35d484}.flight-badge.flight-mvfr{background:#2ca8ff}.flight-badge.flight-ifr{background:#ef515d}.flight-badge.flight-lifr{background:#ae70ff}.flight-badge.flight-na{background:#94a9b7}
+
+/* Keep the raw METAR observation visually separate from the temperature. */
+.metar-raw{display:block;margin-top:4px;overflow-wrap:anywhere}
+
+/* Keep the county table beside the two current outage maps on larger screens. */
+.outage-current-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px;align-items:stretch;margin-bottom:13px}.outage-map-stack{display:grid;gap:13px}.outage-current-layout .outage-snapshot{min-height:780px}.outage-current-layout .outage-snapshot .table{max-height:715px}@media(max-width:800px){.outage-current-layout{grid-template-columns:1fr}.outage-current-layout .outage-snapshot{min-height:0}.outage-current-layout .outage-snapshot .table{max-height:560px}}
+
+/* FAA alert type remains a compact status label in the alert grid. */
+.faa-alert-badge{justify-self:start;align-self:start;width:auto;max-width:100%;padding:3px 6px;line-height:1.15}
+
+/* Data-source attribution page. */
+.source-intro{margin-bottom:13px}.source-intro p{margin:0;font-size:13px}.source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.source-card{min-height:155px}.source-card-head{display:flex;align-items:center;gap:10px}.source-card-head img{width:30px;height:30px;object-fit:contain;border-radius:4px;flex:none}.source-card-head h2{font-size:14px}.source-card-head p{margin:2px 0 0}.source-card>p{margin:13px 0 10px}.source-fresh{display:block;padding-top:8px;border-top:1px solid #193249;color:#a9c9d9}.source-disclaimer{color:var(--muted);font-size:11px;margin:15px 2px}@media(max-width:620px){.source-grid{grid-template-columns:1fr}.source-card{min-height:0}}
+
+.event-comments-card{margin-top:13px}.event-comment-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.45fr) auto;gap:12px;align-items:end;margin-bottom:14px}.event-comment-form label{display:grid;gap:5px;color:#b9d0df}.event-comment-form textarea{min-height:76px;resize:vertical}.event-comments{display:grid;gap:9px}.event-comment{padding:10px;border:1px solid #193249;border-radius:6px;background:#091b2a}.event-comment p{white-space:pre-wrap;margin:7px 0;color:#dbeaf2}.event-media-list{display:flex;flex-wrap:wrap;gap:9px;margin-top:8px}.event-media-list a{display:grid;gap:4px;width:120px;color:#a9c9d9;font-size:10px;text-decoration:none;overflow-wrap:anywhere}.event-media-list img{width:120px;height:84px;object-fit:cover;border:1px solid #3b5970;border-radius:4px;background:#061421}@media(max-width:700px){.event-comment-form{grid-template-columns:1fr}.event-comment-form button{width:100%}}

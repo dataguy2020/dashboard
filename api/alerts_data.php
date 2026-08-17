@@ -183,7 +183,7 @@ function current_weather_alert_groups(PDO $pdo): array
         $displayExpires = $row['display_expires']
             ? new DateTimeImmutable((string)$row['display_expires'], new DateTimeZone(APP_TIMEZONE))
             : null;
-        if (!$displayExpires || $displayExpires < $now || isset($cancelledSegments[$segmentKey])) {
+        if (!$displayExpires || $displayExpires <= $now || isset($cancelledSegments[$segmentKey])) {
             continue;
         }
         if (!isset($segments[$segmentKey])) {

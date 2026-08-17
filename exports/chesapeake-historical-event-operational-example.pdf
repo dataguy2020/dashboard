@@ -1,0 +1,299 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R 11 0 R] /Count 4 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Length 2571 >>
+stream
+BT
+/F1 10 Tf
+50 750 Td
+(Chesapeake Operations Dashboard) Tj
+0 -14 Td
+(Operational Briefing) Tj
+0 -14 Td
+() Tj
+0 -14 Td
+(Event: Historical county outage impact review - August 10, 2026) Tj
+0 -14 Td
+(Status: CLOSED) Tj
+0 -14 Td
+(Started: 2026-08-10 17:01:02 ET) Tj
+0 -14 Td
+(Ended: 2026-08-10 19:46:00) Tj
+0 -14 Td
+(Snapshots: 12) Tj
+0 -14 Td
+(Generated: 2026-08-16 09:07 AM EDT) Tj
+0 -14 Td
+(Template: Operational Briefing) Tj
+0 -14 Td
+(Impact analysis) Tj
+0 -14 Td
+(Start county outages: 31,287 at 2026-08-10 17:01:02 ET) Tj
+0 -14 Td
+(Peak county outages: 58,343 at 2026-08-10 18:01:01 ET) Tj
+0 -14 Td
+(End county outages: 35,663 at 2026-08-10 19:46:00 ET) Tj
+0 -14 Td
+ET
+q
+0.18 0.31 0.43 RG 0.6 w
+55 270 m 555 270 l S
+55 270 m 55 440 l S
+55 361.16414994087 m
+100.45454545455 408.09385873198 l
+145.90909090909 419.90641550829 l
+191.36363636364 425.27655417102 l
+236.81818181818 440 l
+282.27272727273 437.43002588143 l
+327.72727272727 433.83439315771 l
+373.18181818182 439.61537802307 l
+418.63636363636 430.66417565089 l
+464.09090909091 421.91402567575 l
+509.54545454545 404.09320741134 l
+555 373.91495123665 l
+0.12 0.55 0.86 RG 2 w S
+0.12 0.55 0.86 rg 55 361.16414994087 3 3 re f
+BT /F1 6.5 Tf 43 252 Td (5:01 PM) Tj ET
+0.12 0.55 0.86 rg 100.45454545455 408.09385873198 3 3 re f
+BT /F1 6.5 Tf 88.454545454545 252 Td (5:16 PM) Tj ET
+0.12 0.55 0.86 rg 145.90909090909 419.90641550829 3 3 re f
+BT /F1 6.5 Tf 133.90909090909 252 Td (5:31 PM) Tj ET
+0.12 0.55 0.86 rg 191.36363636364 425.27655417102 3 3 re f
+BT /F1 6.5 Tf 179.36363636364 252 Td (5:46 PM) Tj ET
+0.12 0.55 0.86 rg 236.81818181818 440 3 3 re f
+BT /F1 6.5 Tf 224.81818181818 252 Td (6:01 PM) Tj ET
+0.12 0.55 0.86 rg 282.27272727273 437.43002588143 3 3 re f
+BT /F1 6.5 Tf 270.27272727273 252 Td (6:16 PM) Tj ET
+0.12 0.55 0.86 rg 327.72727272727 433.83439315771 3 3 re f
+BT /F1 6.5 Tf 315.72727272727 252 Td (6:31 PM) Tj ET
+0.12 0.55 0.86 rg 373.18181818182 439.61537802307 3 3 re f
+BT /F1 6.5 Tf 361.18181818182 252 Td (6:46 PM) Tj ET
+0.12 0.55 0.86 rg 418.63636363636 430.66417565089 3 3 re f
+BT /F1 6.5 Tf 406.63636363636 252 Td (7:01 PM) Tj ET
+0.12 0.55 0.86 rg 464.09090909091 421.91402567575 3 3 re f
+BT /F1 6.5 Tf 452.09090909091 252 Td (7:16 PM) Tj ET
+0.12 0.55 0.86 rg 509.54545454545 404.09320741134 3 3 re f
+BT /F1 6.5 Tf 497.54545454545 252 Td (7:31 PM) Tj ET
+0.12 0.55 0.86 rg 555 373.91495123665 3 3 re f
+BT /F1 6.5 Tf 543 252 Td (7:46 PM) Tj ET
+BT /F1 11 Tf 55 465 Td (County outage trend across event snapshots) Tj ET
+BT /F1 7 Tf 55 238 Td (Capture time ET) Tj 410 0 Td (Peak scale: 58,343) Tj ET
+Q
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 3 0 R >> >> /MediaBox [0 0 612 792] /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 1531 >>
+stream
+BT
+/F1 10 Tf
+50 750 Td
+(Peak county impact ranking) Tj
+0 -14 Td
+ET
+q
+0.18 0.31 0.43 RG 0.5 w
+55 180 m 55 650 l S
+0.93 0.35 0.25 rg 55 610 430 22 re f
+BT /F1 9 Tf 55 635 Td (Harford) Tj ET
+BT /F1 9 Tf 495 617 Td (10,421) Tj ET
+0.93 0.35 0.25 rg 55 570 425.37856251799 22 re f
+BT /F1 9 Tf 55 595 Td (Baltimore) Tj ET
+BT /F1 9 Tf 490.37856251799 577 Td (10,309) Tj ET
+0.93 0.35 0.25 rg 55 530 417.29104692448 22 re f
+BT /F1 9 Tf 55 555 Td (Baltimore City) Tj ET
+BT /F1 9 Tf 482.29104692448 537 Td (10,113) Tj ET
+0.93 0.35 0.25 rg 55 490 248.97994434315 22 re f
+BT /F1 9 Tf 55 515 Td (Howard) Tj ET
+BT /F1 9 Tf 313.97994434315 497 Td (6,034) Tj ET
+0.93 0.35 0.25 rg 55 450 178.25544573457 22 re f
+BT /F1 9 Tf 55 475 Td (Montgomery) Tj ET
+BT /F1 9 Tf 243.25544573457 457 Td (4,320) Tj ET
+0.93 0.35 0.25 rg 55 410 165.29891565109 22 re f
+BT /F1 9 Tf 55 435 Td (Carroll) Tj ET
+BT /F1 9 Tf 230.29891565109 417 Td (4,006) Tj ET
+0.93 0.35 0.25 rg 55 370 153.37395643412 22 re f
+BT /F1 9 Tf 55 395 Td (Prince George's) Tj ET
+BT /F1 9 Tf 218.37395643412 377 Td (3,717) Tj ET
+0.93 0.35 0.25 rg 55 330 107.77852413396 22 re f
+BT /F1 9 Tf 55 355 Td (Anne Arundel) Tj ET
+BT /F1 9 Tf 172.77852413396 337 Td (2,612) Tj ET
+0.93 0.35 0.25 rg 55 290 102.08425295077 22 re f
+BT /F1 9 Tf 55 315 Td (Frederick) Tj ET
+BT /F1 9 Tf 167.08425295077 297 Td (2,474) Tj ET
+0.93 0.35 0.25 rg 55 250 75.923615775837 22 re f
+BT /F1 9 Tf 55 275 Td (Charles) Tj ET
+BT /F1 9 Tf 140.92361577584 257 Td (1,840) Tj ET
+BT /F1 11 Tf 55 690 Td (Peak county outages) Tj ET
+Q
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 3 0 R >> >> /MediaBox [0 0 612 792] /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 3270 >>
+stream
+BT
+/F1 10 Tf
+50 750 Td
+(Change from peak to end: -22,680 customers) Tj
+0 -14 Td
+(Peak represented-customer impact: 2.17%) Tj
+0 -14 Td
+(Peak snapshot source coverage: county, zips) Tj
+0 -14 Td
+(Graphics: outage trend and ranked peak-county impact are included in this report.) Tj
+0 -14 Td
+(Notes: Source-backed retrospective example using county outage observations. This is an analytical review, not a declared incident.) Tj
+0 -14 Td
+() Tj
+0 -14 Td
+(Snapshot timeline) Tj
+0 -14 Td
+(Captured ET | Trigger | Alerts | County outages | Roads | Flood gauges | FAA impacts) Tj
+0 -14 Td
+(2026-08-10 17:01:02 | HISTORICAL | — | 31287 | — | — | —) Tj
+0 -14 Td
+(2026-08-10 17:16:07 | HISTORICAL | — | 47393 | — | — | —) Tj
+0 -14 Td
+(2026-08-10 17:31:05 | HISTORICAL | — | 51447 | — | — | —) Tj
+0 -14 Td
+(2026-08-10 17:46:03 | HISTORICAL | — | 53290 | — | — | —) Tj
+0 -14 Td
+(2026-08-10 18:01:01 | HISTORICAL | — | 58343 | — | — | —) Tj
+0 -14 Td
+(2026-08-10 18:16:05 | HISTORICAL | — | 57461 | — | — | —) Tj
+0 -14 Td
+(2026-08-10 18:31:06 | HISTORICAL | — | 56227 | — | — | —) Tj
+0 -14 Td
+(2026-08-10 18:46:04 | HISTORICAL | — | 58211 | — | — | —) Tj
+0 -14 Td
+(2026-08-10 19:01:04 | HISTORICAL | — | 55139 | — | — | —) Tj
+0 -14 Td
+(2026-08-10 19:16:03 | HISTORICAL | — | 52136 | — | — | —) Tj
+0 -14 Td
+(2026-08-10 19:31:00 | HISTORICAL | — | 46020 | — | — | —) Tj
+0 -14 Td
+(2026-08-10 19:46:00 | HISTORICAL | — | 35663 | — | — | —) Tj
+0 -14 Td
+() Tj
+0 -14 Td
+(Scope: Each snapshot preserves the source-backed county/ZIP outage, weather, road,) Tj
+0 -14 Td
+(river, METAR, FAA, Maryland gas-price, and valid news records available at capture time.) Tj
+0 -14 Td
+(Raw snapshot records are available from Event Capture as JSON downloads.) Tj
+0 -14 Td
+() Tj
+0 -14 Td
+(Template narrative) Tj
+0 -14 Td
+(Operational focus: use the snapshot timeline, peak-county ranking, and source-coverage notes for briefing and planning.) Tj
+0 -14 Td
+(This report contains observed source data, not forecasts of restoration, damage, cost, or resource requirements.) Tj
+0 -14 Td
+() Tj
+0 -14 Td
+(Appendix A — Data sources and method) Tj
+0 -14 Td
+(County outages: latest county snapshot at each capture; this is the statewide outage total used for impact calculations.) Tj
+0 -14 Td
+(ZIP outages: local context only, matched to the closest available ZIP snapshot; never added to county statewide totals.) Tj
+0 -14 Td
+(Other captured sources when available: NWS alerts, road closures, NWPS gauges, METAR/FAA, gas prices, and public news.) Tj
+0 -14 Td
+(Peak impact: highest preserved county customers-out value; ties use the earliest captured snapshot.) Tj
+0 -14 Td
+() Tj
+0 -14 Td
+(Appendix B — Data availability and limitations) Tj
+0 -14 Td
+(No utility/company outage attribution is inferred because the outage schema has no utility dimension.) Tj
+0 -14 Td
+(The report does not fabricate critical-facility impacts, injuries, shelter population, damage, costs, or restoration estimates.) Tj
+0 -14 Td
+(Source freshness and coverage can vary by snapshot; inspect the source-coverage note and JSON snapshot export for evidence.) Tj
+0 -14 Td
+(All displayed timestamps are rendered as Eastern Time unless a source explicitly records UTC/Zulu.) Tj
+0 -14 Td
+() Tj
+0 -14 Td
+(Appendix C — Snapshot index) Tj
+0 -14 Td
+ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 3 0 R >> >> /MediaBox [0 0 612 792] /Contents 8 0 R >>
+endobj
+10 0 obj
+<< /Length 1564 >>
+stream
+BT
+/F1 10 Tf
+50 750 Td
+(2026-08-10 17:01:02 ET | HISTORICAL | county out 31,287 | alerts — | roads — | flood gauges — | FAA —) Tj
+0 -14 Td
+(2026-08-10 17:16:07 ET | HISTORICAL | county out 47,393 | alerts — | roads — | flood gauges — | FAA —) Tj
+0 -14 Td
+(2026-08-10 17:31:05 ET | HISTORICAL | county out 51,447 | alerts — | roads — | flood gauges — | FAA —) Tj
+0 -14 Td
+(2026-08-10 17:46:03 ET | HISTORICAL | county out 53,290 | alerts — | roads — | flood gauges — | FAA —) Tj
+0 -14 Td
+(2026-08-10 18:01:01 ET | HISTORICAL | county out 58,343 | alerts — | roads — | flood gauges — | FAA —) Tj
+0 -14 Td
+(2026-08-10 18:16:05 ET | HISTORICAL | county out 57,461 | alerts — | roads — | flood gauges — | FAA —) Tj
+0 -14 Td
+(2026-08-10 18:31:06 ET | HISTORICAL | county out 56,227 | alerts — | roads — | flood gauges — | FAA —) Tj
+0 -14 Td
+(2026-08-10 18:46:04 ET | HISTORICAL | county out 58,211 | alerts — | roads — | flood gauges — | FAA —) Tj
+0 -14 Td
+(2026-08-10 19:01:04 ET | HISTORICAL | county out 55,139 | alerts — | roads — | flood gauges — | FAA —) Tj
+0 -14 Td
+(2026-08-10 19:16:03 ET | HISTORICAL | county out 52,136 | alerts — | roads — | flood gauges — | FAA —) Tj
+0 -14 Td
+(2026-08-10 19:31:00 ET | HISTORICAL | county out 46,020 | alerts — | roads — | flood gauges — | FAA —) Tj
+0 -14 Td
+(2026-08-10 19:46:00 ET | HISTORICAL | county out 35,663 | alerts — | roads — | flood gauges — | FAA —) Tj
+0 -14 Td
+() Tj
+0 -14 Td
+(Appendix D — Operational timeline) Tj
+0 -14 Td
+(No manual operational timeline entries were recorded for this event.) Tj
+0 -14 Td
+ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 3 0 R >> >> /MediaBox [0 0 612 792] /Contents 10 0 R >>
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000134 00000 n 
+0000000204 00000 n 
+0000002826 00000 n 
+0000002952 00000 n 
+0000004534 00000 n 
+0000004660 00000 n 
+0000007981 00000 n 
+0000008107 00000 n 
+0000009723 00000 n 
+trailer << /Size 12 /Root 1 0 R >>
+startxref
+9851
+%%EOF

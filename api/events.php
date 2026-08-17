@@ -47,11 +47,55 @@ function event_capture(PDO $pdo, int $eventId, string $trigger): array
     return ['snapshot_id' => (int) $pdo->lastInsertId(), 'captured_at' => $capturedAt, 'summary' => $summary];
 }
 
+
+function event_uploaded_images(PDO $pdo, int $eventId, int $commentId): array
+{
+    $files = $_FILES['images'] ?? null;
+    if (!is_array($files) || !is_array($files['name'] ?? null)) return [];
+    $count = count($files['name']);
+    if ($count > 5) throw new RuntimeException('Attach no more than five images to one comment.');
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $directory = __DIR__ . '/../storage/event-media';
+    if (!is_dir($directory) && !mkdir($directory, 0750, true) && !is_dir($directory)) throw new RuntimeException('Event image storage is unavailable.');
+    $insert = $pdo->prepare('INSERT INTO operations_event_media (event_id,comment_id,stored_name,original_name,mime_type,width,height,size_bytes) VALUES (?,?,?,?,?,?,?,?)');
+    $media = [];
+    for ($i = 0; $i < $count; $i++) {
+        $error = (int) ($files['error'][$i] ?? UPLOAD_ERR_NO_FILE);
+        if ($error === UPLOAD_ERR_NO_FILE) continue;
+        if ($error !== UPLOAD_ERR_OK) throw new RuntimeException('One image could not be uploaded.');
+        $tmp = (string) ($files['tmp_name'][$i] ?? '');
+        $size = (int) ($files['size'][$i] ?? 0);
+        if ($size < 1 || $size > 10 * 1024 * 1024) throw new RuntimeException('Each image must be 10 MB or smaller.');
+        $mime = $finfo->file($tmp);
+        $image = @getimagesize($tmp);
+        if ($mime !== 'image/jpeg' || !is_array($image) || ($image[2] ?? null) !== IMAGETYPE_JPEG) throw new RuntimeException('Images must be JPEG files so they can be included in the PDF report.');
+        $width = (int) ($image[0] ?? 0); $height = (int) ($image[1] ?? 0);
+        if ($width < 1 || $height < 1 || $width > 12000 || $height > 12000) throw new RuntimeException('Image dimensions are not supported.');
+        $stored = bin2hex(random_bytes(20)) . '.jpg';
+        if (!move_uploaded_file($tmp, $directory . '/' . $stored)) throw new RuntimeException('Unable to store the event image.');
+        $original = basename((string) ($files['name'][$i] ?? 'event-image.jpg'));
+        $insert->execute([$eventId, $commentId, $stored, mb_substr($original, 0, 255), $mime, $width, $height, $size]);
+        $media[] = ['media_id' => (int) $pdo->lastInsertId(), 'original_name' => $original, 'width' => $width, 'height' => $height];
+    }
+    return $media;
+}
+
+function event_comment_rows(PDO $pdo, int $eventId): array
+{
+    $q = $pdo->prepare('SELECT comment_id,event_id,comment_text,created_at FROM operations_event_comments WHERE event_id=? ORDER BY created_at,comment_id');
+    $q->execute([$eventId]); $comments = $q->fetchAll();
+    $q = $pdo->prepare('SELECT media_id,comment_id,original_name,mime_type,width,height,size_bytes,uploaded_at FROM operations_event_media WHERE event_id=? ORDER BY uploaded_at,media_id');
+    $q->execute([$eventId]); $byComment = [];
+    foreach ($q->fetchAll() as $media) $byComment[(int) $media['comment_id']][] = $media;
+    foreach ($comments as &$comment) $comment['media'] = $byComment[(int) $comment['comment_id']] ?? [];
+    return $comments;
+}
+
 if (!defined('EVENTS_LIBRARY_ONLY')) safe_endpoint(function (): array {
     $pdo = db();
     $method = $_SERVER['REQUEST_METHOD'] ?? getenv('REQUEST_METHOD') ?: 'GET';
     $action = (string) ($_GET['action'] ?? 'list');
-    $body = $method === 'POST' ? event_body() : [];
+    $body = $method === 'POST' ? ($_POST ?: event_body()) : [];
     $action = (string) ($body['action'] ?? $action);
 
     if ($action === 'list') {
@@ -59,6 +103,11 @@ if (!defined('EVENTS_LIBRARY_ONLY')) safe_endpoint(function (): array {
         return ['events' => $events];
     }
     if ($action === "timeline") { $eventId=(int)($_GET["event_id"]??0); $q=$pdo->prepare("SELECT timeline_id,event_id,occurred_at,category,title,details,source_url FROM operations_event_timeline WHERE event_id=? ORDER BY occurred_at,timeline_id"); $q->execute([$eventId]); return ["timeline"=>$q->fetchAll()]; }
+    if ($action === 'comments') {
+        $eventId = (int) ($_GET['event_id'] ?? 0);
+        if ($eventId < 1) throw new RuntimeException('A valid event_id is required.');
+        return ['comments' => event_comment_rows($pdo, $eventId)];
+    }
     if ($action === 'snapshots') {
         $eventId = (int) ($_GET['event_id'] ?? 0);
         $q = $pdo->prepare('SELECT snapshot_id,event_id,captured_at,trigger_type,summary_json FROM operations_event_snapshots WHERE event_id=? ORDER BY captured_at DESC LIMIT 500');
@@ -97,6 +146,20 @@ if (!defined('EVENTS_LIBRARY_ONLY')) safe_endpoint(function (): array {
     $check = $pdo->prepare('SELECT status FROM operations_events WHERE event_id=?'); $check->execute([$eventId]);
     $event = $check->fetch();
     if (!$event) throw new RuntimeException('Event not found.');
+    if ($action === 'add_comment') {
+        $text = trim((string) ($body['comment_text'] ?? ''));
+        if ($text === '' && empty($_FILES['images'])) throw new RuntimeException('Enter a comment or attach at least one image.');
+        if (mb_strlen($text) > 8000) throw new RuntimeException('Comments must be 8,000 characters or fewer.');
+        $pdo->beginTransaction();
+        try {
+            $q = $pdo->prepare('INSERT INTO operations_event_comments (event_id,comment_text) VALUES (?,?)');
+            $q->execute([$eventId, $text !== '' ? $text : null]);
+            $commentId = (int) $pdo->lastInsertId();
+            $media = event_uploaded_images($pdo, $eventId, $commentId);
+            $pdo->commit();
+            return ['comment_id' => $commentId, 'media' => $media];
+        } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); throw $e; }
+    }
     if ($action === 'capture') {
         if ($event['status'] !== 'ACTIVE') throw new RuntimeException('Only active events can receive snapshots.');
         return ['capture' => event_capture($pdo, $eventId, strtoupper((string) ($body['trigger_type'] ?? 'MANUAL')) === 'AUTO' ? 'AUTO' : 'MANUAL')];
