@@ -64,7 +64,7 @@ Select **View** for an event, then:
 - choose a PDF template (**Executive**, **Operational**, **Public information**, or **After-action**) and then select **PDF report**; or
 - choose **Download JSON** beside any snapshot for its complete raw, source-backed records.
 
-PDF reports include the selected narrative, peak-impact trend/ranking graphics, event comments, embedded JPEG image attachments, and appendices for data sources/method, data availability/limitations, snapshot index, and operational timeline. JSON is the complete event evidence export.
+PDF reports include the selected narrative, peak-impact trend/ranking graphics, event comments, embedded JPEG image attachments, and appendices for data sources/method, data availability/limitations, snapshot index, and operational timeline. The professional visual report also includes a dedicated NWS alert-boundary map for every alert issued between the event start and end. It draws only direct NWS alert geometry, stored resolved authoritative geometry, or locally cached authoritative NWS zone/UGC geometry; alerts with no authoritative geometry remain textual only. JSON is the complete event evidence export.
 
 ## Storage and security
 

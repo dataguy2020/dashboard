@@ -15,7 +15,12 @@
       {
         "backPressureDataSizeThreshold": "1 GB",
         "backPressureObjectThreshold": 10000,
-        "bends": [],
+        "bends": [
+          {
+            "x": 1200,
+            "y": 300
+          }
+        ],
         "componentType": "CONNECTION",
         "destination": {
           "groupId": "flow-contents-group",
@@ -71,7 +76,14 @@
           "name": "Schedule Regional Gauge Catalog",
           "type": "PROCESSOR"
         },
-        "zIndex": 0
+        "zIndex": 0,
+        "labelIndex": 0,
+        "bends": [
+          {
+            "x": -925,
+            "y": -620
+          }
+        ]
       },
       {
         "availableRelationships": [],
@@ -100,7 +112,14 @@
           "name": "GET NWPS Regional Gauge Catalog",
           "type": "PROCESSOR"
         },
-        "zIndex": 0
+        "zIndex": 0,
+        "labelIndex": 0,
+        "bends": [
+          {
+            "x": -375,
+            "y": -620
+          }
+        ]
       },
       {
         "availableRelationships": [],
@@ -130,7 +149,14 @@
           "name": "GET NWPS Regional Gauge Catalog",
           "type": "PROCESSOR"
         },
-        "zIndex": 0
+        "zIndex": 0,
+        "labelIndex": 0,
+        "bends": [
+          {
+            "x": -375,
+            "y": -290
+          }
+        ]
       },
       {
         "availableRelationships": [],
@@ -159,36 +185,14 @@
           "name": "NWPSGaugeCacheInput",
           "type": "INPUT_PORT"
         },
-        "zIndex": 0
-      },
-      {
-        "availableRelationships": [],
-        "backPressureDataSizeThreshold": "1 GB",
-        "backPressureObjectThreshold": 5000,
-        "componentType": "CONNECTION",
-        "destination": {
-          "groupId": "flow-contents-group",
-          "id": "c11b9a6c-dde0-4f1a-98ac-ef510c74a004",
-          "name": "Create Cached StageFlow Request Attributes",
-          "type": "PROCESSOR"
-        },
-        "flowFileExpiration": "0 sec",
-        "identifier": "c11b9a6c-dde0-4f1a-98ac-ef510c74a025",
-        "loadBalanceCompression": "DO_NOT_COMPRESS",
-        "loadBalancePartitionAttribute": "",
-        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
-        "name": "",
-        "prioritizers": [],
-        "selectedRelationships": [
-          "splits"
-        ],
-        "source": {
-          "groupId": "flow-contents-group",
-          "id": "c11b9a6c-dde0-4f1a-98ac-ef510c74a003",
-          "name": "Split Cached Regional Gauge Records",
-          "type": "PROCESSOR"
-        },
-        "zIndex": 0
+        "zIndex": 0,
+        "labelIndex": 0,
+        "bends": [
+          {
+            "x": -1000,
+            "y": 220
+          }
+        ]
       },
       {
         "availableRelationships": [],
@@ -209,7 +213,7 @@
         "name": 3000,
         "prioritizers": [],
         "selectedRelationships": [
-          "set state"
+          "success"
         ],
         "source": {
           "groupId": "flow-contents-group",
@@ -217,7 +221,14 @@
           "name": "Create Cached StageFlow Request Attributes",
           "type": "PROCESSOR"
         },
-        "zIndex": 0
+        "zIndex": 0,
+        "labelIndex": 0,
+        "bends": [
+          {
+            "x": 0,
+            "y": 220
+          }
+        ]
       },
       {
         "availableRelationships": [],
@@ -246,7 +257,14 @@
           "name": "GET Cached Gauge StageFlow",
           "type": "PROCESSOR"
         },
-        "zIndex": 0
+        "zIndex": 0,
+        "labelIndex": 0,
+        "bends": [
+          {
+            "x": 550,
+            "y": 220
+          }
+        ]
       },
       {
         "availableRelationships": [],
@@ -276,7 +294,14 @@
           "name": "GET Cached Gauge StageFlow",
           "type": "PROCESSOR"
         },
-        "zIndex": 0
+        "zIndex": 0,
+        "labelIndex": 0,
+        "bends": [
+          {
+            "x": 520,
+            "y": 350
+          }
+        ]
       },
       {
         "availableRelationships": [],
@@ -305,7 +330,14 @@
           "name": "GET Cached Gauge StageFlow",
           "type": "PROCESSOR"
         },
-        "zIndex": 0
+        "zIndex": 0,
+        "labelIndex": 0,
+        "bends": [
+          {
+            "x": 700,
+            "y": -80
+          }
+        ]
       },
       {
         "availableRelationships": [],
@@ -334,7 +366,18 @@
           "name": "Retry StageFlow after 30 sec",
           "type": "PROCESSOR"
         },
-        "zIndex": 0
+        "zIndex": 0,
+        "labelIndex": 0,
+        "bends": [
+          {
+            "x": -100,
+            "y": 520
+          },
+          {
+            "x": -100,
+            "y": 0
+          }
+        ]
       },
       {
         "availableRelationships": [],
@@ -363,7 +406,14 @@
           "name": "Retry StageFlow after 30 sec",
           "type": "PROCESSOR"
         },
-        "zIndex": 0
+        "zIndex": 0,
+        "labelIndex": 0,
+        "bends": [
+          {
+            "x": 600,
+            "y": 660
+          }
+        ]
       },
       {
         "availableRelationships": [],
@@ -392,7 +442,18 @@
           "name": "Retry StageFlow after 60 sec",
           "type": "PROCESSOR"
         },
-        "zIndex": 0
+        "zIndex": 0,
+        "labelIndex": 0,
+        "bends": [
+          {
+            "x": -300,
+            "y": 720
+          },
+          {
+            "x": -300,
+            "y": 0
+          }
+        ]
       },
       {
         "availableRelationships": [],
@@ -421,7 +482,14 @@
           "name": "Retry StageFlow after 60 sec",
           "type": "PROCESSOR"
         },
-        "zIndex": 0
+        "zIndex": 0,
+        "labelIndex": 0,
+        "bends": [
+          {
+            "x": 1100,
+            "y": 660
+          }
+        ]
       },
       {
         "availableRelationships": [],
@@ -450,7 +518,18 @@
           "name": "Retry StageFlow after 2 mins",
           "type": "PROCESSOR"
         },
-        "zIndex": 0
+        "zIndex": 0,
+        "labelIndex": 0,
+        "bends": [
+          {
+            "x": -500,
+            "y": 920
+          },
+          {
+            "x": -500,
+            "y": 0
+          }
+        ]
       },
       {
         "availableRelationships": [],
@@ -479,7 +558,14 @@
           "name": "Retry StageFlow after 2 mins",
           "type": "PROCESSOR"
         },
-        "zIndex": 0
+        "zIndex": 0,
+        "labelIndex": 0,
+        "bends": [
+          {
+            "x": 1600,
+            "y": 660
+          }
+        ]
       },
       {
         "availableRelationships": [],
@@ -508,7 +594,18 @@
           "name": "Retry StageFlow after 5 mins",
           "type": "PROCESSOR"
         },
-        "zIndex": 0
+        "zIndex": 0,
+        "labelIndex": 0,
+        "bends": [
+          {
+            "x": -700,
+            "y": 1120
+          },
+          {
+            "x": -700,
+            "y": 0
+          }
+        ]
       },
       {
         "availableRelationships": [],
@@ -537,7 +634,221 @@
           "name": "Retry StageFlow after 5 mins",
           "type": "PROCESSOR"
         },
-        "zIndex": 0
+        "zIndex": 0,
+        "labelIndex": 0,
+        "bends": [
+          {
+            "x": 2100,
+            "y": 660
+          }
+        ]
+      },
+      {
+        "availableRelationships": [],
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 5000,
+        "bends": [
+          {
+            "x": 450,
+            "y": -720
+          },
+          {
+            "x": 1300,
+            "y": -720
+          },
+          {
+            "x": 1300,
+            "y": 120
+          }
+        ],
+        "componentType": "CONNECTION",
+        "destination": {
+          "groupId": "flow-contents-group",
+          "id": "4b7ac7b0-903c-364c-8be9-e418d44e146e",
+          "name": "NWPSRegionalDataOutput",
+          "type": "OUTPUT_PORT"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "c11b9a6c-dde0-4f1a-98ac-ef510c74a044",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalancePartitionAttribute": "",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "5972b8d1-e1c0-33d1-8d61-8ab965e0ba91",
+          "name": "Normalize Regional Gauge Catalog SQL",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 20
+      },
+      {
+        "availableRelationships": [],
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 5000,
+        "bends": [
+          {
+            "x": 450,
+            "y": -380
+          },
+          {
+            "x": 1200,
+            "y": -380
+          },
+          {
+            "x": 1200,
+            "y": 120
+          }
+        ],
+        "componentType": "CONNECTION",
+        "destination": {
+          "groupId": "flow-contents-group",
+          "id": "4b7ac7b0-903c-364c-8be9-e418d44e146e",
+          "name": "NWPSRegionalDataOutput",
+          "type": "OUTPUT_PORT"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "c11b9a6c-dde0-4f1a-98ac-ef510c74a045",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalancePartitionAttribute": "",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "c11b9a6c-dde0-4f1a-98ac-ef510c74a006",
+          "name": "Record Catalog Failure SQL",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 21
+      },
+      {
+        "availableRelationships": [],
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 5000,
+        "bends": [
+          {
+            "x": 2500,
+            "y": 700
+          },
+          {
+            "x": 2500,
+            "y": 900
+          },
+          {
+            "x": 1200,
+            "y": 900
+          },
+          {
+            "x": 1200,
+            "y": 120
+          }
+        ],
+        "componentType": "CONNECTION",
+        "destination": {
+          "groupId": "flow-contents-group",
+          "id": "4b7ac7b0-903c-364c-8be9-e418d44e146e",
+          "name": "NWPSRegionalDataOutput",
+          "type": "OUTPUT_PORT"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "c11b9a6c-dde0-4f1a-98ac-ef510c74a046",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalancePartitionAttribute": "",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "c11b9a6c-dde0-4f1a-98ac-ef510c74a005",
+          "name": "Record NWPS Request Failure SQL",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 22
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "groupId": "flow-contents-group",
+          "id": "c11b9a6c-dde0-4f1a-98ac-ef510c74a047",
+          "name": "Extract Cached Gauge Request Attributes",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "c11b9a6c-dde0-4f1a-98ac-ef510c74a048",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "splits"
+        ],
+        "source": {
+          "groupId": "flow-contents-group",
+          "id": "c11b9a6c-dde0-4f1a-98ac-ef510c74a003",
+          "name": "Split Cached Regional Gauge Records",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 130
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "groupId": "flow-contents-group",
+          "id": "c11b9a6c-dde0-4f1a-98ac-ef510c74a004",
+          "name": "Create Cached StageFlow Request Attributes",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "c11b9a6c-dde0-4f1a-98ac-ef510c74a049",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "groupId": "flow-contents-group",
+          "id": "c11b9a6c-dde0-4f1a-98ac-ef510c74a047",
+          "name": "Extract Cached Gauge Request Attributes",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 131
       }
     ],
     "controllerServices": [
@@ -577,6 +888,44 @@
         "propertyDescriptors": {},
         "scheduledState": "DISABLED",
         "type": "org.apache.nifi.json.JsonTreeReader"
+      },
+      {
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-record-serialization-services-nar",
+          "version": "2.9.0"
+        },
+        "comments": "Writes one cached gauge record per FlowFile after SplitRecord.",
+        "componentType": "CONTROLLER_SERVICE",
+        "controllerServiceApis": [
+          {
+            "bundle": {
+              "group": "org.apache.nifi",
+              "artifact": "nifi-standard-services-api-nar",
+              "version": "2.9.0"
+            },
+            "type": "org.apache.nifi.serialization.RecordSetWriterFactory"
+          }
+        ],
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "c11b9a6c-dde0-4f1a-98ac-ef510c74a007",
+        "name": "NWPS Gauge Cache Split JSON Writer",
+        "properties": {
+          "Schema Text": "${avro.schema}",
+          "Allow Scientific Notation": "false",
+          "Compression Level": "1",
+          "Output Grouping": "output-oneline",
+          "Schema Access Strategy": "inherit-record-schema",
+          "Schema Name": "${schema.name}",
+          "Pretty Print JSON": "false",
+          "Suppress Null Values": "never-suppress",
+          "Schema Write Strategy": "no-schema",
+          "Compression Format": "none"
+        },
+        "propertyDescriptors": {},
+        "scheduledState": "DISABLED",
+        "type": "org.apache.nifi.json.JsonRecordSetWriter"
       }
     ],
     "defaultBackPressureDataSizeThreshold": "1 GB",
@@ -598,8 +947,8 @@
         "name": "NWPSGaugeCacheInput",
         "portFunction": "STANDARD",
         "position": {
-          "x": -900.0,
-          "y": 40.0
+          "x": -1250,
+          "y": 80
         },
         "scheduledState": "ENABLED",
         "type": "INPUT_PORT"
@@ -618,8 +967,8 @@
         "name": "NWPSRegionalDataOutput",
         "portFunction": "STANDARD",
         "position": {
-          "x": 213.99998450304201,
-          "y": 447.500061922472
+          "x": 1375,
+          "y": 120
         },
         "scheduledState": "ENABLED",
         "type": "OUTPUT_PORT"
@@ -650,8 +999,8 @@
         "name": "Schedule Regional Gauge Catalog",
         "penaltyDuration": "30 sec",
         "position": {
-          "x": -574.000015496958,
-          "y": -319.499938077528
+          "x": -1200,
+          "y": -500
         },
         "properties": {
           "File Size": "0B",
@@ -743,8 +1092,8 @@
         "name": "GET Cached Gauge StageFlow",
         "penaltyDuration": "30 sec",
         "position": {
-          "x": -552.0,
-          "y": -8.0
+          "x": 250,
+          "y": 80
         },
         "properties": {
           "Request Content-Encoding": "DISABLED",
@@ -1058,7 +1407,7 @@
           "group": "org.apache.nifi",
           "version": "2.9.0"
         },
-        "comments": "Filters and normalizes only PA/MD/VA/WV/DC/DE. Successful catalogs upsert cache rows only; no truncate/deactivation occurs.",
+        "comments": "Filters and normalizes PA/MD/VA/WV/DC/DE from NOAA nested state.abbreviation metadata. Successful catalogs upsert cache rows only; no truncate/deactivation occurs.",
         "componentType": "PROCESSOR",
         "concurrentlySchedulableTaskCount": 1,
         "executionNode": "ALL",
@@ -1068,11 +1417,11 @@
         "name": "Normalize Regional Gauge Catalog SQL",
         "penaltyDuration": "30 sec",
         "position": {
-          "x": 339.999984503042,
-          "y": 31.500061922472014
+          "x": -100,
+          "y": -500
         },
         "properties": {
-          "Script Body": "import groovy.json.JsonSlurper\nimport groovy.json.JsonOutput\nimport java.nio.charset.StandardCharsets\n\ndef ff = session.get(); if (!ff) return\ndef q = { v -> v == null || v.toString().trim() == '' ? 'NULL' : \"'\" + v.toString().replace(\"'\", \"''\") + \"'\" }\ndef num = { v -> try { v == null || v.toString().trim() == '' ? 'NULL' : new BigDecimal(v.toString()).toPlainString() } catch (ignored) { 'NULL' } }\ndef childSql = { sql, kind ->\n  def c = session.create(ff)\n  c = session.putAllAttributes(c, ['sql.table':'nwps_gauges','sql.operation':'upsert','nwps.sql.kind':kind,'mime.type':'text/plain'])\n  c = session.write(c, { out -> out.write(sql.getBytes(StandardCharsets.UTF_8)) } as OutputStreamCallback)\n  session.transfer(c, REL_SUCCESS)\n}\ntry {\n  String text=''; session.read(ff,{ input -> text=input.getText(StandardCharsets.UTF_8.name()) } as InputStreamCallback)\n  def root = new JsonSlurper().parseText(text)\n  def findList; findList = { o ->\n    if (o instanceof List) return o\n    if (o instanceof Map) { for (k in ['gauges','data','items','features','results']) if (o[k] instanceof List) return o[k]; for (v in o.values()) { def x=findList(v); if (x instanceof List) return x } }\n    null\n  }\n  def gauges=findList(root); if (!(gauges instanceof List)) throw new IllegalStateException('No gauge array found')\n  def pick = { g, keys -> def p=g.properties instanceof Map ? g.properties : [:]; for(k in keys) { def v=g[k] != null ? g[k] : p[k]; if(v != null && v.toString().trim()) return v.toString().trim() }; '' }\n  def state = { raw ->\n    def v=(raw ?: '').trim().toUpperCase(); ['PA':'PA','PENNSYLVANIA':'PA','MD':'MD','MARYLAND':'MD','VA':'VA','VIRGINIA':'VA','WV':'WV','WEST VIRGINIA':'WV','DC':'DC','DISTRICT OF COLUMBIA':'DC','WASHINGTON DC':'DC','DE':'DE','DELAWARE':'DE'][v]\n  }\n  int kept=0\n  gauges.each { raw ->\n    if (!(raw instanceof Map)) return\n    def g=raw as Map; def code=state(pick(g,['state','stateAbbreviation','state_code','stateCode'])); def id=pick(g,['lid','gaugeId','gauge_id','id'])\n    if (!code || !id) return\n    def sql=\"\"\"INSERT INTO nwps_gauges (gauge_id,gauge_name,station_name,waterbody_name,county_name,state_code,latitude,longitude,wfo,rfc,source_url,active,action_stage,minor_stage,moderate_stage,major_stage,record_stage,active_flag,source_updated_at,last_seen_at,source_polled_at,raw_json)\nVALUES (${q(id)},${q(pick(g,['name','gaugeName','gauge_name']))},${q(pick(g,['stationName','station_name','name']))},${q(pick(g,['waterbodyName','waterbody_name','riverName']))},${q(pick(g,['county','countyName','county_name']))},${q(code)},${num(pick(g,['latitude','lat']))},${num(pick(g,['longitude','lon','lng']))},${q(pick(g,['wfo']))},${q(pick(g,['rfc']))},${q('https://api.water.noaa.gov/nwps/v1/gauges/'+id+'/stageflow')},1,${num(pick(g,['actionStage','action_stage']))},${num(pick(g,['minorStage','minor_stage']))},${num(pick(g,['moderateStage','moderate_stage']))},${num(pick(g,['majorStage','major_stage']))},${num(pick(g,['recordStage','record_stage']))},1,UTC_TIMESTAMP(),UTC_TIMESTAMP(),UTC_TIMESTAMP(),${q(JsonOutput.toJson(g))})\nON DUPLICATE KEY UPDATE gauge_name=VALUES(gauge_name),station_name=VALUES(station_name),waterbody_name=VALUES(waterbody_name),county_name=VALUES(county_name),state_code=VALUES(state_code),latitude=VALUES(latitude),longitude=VALUES(longitude),wfo=VALUES(wfo),rfc=VALUES(rfc),source_url=VALUES(source_url),active=1,active_flag=1,action_stage=VALUES(action_stage),minor_stage=VALUES(minor_stage),moderate_stage=VALUES(moderate_stage),major_stage=VALUES(major_stage),record_stage=VALUES(record_stage),source_updated_at=UTC_TIMESTAMP(),last_seen_at=UTC_TIMESTAMP(),source_polled_at=UTC_TIMESTAMP(),raw_json=VALUES(raw_json);\"\"\"\n    childSql(sql,'catalog-gauge'); kept++\n  }\n  childSql(\"INSERT INTO nwps_poll_runs (poll_type,started_at,completed_at,gauges_requested,gauges_succeeded,status) VALUES ('CATALOG',UTC_TIMESTAMP(),UTC_TIMESTAMP(),${kept},${kept},'SUCCESS');\",'catalog-health')\n  log.info('Normalized {} regional NWPS gauges; cache was only upserted, never cleared', [kept] as Object[]); session.remove(ff)\n} catch(Exception e) { log.error('Unable to normalize regional NWPS catalog',e); ff=session.putAttribute(ff,'nwps.error',e.toString()); session.transfer(ff,REL_FAILURE) }",
+          "Script Body": "import groovy.json.JsonSlurper\nimport groovy.json.JsonOutput\nimport java.nio.charset.StandardCharsets\n\ndef ff = session.get(); if (!ff) return\ndef q = { v -> v == null || v.toString().trim() == '' ? 'NULL' : \"'\" + v.toString().replace(\"'\", \"''\") + \"'\" }\ndef num = { v -> try { v == null || v.toString().trim() == '' ? 'NULL' : new BigDecimal(v.toString()).toPlainString() } catch (ignored) { 'NULL' } }\ndef childSql = { sql, kind ->\n  def c = session.create(ff)\n  c = session.putAllAttributes(c, ['sql.table':'nwps_gauges','sql.operation':'upsert','nwps.sql.kind':kind,'mime.type':'text/plain'])\n  c = session.write(c, { out -> out.write(sql.getBytes(StandardCharsets.UTF_8)) } as OutputStreamCallback)\n  session.transfer(c, REL_SUCCESS)\n}\ntry {\n  String text=''; session.read(ff,{ input -> text=input.getText(StandardCharsets.UTF_8.name()) } as InputStreamCallback)\n  def root = new JsonSlurper().parseText(text)\n  def findList; findList = { o ->\n    if (o instanceof List) return o\n    if (o instanceof Map) { for (k in ['gauges','data','items','features','results']) if (o[k] instanceof List) return o[k]; for (v in o.values()) { def x=findList(v); if (x instanceof List) return x } }\n    null\n  }\n  def gauges=findList(root); if (!(gauges instanceof List)) throw new IllegalStateException('No gauge array found')\n  def pick = { g, keys -> def p=g.properties instanceof Map ? g.properties : [:]; for(k in keys) { def v=g[k] != null ? g[k] : p[k]; if(v != null && v.toString().trim()) return v.toString().trim() }; '' }\n  def state = { raw ->\n    def v=(raw ?: '').trim().toUpperCase(); ['PA':'PA','PENNSYLVANIA':'PA','MD':'MD','MARYLAND':'MD','VA':'VA','VIRGINIA':'VA','WV':'WV','WEST VIRGINIA':'WV','DC':'DC','DISTRICT OF COLUMBIA':'DC','WASHINGTON DC':'DC','DE':'DE','DELAWARE':'DE'][v]\n  }\n  int kept=0\n  gauges.each { raw ->\n    if (!(raw instanceof Map)) return\n    def g=raw as Map\n    def stateValue=g['state']\n    def rawState=(stateValue instanceof Map ? (stateValue['abbreviation'] ?: stateValue['code'] ?: stateValue['name']) : pick(g,['state','stateAbbreviation','state_code','stateCode']))\n    def code=state(rawState?.toString())\n    def id=pick(g,['lid','gaugeId','gauge_id','id'])\n    if (!code || !id) return\n    def sql=\"\"\"INSERT INTO nwps_gauges (gauge_id,gauge_name,station_name,waterbody_name,county_name,state_code,latitude,longitude,wfo,rfc,source_url,active,action_stage,minor_stage,moderate_stage,major_stage,record_stage,active_flag,source_updated_at,last_seen_at,source_polled_at,raw_json)\nVALUES (${q(id)},${q(pick(g,['name','gaugeName','gauge_name']))},${q(pick(g,['stationName','station_name','name']))},${q(pick(g,['waterbodyName','waterbody_name','riverName']))},${q(pick(g,['county','countyName','county_name']))},${q(code)},${num(pick(g,['latitude','lat']))},${num(pick(g,['longitude','lon','lng']))},${q(pick(g,['wfo']))},${q(pick(g,['rfc']))},${q('https://api.water.noaa.gov/nwps/v1/gauges/'+id+'/stageflow')},1,${num(pick(g,['actionStage','action_stage']))},${num(pick(g,['minorStage','minor_stage']))},${num(pick(g,['moderateStage','moderate_stage']))},${num(pick(g,['majorStage','major_stage']))},${num(pick(g,['recordStage','record_stage']))},1,UTC_TIMESTAMP(),UTC_TIMESTAMP(),UTC_TIMESTAMP(),${q(JsonOutput.toJson(g))})\nON DUPLICATE KEY UPDATE gauge_name=VALUES(gauge_name),station_name=VALUES(station_name),waterbody_name=VALUES(waterbody_name),county_name=VALUES(county_name),state_code=VALUES(state_code),latitude=VALUES(latitude),longitude=VALUES(longitude),wfo=VALUES(wfo),rfc=VALUES(rfc),source_url=VALUES(source_url),active=1,active_flag=1,action_stage=VALUES(action_stage),minor_stage=VALUES(minor_stage),moderate_stage=VALUES(moderate_stage),major_stage=VALUES(major_stage),record_stage=VALUES(record_stage),source_updated_at=UTC_TIMESTAMP(),last_seen_at=UTC_TIMESTAMP(),source_polled_at=UTC_TIMESTAMP(),raw_json=VALUES(raw_json);\"\"\"\n    childSql(sql,'catalog-gauge'); kept++\n  }\n  childSql(\"INSERT INTO nwps_poll_runs (poll_type,started_at,completed_at,gauges_requested,gauges_succeeded,status) VALUES ('CATALOG',UTC_TIMESTAMP(),UTC_TIMESTAMP(),${kept},${kept},'SUCCESS');\",'catalog-health')\n  log.info('Normalized {} regional NWPS gauges; cache was only upserted, never cleared', [kept] as Object[]); session.remove(ff)\n} catch(Exception e) { log.error('Unable to normalize regional NWPS catalog',e); ff=session.putAttribute(ff,'nwps.error',e.toString()); session.transfer(ff,REL_FAILURE) }",
           "Failure Strategy": "rollback"
         },
         "propertyDescriptors": {
@@ -1132,7 +1481,7 @@
           "group": "org.apache.nifi",
           "version": "2.9.0"
         },
-        "comments": "Writes only validated StageFlow payloads; malformed/empty responses cannot overwrite current last-known-good data.",
+        "comments": "Builds SQL for current, observation, history, and gauge-health tables. Empty but valid NOAA responses are recorded as successful no-data polls; full raw payload is retained once in current data only.",
         "componentType": "PROCESSOR",
         "concurrentlySchedulableTaskCount": 1,
         "executionNode": "ALL",
@@ -1142,11 +1491,11 @@
         "name": "Build Regional NWPS MariaDB SQL",
         "penaltyDuration": "30 sec",
         "position": {
-          "x": -560.0,
-          "y": 392.0
+          "x": 800,
+          "y": 80
         },
         "properties": {
-          "Script Body": "import groovy.json.JsonSlurper\nimport java.nio.charset.StandardCharsets\nimport java.time.Instant\nimport java.time.OffsetDateTime\nimport java.time.ZoneOffset\nimport java.time.format.DateTimeFormatter\nimport java.security.MessageDigest\ndef ff=session.get(); if(!ff) return\ndef q={v->v==null||v.toString().trim()==''?'NULL':\"'\"+v.toString().replace(\"'\",\"''\")+\"'\"}; def num={v->try{v==null||v.toString()=='-999'?'NULL':new BigDecimal(v.toString()).toPlainString()}catch(ignored){'NULL'}}\ndef utc={v-> if(!v)return null; try{return Instant.parse(v.toString()).atZone(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern('yyyy-MM-dd HH:mm:ss'))}catch(ignored){try{return OffsetDateTime.parse(v.toString()).withOffsetSameInstant(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern('yyyy-MM-dd HH:mm:ss'))}catch(ignored2){return null}}}\ndef hash={s->MessageDigest.getInstance('SHA-256').digest(s.getBytes(StandardCharsets.UTF_8)).encodeHex().toString()}\ndef child={sql,kind,table-> def c=session.create(ff); c=session.putAllAttributes(c,['sql.table':table,'sql.operation':'upsert','nwps.sql.kind':kind,'mime.type':'text/plain']); c=session.write(c,{o->o.write(sql.getBytes(StandardCharsets.UTF_8))} as OutputStreamCallback); session.transfer(c,REL_SUCCESS)}\ntry {\n String text='';session.read(ff,{i->text=i.getText(StandardCharsets.UTF_8.name())} as InputStreamCallback); def root=new JsonSlurper().parseText(text); def observed=root?.observed instanceof Map?root.observed:[:]; def forecast=root?.forecast instanceof Map?root.forecast:[:]\n def od=observed.data instanceof List?observed.data.findAll{it instanceof Map}:[]; def fd=forecast.data instanceof List?forecast.data.findAll{it instanceof Map}:[]; def id=ff.getAttribute('nwps.gauge.id')?:''; if(!id)throw new IllegalStateException('Missing nwps.gauge.id')\n def latest=od.findAll{utc(it.validTime)}.max{utc(it.validTime)?:''}; def points=fd.findAll{utc(it.validTime)}; def peak=points.findAll{it.primary!=null&&it.primary.toString()!='-999'}.max{new BigDecimal(it.primary.toString())}; def current=peak?: (points?points[0]:null)\n if (!latest && !current) throw new IllegalStateException('No valid observed or forecast StageFlow records; current value preserved')\n def t={n->try{def x=ff.getAttribute(n);x?new BigDecimal(x):null}catch(ignored){null}}; def stage=latest?.primary!=null&&latest.primary.toString()!='-999'?new BigDecimal(latest.primary.toString()):null; def category='NO FLOODING'; if(stage!=null){if(t('nwps.major.stage')!=null&&stage>=t('nwps.major.stage'))category='MAJOR';else if(t('nwps.moderate.stage')!=null&&stage>=t('nwps.moderate.stage'))category='MODERATE';else if(t('nwps.minor.stage')!=null&&stage>=t('nwps.minor.stage'))category='MINOR';else if(t('nwps.action.stage')!=null&&stage>=t('nwps.action.stage'))category='ACTION'}\n def ot=utc(latest?.validTime); def ft=utc(current?.validTime); def received=utc(observed?.issuedTime?:forecast?.issuedTime)\n child(\"\"\"INSERT INTO nwps_stageflow_current (gauge_id,observed_at,stage_value,flow_value,forecast_at,observed_time,observed_stage,observed_flow,forecast_time,forecast_stage,forecast_flow,flood_category,source_received_at,source_polled_at,raw_json) VALUES (${q(id)},${q(ot)},${num(latest?.primary)},${num(latest?.secondary)},${q(ft)},${q(ot)},${num(latest?.primary)},${num(latest?.secondary)},${q(ft)},${num(current?.primary)},${num(current?.secondary)},${q(category)},${q(received)},UTC_TIMESTAMP(),${q(text)}) ON DUPLICATE KEY UPDATE observed_at=COALESCE(VALUES(observed_at),observed_at),stage_value=COALESCE(VALUES(stage_value),stage_value),flow_value=COALESCE(VALUES(flow_value),flow_value),forecast_at=COALESCE(VALUES(forecast_at),forecast_at),observed_time=COALESCE(VALUES(observed_time),observed_time),observed_stage=COALESCE(VALUES(observed_stage),observed_stage),observed_flow=COALESCE(VALUES(observed_flow),observed_flow),forecast_time=VALUES(forecast_time),forecast_stage=VALUES(forecast_stage),forecast_flow=VALUES(forecast_flow),flood_category=VALUES(flood_category),source_received_at=VALUES(source_received_at),source_polled_at=UTC_TIMESTAMP(),raw_json=VALUES(raw_json);\"\"\",'current','nwps_stageflow_current')\n if(latest&&ot) child(\"\"\"INSERT INTO nwps_river_observations (gauge_id,observed_at,stage_value,flow_value,forecast_at,forecast_stage,forecast_flow,flood_category,source_received_at,raw_json) VALUES (${q(id)},${q(ot)},${num(latest.primary)},${num(latest.secondary)},${q(ft)},${num(current?.primary)},${num(current?.secondary)},${q(category)},${q(received)},${q(text)}) ON DUPLICATE KEY UPDATE stage_value=VALUES(stage_value),flow_value=VALUES(flow_value),forecast_at=VALUES(forecast_at),forecast_stage=VALUES(forecast_stage),forecast_flow=VALUES(forecast_flow),flood_category=VALUES(flood_category),source_received_at=VALUES(source_received_at),raw_json=VALUES(raw_json);\"\"\",'observation','nwps_river_observations')\n def rows=[]; if(latest&&ot)rows<<\"(${q(hash(id+'|OBSERVED|'+ot))},${q(id)},${q(ot)},'OBSERVED',${q(ot)},${num(latest.primary)},${num(latest.secondary)},NULL,NULL,NULL,${q(category)},${q(utc(latest.generatedTime?:observed.issuedTime))},UTC_TIMESTAMP(),NULL,${q(text)})\"; points.each{p->def vt=utc(p.validTime);rows<<\"(${q(hash(id+'|FORECAST|'+vt))},${q(id)},NULL,'FORECAST',${q(vt)},NULL,NULL,${q(vt)},${num(p.primary)},${num(p.secondary)},NULL,${q(utc(p.generatedTime?:forecast.issuedTime))},UTC_TIMESTAMP(),NULL,${q(text)})\"}; if(rows)child(\"\"\"INSERT INTO nwps_stageflow_history (record_hash,gauge_id,observed_at,record_type,valid_time,stage_value,flow_value,forecast_at,forecast_stage,forecast_flow,flood_category,source_received_at,source_polled_at,trend,raw_json) VALUES ${rows.join(',')} ON DUPLICATE KEY UPDATE observed_at=VALUES(observed_at),stage_value=VALUES(stage_value),flow_value=VALUES(flow_value),forecast_at=VALUES(forecast_at),forecast_stage=VALUES(forecast_stage),forecast_flow=VALUES(forecast_flow),flood_category=VALUES(flood_category),source_received_at=VALUES(source_received_at),source_polled_at=UTC_TIMESTAMP(),raw_json=VALUES(raw_json);\"\"\",'history','nwps_stageflow_history')\n child(\"UPDATE nwps_gauges SET last_stageflow_poll_at=UTC_TIMESTAMP(),last_stageflow_success_at=UTC_TIMESTAMP(),last_http_status=200,consecutive_failures=0 WHERE gauge_id=${q(id)};\",'gauge-health','nwps_gauges'); child(\"INSERT INTO nwps_poll_runs (poll_type,started_at,completed_at,gauges_requested,gauges_succeeded,http_200_count,status) VALUES ('STAGEFLOW',UTC_TIMESTAMP(),UTC_TIMESTAMP(),1,1,1,'SUCCESS');\",'poll-health','nwps_poll_runs'); session.remove(ff)\n} catch(Exception e){log.error('Unable to normalize regional StageFlow; last-known-good current is preserved',e);ff=session.putAttribute(ff,'nwps.error',e.toString());session.transfer(ff,REL_FAILURE)}",
+          "Script Body": "import groovy.json.JsonSlurper\nimport java.nio.charset.StandardCharsets\nimport java.time.Instant\nimport java.time.OffsetDateTime\nimport java.time.ZoneOffset\nimport java.time.format.DateTimeFormatter\nimport java.security.MessageDigest\ndef ff=session.get(); if(!ff) return\ndef q={v->v==null||v.toString().trim()==''?'NULL':\"'\"+v.toString().replace(\"'\",\"''\")+\"'\"}; def num={v->try{v==null||v.toString()=='-999'?'NULL':new BigDecimal(v.toString()).toPlainString()}catch(ignored){'NULL'}}\ndef utc={v-> if(!v)return null; try{return Instant.parse(v.toString()).atZone(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern('yyyy-MM-dd HH:mm:ss'))}catch(ignored){try{return OffsetDateTime.parse(v.toString()).withOffsetSameInstant(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern('yyyy-MM-dd HH:mm:ss'))}catch(ignored2){return null}}}\ndef hash={s->MessageDigest.getInstance('SHA-256').digest(s.getBytes(StandardCharsets.UTF_8)).encodeHex().toString()}\ndef child={sql,kind,table-> def c=session.create(ff); c=session.putAllAttributes(c,['sql.table':table,'sql.operation':'upsert','nwps.sql.kind':kind,'mime.type':'text/plain']); c=session.write(c,{o->o.write(sql.getBytes(StandardCharsets.UTF_8))} as OutputStreamCallback); session.transfer(c,REL_SUCCESS)}\ntry {\n String text='';session.read(ff,{i->text=i.getText(StandardCharsets.UTF_8.name())} as InputStreamCallback); def root=new JsonSlurper().parseText(text); def observed=root?.observed instanceof Map?root.observed:[:]; def forecast=root?.forecast instanceof Map?root.forecast:[:]\n def od=observed.data instanceof List?observed.data.findAll{it instanceof Map}:[]; def fd=forecast.data instanceof List?forecast.data.findAll{it instanceof Map}:[]; def id=ff.getAttribute('nwps.gauge.id')?:''; if(!id)throw new IllegalStateException('Missing nwps.gauge.id')\n def latest=od.findAll{utc(it.validTime)}.max{utc(it.validTime)?:''}; def points=fd.findAll{utc(it.validTime)}; def peak=points.findAll{it.primary!=null&&it.primary.toString()!='-999'}.max{new BigDecimal(it.primary.toString())}; def current=peak?: (points?points[0]:null)\n if (!latest && !current) {\n  child(\"UPDATE nwps_gauges SET last_stageflow_poll_at=UTC_TIMESTAMP(),last_stageflow_success_at=UTC_TIMESTAMP(),last_http_status=200,consecutive_failures=0 WHERE gauge_id=${q(id)};\",'gauge-health','nwps_gauges')\n  child(\"INSERT INTO nwps_poll_runs (poll_type,started_at,completed_at,gauges_requested,gauges_succeeded,http_200_count,status,error_message) VALUES ('STAGEFLOW',UTC_TIMESTAMP(),UTC_TIMESTAMP(),1,1,1,'SUCCESS','No observed or forecast values returned');\",'poll-health','nwps_poll_runs')\n  session.remove(ff)\n  return\n }\n def t={n->try{def x=ff.getAttribute(n);x?new BigDecimal(x):null}catch(ignored){null}}; def stage=latest?.primary!=null&&latest.primary.toString()!='-999'?new BigDecimal(latest.primary.toString()):null; def category='NO FLOODING'; if(stage!=null){if(t('nwps.major.stage')!=null&&stage>=t('nwps.major.stage'))category='MAJOR';else if(t('nwps.moderate.stage')!=null&&stage>=t('nwps.moderate.stage'))category='MODERATE';else if(t('nwps.minor.stage')!=null&&stage>=t('nwps.minor.stage'))category='MINOR';else if(t('nwps.action.stage')!=null&&stage>=t('nwps.action.stage'))category='ACTION'}\n def ot=utc(latest?.validTime); def ft=utc(current?.validTime); def received=utc(observed?.issuedTime?:forecast?.issuedTime)\n child(\"\"\"INSERT INTO nwps_stageflow_current (gauge_id,observed_at,stage_value,flow_value,forecast_at,observed_time,observed_stage,observed_flow,forecast_time,forecast_stage,forecast_flow,flood_category,source_received_at,source_polled_at,raw_json) VALUES (${q(id)},${q(ot)},${num(latest?.primary)},${num(latest?.secondary)},${q(ft)},${q(ot)},${num(latest?.primary)},${num(latest?.secondary)},${q(ft)},${num(current?.primary)},${num(current?.secondary)},${q(category)},${q(received)},UTC_TIMESTAMP(),${q(text)}) ON DUPLICATE KEY UPDATE observed_at=COALESCE(VALUES(observed_at),observed_at),stage_value=COALESCE(VALUES(stage_value),stage_value),flow_value=COALESCE(VALUES(flow_value),flow_value),forecast_at=COALESCE(VALUES(forecast_at),forecast_at),observed_time=COALESCE(VALUES(observed_time),observed_time),observed_stage=COALESCE(VALUES(observed_stage),observed_stage),observed_flow=COALESCE(VALUES(observed_flow),observed_flow),forecast_time=VALUES(forecast_time),forecast_stage=VALUES(forecast_stage),forecast_flow=VALUES(forecast_flow),flood_category=VALUES(flood_category),source_received_at=VALUES(source_received_at),source_polled_at=UTC_TIMESTAMP(),raw_json=VALUES(raw_json);\"\"\",'current','nwps_stageflow_current')\n if(latest&&ot) child(\"\"\"INSERT INTO nwps_river_observations (gauge_id,observed_at,stage_value,flow_value,forecast_at,forecast_stage,forecast_flow,flood_category,source_received_at,raw_json) VALUES (${q(id)},${q(ot)},${num(latest.primary)},${num(latest.secondary)},${q(ft)},${num(current?.primary)},${num(current?.secondary)},${q(category)},${q(received)},${q(text)}) ON DUPLICATE KEY UPDATE stage_value=VALUES(stage_value),flow_value=VALUES(flow_value),forecast_at=VALUES(forecast_at),forecast_stage=VALUES(forecast_stage),forecast_flow=VALUES(forecast_flow),flood_category=VALUES(flood_category),source_received_at=VALUES(source_received_at),raw_json=VALUES(raw_json);\"\"\",'observation','nwps_river_observations')\n def rows=[]; if(latest&&ot)rows<<\"(${q(hash(id+'|OBSERVED|'+ot))},${q(id)},${q(ot)},'OBSERVED',${q(ot)},${num(latest.primary)},${num(latest.secondary)},NULL,NULL,NULL,${q(category)},${q(utc(latest.generatedTime?:observed.issuedTime))},UTC_TIMESTAMP(),NULL,NULL)\"; points.each{p->def vt=utc(p.validTime);rows<<\"(${q(hash(id+'|FORECAST|'+vt))},${q(id)},NULL,'FORECAST',${q(vt)},NULL,NULL,${q(vt)},${num(p.primary)},${num(p.secondary)},NULL,${q(utc(p.generatedTime?:forecast.issuedTime))},UTC_TIMESTAMP(),NULL,NULL)\"}; if(rows)child(\"\"\"INSERT INTO nwps_stageflow_history (record_hash,gauge_id,observed_at,record_type,valid_time,stage_value,flow_value,forecast_at,forecast_stage,forecast_flow,flood_category,source_received_at,source_polled_at,trend,raw_json) VALUES ${rows.join(',')} ON DUPLICATE KEY UPDATE observed_at=VALUES(observed_at),stage_value=VALUES(stage_value),flow_value=VALUES(flow_value),forecast_at=VALUES(forecast_at),forecast_stage=VALUES(forecast_stage),forecast_flow=VALUES(forecast_flow),flood_category=VALUES(flood_category),source_received_at=VALUES(source_received_at),source_polled_at=UTC_TIMESTAMP(),raw_json=VALUES(raw_json);\"\"\",'history','nwps_stageflow_history')\n child(\"UPDATE nwps_gauges SET last_stageflow_poll_at=UTC_TIMESTAMP(),last_stageflow_success_at=UTC_TIMESTAMP(),last_http_status=200,consecutive_failures=0 WHERE gauge_id=${q(id)};\",'gauge-health','nwps_gauges'); child(\"INSERT INTO nwps_poll_runs (poll_type,started_at,completed_at,gauges_requested,gauges_succeeded,http_200_count,status) VALUES ('STAGEFLOW',UTC_TIMESTAMP(),UTC_TIMESTAMP(),1,1,1,'SUCCESS');\",'poll-health','nwps_poll_runs'); session.remove(ff)\n} catch(Exception e){log.error('Unable to normalize regional StageFlow; last-known-good current is preserved',e);ff=session.putAttribute(ff,'nwps.error',e.toString());session.transfer(ff,REL_FAILURE)}",
           "Failure Strategy": "rollback"
         },
         "propertyDescriptors": {
@@ -1207,18 +1556,18 @@
           "group": "org.apache.nifi",
           "version": "2.9.0"
         },
-        "comments": "",
+        "comments": "Fetches the NWPS Mid-Atlantic catalog bounding box, covering PA, MD, VA, WV, DC, and DE; the downstream normalizer retains only those six jurisdictions.",
         "componentType": "PROCESSOR",
         "concurrentlySchedulableTaskCount": 1,
-        "executionNode": "PRIMARY",
+        "executionNode": "ALL",
         "groupIdentifier": "flow-contents-group",
         "identifier": "8d1c4a00-5045-330d-bff8-ea696d29bfcd",
         "maxBackoffPeriod": "10 mins",
         "name": "GET NWPS Regional Gauge Catalog",
         "penaltyDuration": "30 sec",
         "position": {
-          "x": 192.0,
-          "y": -320.0
+          "x": -650,
+          "y": -500
         },
         "properties": {
           "Request Content-Encoding": "DISABLED",
@@ -1231,7 +1580,7 @@
           "Socket Idle Connections": "5",
           "Request Body Enabled": "true",
           "OAuth2 Access Token Refresh Strategy": "ON_TOKEN_EXPIRATION",
-          "HTTP URL": "https://api.water.noaa.gov/nwps/v1/gauges",
+          "HTTP URL": "https://api.water.noaa.gov/nwps/v1/gauges?bbox.xmin=-84.0&bbox.ymin=36.0&bbox.xmax=-74.0&bbox.ymax=43.5&srid=EPSG_4326",
           "Socket Idle Timeout": "5 mins",
           "Response Redirects Enabled": "True",
           "Accept": "application/json",
@@ -1550,8 +1899,8 @@
         "name": "Retry StageFlow after 30 sec",
         "penaltyDuration": "30 sec",
         "position": {
-          "x": -100,
-          "y": 120
+          "x": 250,
+          "y": 520
         },
         "properties": {
           "Reuse Mode": "fail",
@@ -1628,8 +1977,8 @@
         "name": "Retry StageFlow after 60 sec",
         "penaltyDuration": "60 sec",
         "position": {
-          "x": 80,
-          "y": 120
+          "x": 750,
+          "y": 520
         },
         "properties": {
           "Reuse Mode": "fail",
@@ -1706,8 +2055,8 @@
         "name": "Retry StageFlow after 2 mins",
         "penaltyDuration": "2 mins",
         "position": {
-          "x": 260,
-          "y": 120
+          "x": 1250,
+          "y": 520
         },
         "properties": {
           "Reuse Mode": "fail",
@@ -1784,8 +2133,8 @@
         "name": "Retry StageFlow after 5 mins",
         "penaltyDuration": "5 mins",
         "position": {
-          "x": 440,
-          "y": 120
+          "x": 1750,
+          "y": 520
         },
         "properties": {
           "Reuse Mode": "fail",
@@ -1863,12 +2212,13 @@
         "name": "Split Cached Regional Gauge Records",
         "penaltyDuration": "30 sec",
         "position": {
-          "x": -650,
-          "y": 40
+          "x": -750,
+          "y": 80
         },
         "properties": {
           "Record Reader": "c11b9a6c-dde0-4f1a-98ac-ef510c74a002",
-          "Records Per Split": "1"
+          "Records Per Split": "1",
+          "Record Writer": "c11b9a6c-dde0-4f1a-98ac-ef510c74a007"
         },
         "propertyDescriptors": {
           "Record Reader": {
@@ -1897,14 +2247,12 @@
         "yieldDuration": "1 sec"
       },
       {
-        "autoTerminatedRelationships": [
-          "set state"
-        ],
+        "autoTerminatedRelationships": [],
         "backoffMechanism": "PENALIZE_FLOWFILE",
         "bulletinLevel": "WARN",
         "bundle": {
           "group": "org.apache.nifi",
-          "artifact": "nifi-standard-nar",
+          "artifact": "nifi-update-attribute-nar",
           "version": "2.9.0"
         },
         "comments": "Uses only database-cache records; no national catalog dependency.",
@@ -1917,8 +2265,8 @@
         "name": "Create Cached StageFlow Request Attributes",
         "penaltyDuration": "30 sec",
         "position": {
-          "x": -380,
-          "y": 40
+          "x": -250,
+          "y": 80
         },
         "properties": {
           "nwps.gauge.id": "${gauge_id}",
@@ -1987,8 +2335,8 @@
         "name": "Record NWPS Request Failure SQL",
         "penaltyDuration": "30 sec",
         "position": {
-          "x": -80,
-          "y": 250
+          "x": 2250,
+          "y": 520
         },
         "properties": {
           "Script Body": "import java.nio.charset.StandardCharsets\ndef ff=session.get(); if(!ff)return\ndef id=ff.getAttribute('nwps.gauge.id')?:''; def status=ff.getAttribute('invokehttp.status.code')?:''; def q={v->v?\"'\"+v.toString().replace(\"'\",\"''\")+\"'\":'NULL'}; def err=ff.getAttribute('nwps.error')?:''; def timeout=(status=='' || err.toLowerCase().contains('timeout')) ? 1 : 0; def c4=status=='404'?1:0; def c429=status=='429'?1:0; def c5=status.startsWith('5')?1:0; def message=(err?:ff.getAttribute('invokehttp.status.message')?:'NWPS request failed').take(1000)\ndef emit={sql,table,kind-> def c=session.create(ff); c=session.write(c,{o->o.write(sql.getBytes(StandardCharsets.UTF_8))} as OutputStreamCallback); c=session.putAllAttributes(c,['sql.table':table,'sql.operation':'failure-health','nwps.sql.kind':kind,'mime.type':'text/plain']); session.transfer(c,REL_SUCCESS)}\nif(id) emit(\"UPDATE nwps_gauges SET last_stageflow_poll_at=UTC_TIMESTAMP(),last_http_status=${status.isInteger()?status:'NULL'},consecutive_failures=consecutive_failures+1 WHERE gauge_id=${q(id)};\",'nwps_gauges','gauge-health'); emit(\"INSERT INTO nwps_poll_runs (poll_type,started_at,completed_at,gauges_requested,gauges_failed,http_404_count,http_429_count,http_5xx_count,timeout_count,status,error_message) VALUES ('STAGEFLOW',UTC_TIMESTAMP(),UTC_TIMESTAMP(),1,1,${c4},${c429},${c5},${timeout},'FAILED',${q(message)});\",'nwps_poll_runs','poll-health'); session.remove(ff)",
@@ -2041,11 +2389,65 @@
         "name": "Record Catalog Failure SQL",
         "penaltyDuration": "30 sec",
         "position": {
-          "x": 500,
-          "y": -150
+          "x": -100,
+          "y": -220
         },
         "properties": {
           "Script Body": "import java.nio.charset.StandardCharsets\ndef ff=session.get(); if(!ff)return\ndef id=ff.getAttribute('nwps.gauge.id')?:''; def status=ff.getAttribute('invokehttp.status.code')?:''; def q={v->v?\"'\"+v.toString().replace(\"'\",\"''\")+\"'\":'NULL'}; def err=ff.getAttribute('nwps.error')?:''; def timeout=(status=='' || err.toLowerCase().contains('timeout')) ? 1 : 0; def c4=status=='404'?1:0; def c429=status=='429'?1:0; def c5=status.startsWith('5')?1:0; def message=(err?:ff.getAttribute('invokehttp.status.message')?:'NWPS request failed').take(1000)\ndef emit={sql,table,kind-> def c=session.create(ff); c=session.write(c,{o->o.write(sql.getBytes(StandardCharsets.UTF_8))} as OutputStreamCallback); c=session.putAllAttributes(c,['sql.table':table,'sql.operation':'failure-health','nwps.sql.kind':kind,'mime.type':'text/plain']); session.transfer(c,REL_SUCCESS)}\nemit(\"INSERT INTO nwps_poll_runs (poll_type,started_at,completed_at,gauges_requested,gauges_failed,http_404_count,http_429_count,http_5xx_count,timeout_count,status,error_message) VALUES ('CATALOG',UTC_TIMESTAMP(),UTC_TIMESTAMP(),1,1,${c4},${c429},${c5},${timeout},'FAILED',${q(message)});\",'nwps_poll_runs','poll-health'); session.remove(ff)",
+          "Failure Strategy": "rollback"
+        },
+        "propertyDescriptors": {
+          "Script Body": {
+            "displayName": "Script Body",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Script Body",
+            "sensitive": false
+          },
+          "Failure Strategy": {
+            "displayName": "Failure Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Failure Strategy",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.groovyx.ExecuteGroovyScript",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [
+          "failure"
+        ],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-groovyx-nar",
+          "version": "2.9.0"
+        },
+        "comments": "Extracts one cached gauge JSON record into FlowFile attributes before building the StageFlow request URL.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "c11b9a6c-dde0-4f1a-98ac-ef510c74a047",
+        "maxBackoffPeriod": "10 mins",
+        "name": "Extract Cached Gauge Request Attributes",
+        "penaltyDuration": "10 sec",
+        "position": {
+          "x": -500,
+          "y": 80
+        },
+        "properties": {
+          "Script Body": "import groovy.json.JsonSlurper\nimport java.nio.charset.StandardCharsets\nimport org.apache.nifi.processor.io.InputStreamCallback\n\ndef ff=session.get(); if(!ff)return\ntry {\n  String text=''\n  session.read(ff,{ input -> text=input.getText(StandardCharsets.UTF_8.name()) } as InputStreamCallback)\n  def row=new JsonSlurper().parseText(text)\n  if (!(row instanceof Map)) throw new IllegalStateException('Expected one cached gauge JSON object')\n  def id=row.gauge_id?.toString()?.trim()\n  if (!id) throw new IllegalStateException('Cached gauge record has no gauge_id')\n  def attrs=['gauge_id':id]\n  ['state_code','action_stage','minor_stage','moderate_stage','major_stage'].each { key ->\n    if (row[key] != null) attrs[key]=row[key].toString()\n  }\n  ff=session.putAllAttributes(ff,attrs)\n  session.transfer(ff,REL_SUCCESS)\n} catch(Exception e) {\n  log.error('Unable to extract cached gauge request attributes',e)\n  ff=session.putAttribute(ff,'nwps.error',e.message ?: e.class.name)\n  session.transfer(ff,REL_FAILURE)\n}",
           "Failure Strategy": "rollback"
         },
         "propertyDescriptors": {

@@ -6,6 +6,7 @@ safe_endpoint(function (): array {
 
     $sql = "SELECT
                 g.gauge_id,
+                g.state_code,
                 COALESCE(NULLIF(g.station_name, ''), NULLIF(g.gauge_name, ''), g.gauge_id) AS station_name,
                 g.gauge_name,
                 g.waterbody_name,
@@ -30,7 +31,7 @@ safe_endpoint(function (): array {
                 g.last_seen_at
             FROM nwps_gauges g
             LEFT JOIN nwps_stageflow_current c ON c.gauge_id = g.gauge_id
-            WHERE g.state_code = 'MD'
+            WHERE g.state_code IN ('PA','MD','VA','WV','DC','DE')
               AND g.active = 1
               AND g.active_flag = 1
             ORDER BY

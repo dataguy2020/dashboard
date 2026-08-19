@@ -19,3 +19,19 @@ Preserved DBCP `26b48cc8-14df-359c-b9a1-1c3a6b5e4fcb`; renamed only the related 
 ## Deployment connection
 
 After importing both definitions, connect database **NWPSGaugeCacheOutput** to river **NWPSGaugeCacheInput**, and river **NWPSRegionalDataOutput** to database **NWPSRegionalDataInput**. Cross-group connections cannot be represented inside separate process-group export files.
+
+## NiFi import compatibility
+
+Every versioned connection in both exported definitions now has an explicit `labelIndex: 0`. This avoids the NiFi 2.9.0 update/import failure caused when `VersionedConnection.getLabelIndex()` is null. It changes only connection-label placement metadata; it does not alter processors, relationships, schedules, SQL, or data flow.
+
+## Canvas layout
+
+The river process group has been rearranged into dedicated catalog, cached-gauge polling, database-output, retry, and terminal-failure lanes. All 18 connections now carry explicit bend points, including four separate return lanes from the staged retry processors to `GET Cached Gauge StageFlow`; this prevents NiFi from drawing overlapping paths as one connection. These are visual-layout changes only.
+
+## NiFi relationship validation repair
+
+The initial export omitted three required `success` connections. `Normalize Regional Gauge Catalog SQL`, `Record Catalog Failure SQL`, and `Record NWPS Request Failure SQL` now each send generated SQL FlowFiles to `NWPSRegionalDataOutput`. The `Create Cached StageFlow Request Attributes` connection now uses NiFi 2.9.0's actual `success` relationship, and it is no longer simultaneously auto-terminated. Its bundle metadata is explicitly `nifi-update-attribute-nar` 2.9.0.
+
+## Live NiFi validation repair
+
+Against the reported NiFi 2.9.0 validation errors, added controller service `NWPS Gauge Cache Split JSON Writer` (`...a007`, `JsonRecordSetWriter`) and configured it as `Split Cached Regional Gauge Records`' required `Record Writer`. `GET NWPS Regional Gauge Catalog` now executes on `ALL`, because it has an incoming connection; the upstream 12-hour `Schedule Regional Gauge Catalog` remains `PRIMARY`, preserving one catalog run cluster-wide.

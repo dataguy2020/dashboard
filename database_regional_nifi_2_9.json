@@ -2464,7 +2464,8 @@
           "name": "Select Active Regional NWPS Gauge Cache",
           "type": "PROCESSOR"
         },
-        "zIndex": 0
+        "zIndex": 0,
+        "labelIndex": 0
       }
     ],
     "controllerServices": [

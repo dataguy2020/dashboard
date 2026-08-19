@@ -217,6 +217,7 @@ function current_weather_alert_groups(PDO $pdo): array
             $row['regions'] = [];
             $row['source_urls'] = [];
             $row['record_count'] = 0;
+            $row['alert_ids'] = [];
             $groups[$groupKey] = $row;
         }
 
@@ -225,6 +226,7 @@ function current_weather_alert_groups(PDO $pdo): array
             $groups[$groupKey]['source_urls'][$sourceUrl] = $sourceUrl;
         }
         $groups[$groupKey]['record_count']++;
+        if ($id !== '') $groups[$groupKey]['alert_ids'][$id] = $id;
 
         // Prefer a useful value over CAP's literal "Unknown" when another
         // segment of the same alert provides one.
@@ -240,6 +242,7 @@ function current_weather_alert_groups(PDO $pdo): array
 
     $result = array_values(array_map(static function (array $group): array {
         $group['regions'] = array_values($group['regions']);
+        $group['alert_ids'] = array_values($group['alert_ids'] ?? []);
         natcasesort($group['regions']);
         $group['regions'] = array_values($group['regions']);
         $group['region_count'] = count($group['regions']);
