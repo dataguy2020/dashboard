@@ -81,3 +81,13 @@ The PDF report includes an executive impact analysis, an outage trend chart, a r
 ## Peak-impact calculation
 
 Peak impact is the maximum `customers_out` from the event snapshots’ county statewide summaries. If tied, the earliest captured snapshot is used. ZIP outages are matched to that county-peak timestamp (or, for retained history, the nearest ZIP-history observation) and displayed as local context only. ZIP totals are never added to the county statewide total.
+
+## Priority 3 configuration migration
+
+The remaining Event Capture and Reporting controls require the migration below before deploying the updated event API:
+
+```bash
+mysql -u dashboard -p dashboard < /var/www/html/dashboard/migrations/20260819_event_capture_priority3.sql
+```
+
+It adds optional event context (operational period, lead agency, geographic scope, tags, retention), persisted source selection for future snapshots, snapshot annotations, the event-closure checklist, comparison support, and archival metadata. Existing events retain their current all-source behavior until a source selection is saved.

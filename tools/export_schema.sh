@@ -110,7 +110,7 @@ schema_objects=(
     md_zip_boundary_metadata md_zip_code_shapes
     nwps_gauges nwps_poll_runs nwps_river_observations nwps_stageflow_current nwps_stageflow_history
     operations_events operations_event_snapshots operations_event_timeline
-    operations_event_comments operations_event_media
+    operations_event_comments operations_event_media operations_event_snapshot_annotations operations_event_checklist
     usa_state_gas_prices weather_alerts
     vw_md_road_closures_current vw_power_outages_zip_active vw_power_outages_zip_history_latest
 )
