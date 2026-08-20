@@ -44,3 +44,13 @@ aacounty/config.php
 
 !migrations/20260814_event_snapshot_historical.sql
 !migrations/20260814_event_context_and_timeline.sql
+
+
+####OTHERS####
+docs/updatedpolygons/NWSGeo.json
+docs/updatedpolygons/NWSGeo_regional_nifi_2_9.json
+docs/updatedpolygons/database.json
+docs/updatedpolygons/nws_alert_zones_indexes.txt
+docs/updatedpolygons/weather_alert_indexes.txt
+docs/updatedpolygons/weatheralerts.json
+docs/updatedpolygons/weatheralerts_regional_nifi_2_9.json
