@@ -1,4 +1,4 @@
-# NWS Weather-Alert Expansion: New Jersey and New York City
+# NWS Weather-Alert Expansion: New Jersey and New York
 
 ## Goal
 
@@ -8,74 +8,80 @@ Extend the existing official NWS weather-alert pipeline from:
 PA, MD, DE, VA, WV, DC
 ```
 
-to include:
+to include full statewide coverage for:
 
 ```text
-NJ (all New Jersey counties)
-NYC (New York City only: Bronx, Kings, New York/Manhattan, Queens, and Richmond/Staten Island)
+NJ — all of New Jersey
+NY — all of New York
 ```
 
-The intended final operational coverage is:
+The final operational coverage becomes:
 
 ```text
-PA, MD, DE, VA, WV, DC, NJ, NYC
+PA, MD, DE, VA, WV, DC, NJ, NY
 ```
 
-This document concerns official NWS active alerts, their CAP metadata, and authoritative NWS geometry. It does not create inferred alert polygons or use alert text to manufacture a coverage area.
+This is an official-NWS-alert expansion only. It preserves CAP alert metadata and authoritative NWS geometry; it does not create inferred alert coverage from free-text area descriptions.
 
-## Scope decision: New York City is not all of New York State
-
-The NWS active-alert endpoint can be queried with a state code. A request for `area=NY` returns active alerts for the entire state of New York, not only New York City.
-
-Therefore the flow must perform both steps:
-
-1. Poll `NJ` to ingest all New Jersey alerts.
-2. Poll `NY` so alerts affecting NYC can be discovered.
-3. Retain NY-source alerts only when their official geometry, official zone/UGC reference, or approved jurisdiction mapping intersects the NYC five-borough coverage area.
-
-Do **not** display an alert affecting Buffalo, Albany, Syracuse, or other non-NYC New York jurisdictions merely because it arrived from the `area=NY` request.
-
-## Coverage definition
+## Scope
 
 ### New Jersey
 
-Include every New Jersey county and any official NWS marine/forecast zone that overlaps New Jersey waters or the requested regional display boundary.
-
-State/UGC prefixes normally encountered:
+Include all valid active alerts returned by:
 
 ```text
-NJC  New Jersey county zone
-NJZ  New Jersey forecast/public zone
-ANZ  Relevant Atlantic and coastal/marine zone
+https://api.weather.gov/alerts/active?area=NJ
 ```
 
-Do not use an `ANZ` prefix alone as a blanket inclusion rule. Resolve an `ANZ` zone only when it is referenced by an alert that intersects the configured operational boundary.
+This includes county, forecast/public, and relevant referenced marine zones.
 
-### New York City
+### New York
 
-Include these five county-equivalent boroughs:
+Include all valid active alerts returned by:
 
-| Borough / county-equivalent | State | County FIPS | Common NWS county UGC |
-|---|---|---:|---|
-| Bronx | NY | 005 | `NYC005` |
-| Kings (Brooklyn) | NY | 047 | `NYC047` |
-| New York (Manhattan) | NY | 061 | `NYC061` |
-| Queens | NY | 081 | `NYC081` |
-| Richmond (Staten Island) | NY | 085 | `NYC085` |
+```text
+https://api.weather.gov/alerts/active?area=NY
+```
 
-Also include NWS forecast and marine zones only when their authoritative geometry intersects the five-borough boundary. This is important for coastal flood, marine, wind, heat, and other zone-based products that may not list a county UGC.
+This includes all of New York State: New York City, Long Island, Lower Hudson Valley, Capital Region, Central New York, Western New York, and other NY jurisdictions returned by NWS.
 
-### Explicit non-goals unless separately approved
+There is no NYC-only filter and no borough-boundary asset required for this statewide NY scope.
 
-The following are **not** included by this document:
+## Required marine coverage
 
-- the rest of New York State;
-- Long Island outside Queens;
-- Westchester, Rockland, Nassau, or Suffolk Counties;
-- Connecticut;
-- broad national/coastal marine coverage not intersecting the configured boundary.
+The expansion must include all **official active marine alerts** that apply to New Jersey or New York waters, not only land county/forecast-zone alerts.
 
-A future expansion can add an `NY_METRO` scope if those jurisdictions are desired.
+Treat a marine alert as in scope when either condition is true:
+
+1. It is returned by the official `area=NJ` or `area=NY` active-alert request and contains a marine `affectedZones` reference; or
+2. Its direct NWS geometry or resolved official marine-zone geometry intersects the configured NJ/NY marine display domain.
+
+At minimum, support these NWS marine-zone families when they are referenced by an active alert:
+
+```text
+ANZ###  Atlantic/coastal, harbor, sound, and nearshore marine zones
+LEZ###  Lake Erie marine zones
+LOZ###  Lake Ontario marine zones
+```
+
+`ANZ` is needed for New Jersey coastal waters, New York Harbor, Long Island Sound, and Atlantic coastal waters. `LEZ` and `LOZ` are needed because the statewide New York scope includes the Great Lakes shoreline.
+
+Do not require a county UGC for a marine alert. Marine products often provide their authoritative coverage through `affectedZones`/marine-zone URLs rather than county references.
+
+Do not ingest every national marine alert. The alert must be associated with the NJ/NY state response or have authoritative geometry overlap with the configured NJ/NY coverage domain.
+
+### Marine-zone cache requirements
+
+The NWS zone-cache branch must:
+
+- read each referenced `affectedZones` URL;
+- preserve the terminal marine zone ID and source URL;
+- retrieve the official NWS GeoJSON for that zone;
+- store valid `Polygon`, `MultiPolygon`, or `GeometryCollection` data in `nws_alert_zones`;
+- refresh only zones referenced by current/recent in-scope alerts or needed by the existing cache-refresh policy;
+- retain source type as `marine` where the NWS zone URL identifies it as such.
+
+The current URL-based resolver is essential here. The county/forecast UGC regular expression is not intended to validate marine IDs; marine IDs must flow through the official zone-URL path.
 
 ## Existing pipeline behavior to preserve
 
@@ -90,28 +96,15 @@ Keep these behaviors unchanged:
 2. Preserve NWS CAP IDs, revisions, cancellation messages, status, effective/end/expiration timestamps, `affectedZones`, UGC values, and direct geometry.
 3. Prefer direct NWS CAP warning geometry, then resolved authoritative geometry, then cached NWS zone/UGC geometry.
 4. Do not draw a polygon when no authoritative NWS geometry exists.
-5. Retain CAP cancellations long enough to suppress the prior version.
-6. Keep the current expiration and `last_seen_at` filtering; expired/cancelled alerts must not remain on the dashboard or wallboard.
-7. Continue polling every five minutes with bounded retry/backoff and observable failures.
+5. Retain CAP cancellations long enough to suppress older CAP revisions.
+6. Continue filtering expired alerts by their Eastern-Time end/expiration time and suppress stale records using `last_seen_at`.
+7. Poll every five minutes with bounded retry/backoff and observable failure routes.
 
 ## NiFi changes
 
-### 1. Add source state codes
+### 1. Add the two source-state records
 
-In the existing regional weather-alert processor group—currently generating one FlowFile per state—add two state records:
-
-```text
-NJ
-NY
-```
-
-The request pattern remains:
-
-```text
-https://api.weather.gov/alerts/active?area=${weather.state_code}
-```
-
-Expected state-code list after the change:
+In the existing regional weather-alert process group, add `NJ` and `NY` to the state-code generator/list. The final list must be:
 
 ```text
 MD
@@ -124,165 +117,202 @@ NJ
 NY
 ```
 
-Set and preserve these attributes on every state-specific FlowFile:
+For each generated FlowFile, set/preserve:
 
 ```text
-weather.state_code      NJ or NY
-weather.coverage_scope  NJ_ALL or NYC_ONLY
-weather.source_url      full NWS request URL
+weather.state_code  MD, DE, DC, VA, PA, WV, NJ, or NY
+weather.source_url  https://api.weather.gov/alerts/active?area=${weather.state_code}
 ```
 
-Suggested source records:
+The request pattern remains:
 
-| `weather.state_code` | `weather.coverage_scope` | Meaning |
+```text
+https://api.weather.gov/alerts/active?area=${weather.state_code}
+```
+
+`weather.state_code`/`source_area` is provenance: it records which state request returned the alert. It is not a claim that the alert covers the entire state.
+
+### 2. Normalize and upsert every valid NJ/NY result
+
+After the normalizer validates a response, allow valid records from the two new source areas through the existing `weather_alerts` upsert path.
+
+Update any validation/allow-list expression that currently accepts only:
+
+```text
+MD|DE|DC|VA|PA|WV
+```
+
+to accept:
+
+```text
+MD|DE|DC|VA|PA|WV|NJ|NY
+```
+
+Do not filter on `areaDesc`. The NWS `area` request parameter selects the state response; `areaDesc` is display context only.
+
+If the same CAP alert is returned from more than one state query, keep the existing CAP ID/revision deduplication behavior. Do not write duplicate records solely because a multi-state alert was retrieved through both requests.
+
+### 3. Preserve geometry and zone references
+
+For every NJ/NY record, retain at least:
+
+| NWS field | Dashboard/database field | Purpose |
 |---|---|---|
-| `NJ` | `NJ_ALL` | Keep all valid NJ coverage. |
-| `NY` | `NYC_ONLY` | Keep only official coverage intersecting the NYC boundary. |
+| `id` | `alert_id` | Stable CAP ID and revision tracking |
+| `geometry` | `geometry_geojson` | Direct official warning polygon |
+| `affectedZones` | `affected_zones_json` | Authoritative zone-geometry fallback |
+| `geocode.UGC` | `geocode_json` | County/forecast-zone fallback |
+| `event`, `severity`, `certainty`, `urgency` | existing fields | Alert styling and operator context |
+| `effective`, `onset`, `expires`, `ends`, `sent` | existing fields | Active/expired status and reporting |
+| `areaDesc`, `headline`, `description`, `instruction` | existing fields | Full official alert text and jurisdictions |
 
-### 2. Apply the scope filter after normalization, before database upsert
-
-Do not filter on the free-text `areaDesc` string. It is for display only and may use non-standard names or combine multiple areas.
-
-Implement this priority order:
-
-1. If the CAP alert has direct polygon/multipolygon geometry, retain it when it intersects the scope boundary.
-2. Otherwise, if `affectedZones` provides official NWS zone URLs, retain it when any resolved zone geometry intersects the scope boundary.
-3. Otherwise, if `geocode.UGC` includes an approved UGC in the scope crosswalk, retain it.
-4. If none of these authoritative methods establishes overlap, route the record to a visible `scope-unresolved` path. Do not silently treat it as NYC coverage.
-
-For `NJ_ALL`, a standard `area=NJ` response can be retained, but geometry/UGC should still be preserved for map resolution.
-
-For `NYC_ONLY`, the filter is mandatory. It prevents statewide NY over-collection from appearing in the dashboard.
-
-### 3. Add an authoritative NYC coverage reference
-
-Store or provide a reviewed GeoJSON boundary representing the union of the five NYC boroughs. Recommended project asset name:
-
-```text
-assets/data/nyc-five-boroughs.geojson
-```
-
-Requirements:
-
-- WGS84 / EPSG:4326 coordinates;
-- valid `Polygon` or `MultiPolygon` GeoJSON;
-- properties identifying borough, county-equivalent name, state, and county FIPS;
-- a documented source and retrieval date;
-- no simplification that materially changes shoreline/coastal intersections.
-
-Also maintain a machine-readable crosswalk, for example:
-
-```text
-config/alert_scope_crosswalk.json
-```
-
-Example logical content:
-
-```json
-{
-  "NYC_ONLY": {
-    "state_codes": ["NY"],
-    "county_ugc": ["NYC005", "NYC047", "NYC061", "NYC081", "NYC085"],
-    "boundary_file": "assets/data/nyc-five-boroughs.geojson"
-  },
-  "NJ_ALL": {
-    "state_codes": ["NJ"]
-  }
-}
-```
-
-Do not hard-code the five NYC UGC values independently in several NiFi processors, scripts, and PHP endpoints. The crosswalk must be the maintained source of truth.
+Store valid UTF-8 JSON. Do not replace a direct warning polygon with a generic zone polygon.
 
 ### 4. Extend NWS zone-cache discovery
 
-The zone-cache branch should continue to fetch GeoJSON only for zone URLs/UGCs actually referenced by an in-scope alert.
+The zone-cache branch must retrieve authoritative GeoJSON only for zone URLs/UGCs referenced by an alert. It must not preload all national zones.
 
-New valid UGC patterns include:
+New UGC families expected from NJ and NY include:
 
 ```text
-NJC[0-9]{3}
-NJZ[0-9]{3}
-NYC[0-9]{3}
-NYZ[0-9]{3}
-ANZ[0-9]{3}
+NJC###  New Jersey county zone
+NJZ###  New Jersey forecast/public zone
+NYC###  New York county zone
+NYZ###  New York forecast/public zone
+ANZ###  Atlantic/coastal/harbor/sound marine zone (URL-driven)
+LEZ###  Lake Erie marine zone (URL-driven)
+LOZ###  Lake Ontario marine zone (URL-driven)
 ```
 
-Do not restrict the generic UGC validator to the old six-state prefixes. Keep the existing general validation pattern:
+The current generic UGC validation pattern already supports the new county/forecast identifiers:
 
 ```text
 ^[A-Z]{2}[CZ][0-9]{3}$
 ```
 
-That pattern already accepts `NJC`, `NJZ`, `NYC`, and `NYZ`. Marine zones remain a separate `ANZ###` case obtained from official affected-zone URLs.
+Keep it generic; do not hard-code only the former six-state prefixes. Continue resolving `ANZ`, `LEZ`, and `LOZ` marine zones from their official `affectedZones` URLs and cache every referenced NJ/NY marine zone that is active or covered by the cache-refresh policy.
 
-### 5. Preserve source attribution
+### 5. Failure handling
 
-For every expanded alert, keep:
+Keep the two new state requests independent:
 
-- `source_area` (`NJ` or `NY` request source);
-- `weather.coverage_scope` during processing;
-- NWS alert ID/revision;
-- direct geometry and/or source zone URLs;
-- retrieval timestamp and `last_seen_at`.
-
-`source_area = NY` does not mean “the alert covers all of New York.” The configured scope and official geometry/zone references decide whether it is shown.
-
-## Database considerations
-
-No new alert table is required if the existing `weather_alerts` and `nws_alert_zones` structures already preserve the required CAP fields.
-
-Recommended optional fields if they do not already exist:
-
-```sql
-ALTER TABLE weather_alerts
-  ADD COLUMN coverage_scope VARCHAR(32) NULL,
-  ADD INDEX idx_weather_alerts_scope_seen (coverage_scope, last_seen_at);
+```text
+Generate state codes
+  → Set weather.state_code
+  → InvokeHTTP: NWS active alerts by state
+  → Normalize official CAP alert records
+  → Upsert weather_alerts
+  → Extract affectedZones + UGC references
+  → De-duplicate zone IDs/URLs
+  → InvokeHTTP: NWS zone GeoJSON
+  → Upsert nws_alert_zones
 ```
 
-Only add this field if the current upsert and history policy can preserve it safely. It is operational provenance, not a replacement for NWS geometry.
+A failure for `NY` must not block or erase valid alerts from NJ or the existing states. Route HTTP 429/5xx, invalid JSON, and unrecoverable errors to an observable failure path; never overwrite last-known-good alert/zone data with an error response.
 
-If a single official alert is fetched through multiple state requests, deduplicate by the existing CAP ID/revision strategy. Do not create one row per source-state fetch.
+## County boundary coverage for maps and reports
+
+### Current status
+
+The existing `assets/data/mid-atlantic-counties.geojson` contains these county boundary sets:
+
+```text
+DE  3
+MD  24
+PA  67
+VA  133
+WV  55
+```
+
+Washington, DC is supplied separately in `assets/data/washington-dc-boundary.geojson`.
+
+It does **not** currently contain New Jersey or New York county boundaries. Therefore alert geometry can be ingested and displayed once the NiFi work is complete, but NJ/NY county outlines will be absent from regional base maps and event-report maps until the boundary data is added.
+
+### Required county additions
+
+Add authoritative county-equivalent polygons for:
+
+```text
+NJ  21 counties
+NY  62 county-equivalents, including the five NYC boroughs
+```
+
+Use an authoritative boundary source (recommended: U.S. Census Bureau TIGER/Line county-equivalent data), normalize to WGS84 / EPSG:4326 GeoJSON, and retain at least:
+
+```text
+STATE      numeric state FIPS string, e.g. 34 or 36
+STATEFP    numeric state FIPS string
+COUNTYFP   county FIPS string
+BASENAME   county-equivalent display name
+NAME       source name
+```
+
+Merge the new NJ and NY features into:
+
+```text
+assets/data/mid-atlantic-counties.geojson
+```
+
+Expected feature count after a correct merge:
+
+```text
+282 existing county features + 21 NJ + 62 NY = 365 features
+```
+
+Keep `washington-dc-boundary.geojson` separate unless the existing report/map code is deliberately refactored to use a single DC-inclusive boundary source.
+
+### County-boundary acceptance checks
+
+- [ ] The merged county GeoJSON has 365 features.
+- [ ] State FIPS `34` has 21 features (NJ).
+- [ ] State FIPS `36` has 62 features (NY).
+- [ ] NYC county-equivalents are present: Bronx, Kings, New York, Queens, and Richmond.
+- [ ] Existing DE/MD/PA/VA/WV features remain unchanged.
+- [ ] Map/report bounds are expanded so NY is not clipped; existing Maryland-focused report maps must not keep fixed geographic bounds.
+- [ ] Alert polygons remain authoritative NWS geometry; county lines are only a visual reference layer.
 
 ## Dashboard and wallboard changes
 
 ### Dashboard
 
-The existing alert map endpoint is geographically agnostic: once in-scope NJ/NYC alerts and zone geometry are stored, it can render them without a separate New Jersey map branch.
+`api/alert_map.php` is already geographically agnostic. Once NJ and NY alerts/authoritative zones are stored, it can render their geometry without a dedicated map branch.
 
-Update user-facing regional wording where it is a fixed six-state list. Use:
+Update any hard-coded six-state wording to:
 
 ```text
-PA, MD, DE, VA, WV, DC, NJ, and NYC
+PA, MD, DE, VA, WV, DC, NJ, and NY
 ```
 
-For clarity, prefer this wording in detailed pages:
+Recommended expanded wording:
 
 ```text
-Active official NWS weather alerts for PA, MD, DE, VA, WV, DC, all of NJ, and the five NYC boroughs.
+Active official NWS weather alerts for PA, MD, DE, VA, WV, DC, NJ, and NY.
 ```
 
 ### Wallboard
 
-The wallboard already displays every active alert and its `area_desc` jurisdiction list. After the ingestion change, it will show valid NJ and NYC alerts automatically.
+The wallboard already lists every active alert with its full NWS `area_desc` jurisdiction list. Valid NJ and NY alerts will appear after the NiFi ingestion expansion.
 
-Do not change the wallboard to describe the whole of New York State. Its subtitle should be updated only after the scope filter has passed validation, for example:
+Update the wallboard subtitle after validation passes:
 
 ```text
-Current regional conditions for PA, MD, DE, VA, WV, DC, NJ, and NYC
+Current regional conditions for PA, MD, DE, VA, WV, DC, NJ, and NY
 ```
+
+Because this is now statewide NY coverage, do not describe it as NYC-only.
 
 ## Deployment sequence
 
-1. Export/back up the current NiFi weather-alert process group.
-2. Obtain and validate `nyc-five-boroughs.geojson` and the UGC crosswalk.
-3. Add the `NJ` and `NY` source-state FlowFiles, with the scope attributes above.
-4. Add/test the post-normalization scope filter for `NYC_ONLY`.
-5. Expand the zone-cache branch and confirm it fetches only referenced, in-scope NJ/NYC zones.
-6. Keep new processors stopped until all controller services and relationships validate.
-7. Start the new state requests and inspect provenance, scope-rejected, and failure queues.
-8. After one or more five-minute cycles, run the SQL checks below.
-9. Verify dashboard text cards, alert map geometry, full alert modal, event captures, reports, and the wallboard.
-10. Update visible regional wording only after validation passes.
+1. Export/back up the currently running regional weather-alert NiFi process group.
+2. Add `NJ` and `NY` to the source state-code generator/list.
+3. Update any state-code validation/route expressions to accept both values.
+4. Confirm the normalizer preserves direct geometry, `affectedZones`, and UGC values for NJ/NY records.
+5. Confirm the zone-cache discovery accepts `NJC`, `NJZ`, `NYC`, and `NYZ` UGCs plus referenced marine zone URLs.
+6. Keep the new/changed processors stopped until their controller services and relationships validate.
+7. Start the two state requests and inspect success, empty-response, retry, and failure queues.
+8. Wait for at least one successful five-minute poll cycle.
+9. Run the validation SQL below.
+10. Verify Weather & Alerts, Maps, event snapshots, reports, and the wallboard before changing visible regional wording.
 
 ## Validation SQL
 
@@ -302,94 +332,88 @@ GROUP BY source_area
 ORDER BY source_area;
 ```
 
-Expected: both `NJ` and `NY` have recent records whenever NWS has active alert responses; an empty result may be legitimate if there are no active alerts and the flow has no successful empty-run tracking. Check the NiFi source-run/failure status in that case.
+Expected: both `NJ` and `NY` receive recent records when NWS returns active alerts. An empty result can be legitimate when no alerts are active; confirm successful-empty responses in NiFi rather than assuming the flow failed.
 
-### 2. Review active NJ alerts
-
-```sql
-SET @now_et = CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', 'America/New_York');
-
-SELECT alert_id, event, severity, area_desc, ends, expires, last_seen_at
-FROM weather_alerts
-WHERE source_area = 'NJ'
-  AND last_seen_at >= UTC_TIMESTAMP() - INTERVAL 20 MINUTE
-  AND COALESCE(ends, expires) > @now_et
-ORDER BY COALESCE(ends, expires), event;
-```
-
-Expected: alerts genuinely applicable to New Jersey, with future end/expiration times.
-
-### 3. Review active NYC-only alerts
-
-If `coverage_scope` was added:
+### 2. List current NJ/NY alerts
 
 ```sql
 SET @now_et = CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', 'America/New_York');
 
-SELECT alert_id, event, severity, area_desc, ends, expires, last_seen_at
+SELECT
+  source_area,
+  alert_id,
+  event,
+  severity,
+  area_desc,
+  ends,
+  expires,
+  last_seen_at
 FROM weather_alerts
-WHERE source_area = 'NY'
-  AND coverage_scope = 'NYC_ONLY'
+WHERE source_area IN ('NJ', 'NY')
   AND last_seen_at >= UTC_TIMESTAMP() - INTERVAL 20 MINUTE
   AND COALESCE(ends, expires) > @now_et
-ORDER BY COALESCE(ends, expires), event;
+ORDER BY source_area, COALESCE(ends, expires), event;
 ```
 
-Expected: five-borough or intersecting marine/forecast-zone coverage only. A record exclusively describing an upstate New York area is a scope-filter defect.
+Expected: all current official NJ and NY alerts, with future end/expiration times. Review the NWS source product when a timestamp is uncertain; do not use browser-local time as the authoritative test.
 
-### 4. Find potentially out-of-scope NY records
-
-This query is a review aid, not a substitute for geometry intersection:
+### 3. Verify direct and fallback geometry coverage
 
 ```sql
-SELECT alert_id, event, area_desc, affected_zones_json, geocode_json, last_seen_at
+SET @now_et = CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', 'America/New_York');
+
+SELECT
+  source_area,
+  COUNT(*) AS active_alerts,
+  SUM(geometry_geojson IS NOT NULL AND JSON_VALID(geometry_geojson)) AS direct_geometry,
+  SUM(resolved_geometry_geojson IS NOT NULL AND JSON_VALID(resolved_geometry_geojson)) AS resolved_geometry,
+  SUM(affected_zones_json IS NOT NULL AND JSON_LENGTH(affected_zones_json) > 0) AS zone_references,
+  SUM(geocode_json IS NOT NULL AND JSON_LENGTH(geocode_json) > 0) AS ugc_references
 FROM weather_alerts
-WHERE source_area = 'NY'
+WHERE source_area IN ('NJ', 'NY')
   AND last_seen_at >= UTC_TIMESTAMP() - INTERVAL 20 MINUTE
-ORDER BY last_seen_at DESC, event;
+  AND COALESCE(ends, expires) > @now_et
+GROUP BY source_area;
 ```
 
-Review any row that does not include an NYC UGC/zone or an intersection with `nyc-five-boroughs.geojson`. Do not use a negative text search to make the final retention decision.
-
-### 5. Confirm cache geometry is available for the new zone families
+### 4. Confirm new zone families are cached
 
 ```sql
 SELECT
   LEFT(zone_id, 3) AS zone_prefix,
   COUNT(*) AS cached_zones,
-  SUM(geometry_geojson IS NOT NULL AND JSON_VALID(geometry_geojson)) AS valid_geometries,
-  MAX(updated_at) AS latest_update
+  SUM(geometry_geojson IS NOT NULL AND JSON_VALID(geometry_geojson)) AS valid_geometries
 FROM nws_alert_zones
-WHERE zone_id REGEXP '^(NJC|NJZ|NYC|NYZ|ANZ)[0-9]{3}$'
+WHERE zone_id REGEXP '^(NJC|NJZ|NYC|NYZ|ANZ|LEZ|LOZ)[0-9]{3}$'
 GROUP BY LEFT(zone_id, 3)
 ORDER BY zone_prefix;
 ```
 
-If the zone table does not have `updated_at`, substitute its actual load/update timestamp column.
+If an alert contains an NJ/NY zone reference but it is absent from this result, inspect the zone-cache flow’s miss/failure path.
 
 ## Acceptance criteria
 
-The expansion is complete only when all conditions are met:
+The expansion is complete only when all are true:
 
-- [ ] The weather flow polls `NJ` and `NY` every five minutes and records success/failure separately.
-- [ ] All valid New Jersey alerts can reach the dashboard.
-- [ ] Only NYC five-borough/intersecting official coverage from the NY source reaches the dashboard.
-- [ ] NY alerts outside the approved NYC scope do not appear merely because `area=NY` was queried.
-- [ ] NWS direct geometry is preferred whenever available.
-- [ ] Referenced NJ/NYC county, forecast, and relevant marine zone geometry resolves through `nws_alert_zones` when direct geometry is unavailable.
-- [ ] Active/cancelled/expired CAP revisions behave correctly in text cards, maps, reports, event snapshots, and the wallboard.
-- [ ] The full-alert modal shows the official text and jurisdiction list for NJ/NYC alerts.
-- [ ] Dashboard/wallboard wording accurately says `NJ and NYC`, not all of New York State.
-- [ ] A state-request or zone-cache failure does not erase last-known-good records from other jurisdictions.
+- [ ] The weather flow polls `NJ` and `NY` every five minutes.
+- [ ] All valid active New Jersey alerts can reach the dashboard.
+- [ ] All valid active New York alerts can reach the dashboard.
+- [ ] NJ/NY direct NWS geometry displays when supplied.
+- [ ] Referenced NJ/NY county, forecast, and marine zone geometry—including `ANZ`, `LEZ`, and `LOZ` when applicable—resolves through `nws_alert_zones` when direct geometry is unavailable.
+- [ ] Active NJ/NY marine alerts appear in the text list and map only with official direct or zone geometry; no synthetic marine boundary is drawn.
+- [ ] Alerts outside the old six-state coverage are not dropped by a stale state-code allow-list.
+- [ ] Multi-state alerts are not duplicated because they were fetched through multiple state requests.
+- [ ] Current, expired, cancelled, and superseded CAP revisions behave correctly in text cards, maps, reports, event snapshots, and the wallboard.
+- [ ] The full-alert modal presents the official text and jurisdiction list for NJ/NY alerts.
+- [ ] User-facing regional wording accurately includes `NJ` and `NY`.
+- [ ] A one-state NWS API or zone-cache failure does not disrupt data from other states.
 
-## Required files before implementation
+## What is needed before implementation
 
-Provide or create these assets before changing the NY scope filter:
+1. Export of the currently running regional NWS weather-alert NiFi process group as JSON (the flow that currently polls MD/DE/DC/VA/PA/WV and writes `weather_alerts`).
+2. Confirmation that the desired scope is exactly **all NJ and all NY**, including all official active associated Atlantic/coastal, harbor/sound, Lake Erie, and Lake Ontario marine alerts.
 
-1. `assets/data/nyc-five-boroughs.geojson` — reviewed five-borough boundary, EPSG:4326.
-2. `config/alert_scope_crosswalk.json` — NYC UGC identifiers and scope definition.
-3. A short source note recording the origin, license/terms, retrieval date, and validation method for the boundary file.
-4. Export of the existing NiFi regional weather-alert process group before modification.
+No NYC borough boundary, NYC-only crosswalk, NWS API key, or database credential is needed for this statewide expansion.
 
 ## References
 

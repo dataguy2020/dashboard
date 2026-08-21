@@ -1,0 +1,2848 @@
+{
+  "externalControllerServices": {},
+  "flow": {
+    "createdTimestamp": 1781399487474,
+    "description": "Active NWS weather alerts for MD, DE, DC, VA, PA, and WV. Direct NWS geometry and referenced zone/UGC metadata are preserved for authoritative map polygons.",
+    "identifier": "weatherAlerts",
+    "lastModifiedTimestamp": 1781399487474,
+    "name": "weatherAlerts-Regional-MD-DE-DC-VA-PA-WV-NJ-NY",
+    "versionCount": 0
+  },
+  "flowContents": {
+    "comments": "Official NWS active-alert ingestion for MD, DE, DC, VA, PA, WV, NJ, and NY. Each state request preserves CAP geometry and zone references for authoritative map rendering.",
+    "componentType": "PROCESS_GROUP",
+    "connections": [
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "Extracts complex GeoJSON/array/object values as JSON strings for database storage.",
+          "groupId": "flow-contents-group",
+          "id": "3c576e02-d861-4af2-bccb-dc56156aa235",
+          "name": "EvaluateJsonPath - Alert Geometry JSON",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "1101ea0f-f226-38c0-95ac-9fc27d474277",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "Extract complex alert geometry JSON",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "matched"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "ff2c3f36-73f6-3d26-a73c-e91a4d0fb749",
+          "name": "EvaluateJsonPath",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 23
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "ff2c3f36-73f6-3d26-a73c-e91a4d0fb749",
+          "name": "EvaluateJsonPath",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "1689c76e-3963-3c7b-89b5-fe3a84e92ad9",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "split"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "83534a4d-5e52-39cd-9e70-91d6a269a359",
+          "name": "SplitJson",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 5
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "groupId": "flow-contents-group",
+          "id": "d6778b6e-0e24-33ff-8489-92eb376129fa",
+          "name": "WXAlertsInput",
+          "type": "OUTPUT_PORT"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "200d2c2f-2c91-3da1-b7a0-8bc07d4f58df",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "Builds an idempotent upsert for each alert returned by the Maryland-wide NWS request.",
+          "groupId": "flow-contents-group",
+          "id": "99e5cb00-d643-320d-815f-6625d76a9eea",
+          "name": "ReplaceText",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 36
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "675bfe10-1135-3ac7-b9f2-1e519c66c5c6",
+          "name": "Funnel",
+          "type": "FUNNEL"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "6389d9d9-89bf-368e-b6bb-2cd3061f1016",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "failure"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "ff2c3f36-73f6-3d26-a73c-e91a4d0fb749",
+          "name": "EvaluateJsonPath",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 10
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [
+          {
+            "x": 24.0,
+            "y": -696.0
+          }
+        ],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "Retrieves every currently active NWS alert whose area is Maryland. One statewide request replaces the former Anne Arundel County-only zone request.",
+          "groupId": "flow-contents-group",
+          "id": "b8ba741c-019e-1000-2812-2aadd013f997",
+          "name": "InvokeHTTP - Maryland Statewide Alerts",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "6ac6f524-8654-357b-be4f-0394db6f921e",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "retry"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "788f48bd-b3bf-3b4d-a8ec-2ef2d41ce2ba",
+          "name": "RetryFlowFile",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 26
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "Retrieves every currently active NWS alert whose area is Maryland. One statewide request replaces the former Anne Arundel County-only zone request.",
+          "groupId": "flow-contents-group",
+          "id": "b8ba741c-019e-1000-2812-2aadd013f997",
+          "name": "InvokeHTTP - Maryland Statewide Alerts",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "9220834d-4ada-36c4-bac9-8ee03ac9641c",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "Triggers one Maryland-wide active-alert poll every five minutes.",
+          "groupId": "flow-contents-group",
+          "id": "36f45a23-5559-34c0-83c2-24006a518264",
+          "name": "GenerateFlowFile",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 21
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "c39f68cf-019e-1000-53ae-94000c473e16",
+          "name": "LogMessage",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "9527139c-fb53-3cc1-b732-b8e363760b97",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "Failure"
+        ],
+        "source": {
+          "comments": "Retrieves every currently active NWS alert whose area is Maryland. One statewide request replaces the former Anne Arundel County-only zone request.",
+          "groupId": "flow-contents-group",
+          "id": "b8ba741c-019e-1000-2812-2aadd013f997",
+          "name": "InvokeHTTP - Maryland Statewide Alerts",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 28
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "b9301a92-8e1e-3668-bec6-2c3888aaead3",
+          "name": "LogAttribute",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "b725e926-c78e-3b4e-a3e9-fd2cb0ba82cc",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "failure"
+        ],
+        "source": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "ff2c3f36-73f6-3d26-a73c-e91a4d0fb749",
+          "name": "EvaluateJsonPath",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 12
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "788f48bd-b3bf-3b4d-a8ec-2ef2d41ce2ba",
+          "name": "RetryFlowFile",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "df5b31a9-6916-3826-ad07-0406ff7c2d9a",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "Retry"
+        ],
+        "source": {
+          "comments": "Retrieves every currently active NWS alert whose area is Maryland. One statewide request replaces the former Anne Arundel County-only zone request.",
+          "groupId": "flow-contents-group",
+          "id": "b8ba741c-019e-1000-2812-2aadd013f997",
+          "name": "InvokeHTTP - Maryland Statewide Alerts",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 25
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "279f58c5-1647-3758-b878-67ceb9f3bf01",
+          "name": "LogMessage",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "e20833ae-2acb-3ff4-986a-ad1827ff399e",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "No Retry"
+        ],
+        "source": {
+          "comments": "Retrieves every currently active NWS alert whose area is Maryland. One statewide request replaces the former Anne Arundel County-only zone request.",
+          "groupId": "flow-contents-group",
+          "id": "b8ba741c-019e-1000-2812-2aadd013f997",
+          "name": "InvokeHTTP - Maryland Statewide Alerts",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 27
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "83534a4d-5e52-39cd-9e70-91d6a269a359",
+          "name": "SplitJson",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "ec452772-a363-3d53-9870-6ccbb91f2f0b",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "Response"
+        ],
+        "source": {
+          "comments": "Retrieves every currently active NWS alert whose area is Maryland. One statewide request replaces the former Anne Arundel County-only zone request.",
+          "groupId": "flow-contents-group",
+          "id": "b8ba741c-019e-1000-2812-2aadd013f997",
+          "name": "InvokeHTTP - Maryland Statewide Alerts",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 14
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "Builds an idempotent upsert for each alert returned by the Maryland-wide NWS request.",
+          "groupId": "flow-contents-group",
+          "id": "99e5cb00-d643-320d-815f-6625d76a9eea",
+          "name": "ReplaceText",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "61d1d4e2-7975-458c-94ba-e03bd35b9a66",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "matched"
+        ],
+        "source": {
+          "comments": "Extracts complex GeoJSON/array/object values as JSON strings for database storage.",
+          "groupId": "flow-contents-group",
+          "id": "3c576e02-d861-4af2-bccb-dc56156aa235",
+          "name": "EvaluateJsonPath - Alert Geometry JSON",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 37
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "",
+          "groupId": "flow-contents-group",
+          "id": "b9301a92-8e1e-3668-bec6-2c3888aaead3",
+          "name": "LogAttribute",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "44eb8d96-1a14-4227-9251-6b6d36055fed",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "Geometry JSON extraction failure",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "failure"
+        ],
+        "source": {
+          "comments": "Extracts complex GeoJSON/array/object values as JSON strings for database storage.",
+          "groupId": "flow-contents-group",
+          "id": "3c576e02-d861-4af2-bccb-dc56156aa235",
+          "name": "EvaluateJsonPath - Alert Geometry JSON",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 38
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "Retrieves active NWS alerts for the state code supplied by the generating FlowFile.",
+          "groupId": "flow-contents-group",
+          "id": "b8ba741c-019e-1000-2812-2aadd013f997",
+          "name": "InvokeHTTP - Regional State Alerts",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "0a9698a1-974b-41f8-83d7-c07fa455b4ce",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "Triggers the DE active-alert poll every five minutes.",
+          "groupId": "flow-contents-group",
+          "id": "c96cd731-3a15-436e-9834-33564de66d39",
+          "name": "GenerateFlowFile - DE Alerts",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 201
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "Retrieves active NWS alerts for the state code supplied by the generating FlowFile.",
+          "groupId": "flow-contents-group",
+          "id": "b8ba741c-019e-1000-2812-2aadd013f997",
+          "name": "InvokeHTTP - Regional State Alerts",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "82e2c60a-d8ec-401f-886a-2009b84c8a2b",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "Triggers the DC active-alert poll every five minutes.",
+          "groupId": "flow-contents-group",
+          "id": "4b9e0003-17b3-4c9a-8c99-2c5b485115f3",
+          "name": "GenerateFlowFile - DC Alerts",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 202
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "Retrieves active NWS alerts for the state code supplied by the generating FlowFile.",
+          "groupId": "flow-contents-group",
+          "id": "b8ba741c-019e-1000-2812-2aadd013f997",
+          "name": "InvokeHTTP - Regional State Alerts",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "a7708e03-ece9-48f1-9022-95b0f3fb7637",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "Triggers the VA active-alert poll every five minutes.",
+          "groupId": "flow-contents-group",
+          "id": "fe717cbd-feda-40f0-9f23-2c934622d1fa",
+          "name": "GenerateFlowFile - VA Alerts",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 203
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "Retrieves active NWS alerts for the state code supplied by the generating FlowFile.",
+          "groupId": "flow-contents-group",
+          "id": "b8ba741c-019e-1000-2812-2aadd013f997",
+          "name": "InvokeHTTP - Regional State Alerts",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "19b7541f-c9be-4668-b720-9ea8abfc38bf",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "Triggers the PA active-alert poll every five minutes.",
+          "groupId": "flow-contents-group",
+          "id": "7ae513b2-2ffa-4715-b48e-ca2580d65bf1",
+          "name": "GenerateFlowFile - PA Alerts",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 204
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "Retrieves active NWS alerts for the state code supplied by the generating FlowFile.",
+          "groupId": "flow-contents-group",
+          "id": "b8ba741c-019e-1000-2812-2aadd013f997",
+          "name": "InvokeHTTP - Regional State Alerts",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "04fd240e-f067-4244-a278-187c8e79a444",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "Triggers the WV active-alert poll every five minutes.",
+          "groupId": "flow-contents-group",
+          "id": "8eae4958-8613-48d6-9f06-5c756a4f1ec4",
+          "name": "GenerateFlowFile - WV Alerts",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 205
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "Retrieves active NWS alerts for the state code supplied by the generating FlowFile.",
+          "groupId": "flow-contents-group",
+          "id": "b8ba741c-019e-1000-2812-2aadd013f997",
+          "name": "InvokeHTTP - Regional State Alerts",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "3338b14b-9b45-41dd-b863-2392af04fc99",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "Triggers the DE active-alert poll every five minutes.",
+          "groupId": "flow-contents-group",
+          "id": "75ed50d1-f9b5-42f2-abf0-c74184bbc49e",
+          "name": "GenerateFlowFile - NJ Alerts",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 206
+      },
+      {
+        "backPressureDataSizeThreshold": "1 GB",
+        "backPressureObjectThreshold": 10000,
+        "bends": [],
+        "componentType": "CONNECTION",
+        "destination": {
+          "comments": "Retrieves active NWS alerts for the state code supplied by the generating FlowFile.",
+          "groupId": "flow-contents-group",
+          "id": "b8ba741c-019e-1000-2812-2aadd013f997",
+          "name": "InvokeHTTP - Regional State Alerts",
+          "type": "PROCESSOR"
+        },
+        "flowFileExpiration": "0 sec",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "38777728-ff69-4cf0-8c8d-e5b078f1ec9b",
+        "labelIndex": 0,
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "name": "",
+        "partitioningAttribute": "",
+        "prioritizers": [],
+        "selectedRelationships": [
+          "success"
+        ],
+        "source": {
+          "comments": "Triggers the DE active-alert poll every five minutes.",
+          "groupId": "flow-contents-group",
+          "id": "276e45f8-5f70-4932-aca9-437230c1b5ff",
+          "name": "GenerateFlowFile - NY Alerts",
+          "type": "PROCESSOR"
+        },
+        "zIndex": 207
+      }
+    ],
+    "controllerServices": [
+      {
+        "bulletinLevel": "DEBUG",
+        "bundle": {
+          "artifact": "nifi-dbcp-service-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "",
+        "componentType": "CONTROLLER_SERVICE",
+        "controllerServiceApis": [
+          {
+            "bundle": {
+              "artifact": "nifi-standard-services-api-nar",
+              "group": "org.apache.nifi",
+              "version": "2.9.0"
+            },
+            "type": "org.apache.nifi.dbcp.DBCPService"
+          }
+        ],
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "eb3df91c-ecb5-3997-81f5-e9d783cb220f",
+        "name": "DBCPConnectionPool",
+        "properties": {
+          "Maximum Idle Connections": "8",
+          "Database Driver Locations": "/opt/nifi/extensions/mysql-connector-j-9.7.0.jar",
+          "Max Wait Time": "500 millis",
+          "Database Driver Class Name": "com.mysql.cj.jdbc.Driver",
+          "Minimum Idle Connections": "0",
+          "Max Total Connections": "8",
+          "Database Connection URL": "jdbc:mysql://localhost:3306/dashboard?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC",
+          "Password Source": "PASSWORD",
+          "Time Between Eviction Runs": "-1",
+          "Database User": "dashboard",
+          "Soft Minimum Evictable Idle Time": "-1",
+          "Maximum Connection Lifetime": "-1",
+          "Minimum Evictable Idle Time": "30 mins"
+        },
+        "propertyDescriptors": {
+          "Maximum Idle Connections": {
+            "displayName": "Maximum Idle Connections",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Maximum Idle Connections",
+            "sensitive": false
+          },
+          "Database Driver Locations": {
+            "displayName": "Database Driver Locations",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Database Driver Locations",
+            "resourceDefinition": {
+              "cardinality": "MULTIPLE",
+              "resourceTypes": [
+                "DIRECTORY",
+                "FILE",
+                "URL"
+              ]
+            },
+            "sensitive": false
+          },
+          "Max Wait Time": {
+            "displayName": "Max Wait Time",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Max Wait Time",
+            "sensitive": false
+          },
+          "Database Driver Class Name": {
+            "displayName": "Database Driver Class Name",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Database Driver Class Name",
+            "sensitive": false
+          },
+          "Minimum Idle Connections": {
+            "displayName": "Minimum Idle Connections",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Minimum Idle Connections",
+            "sensitive": false
+          },
+          "Kerberos User Service": {
+            "displayName": "Kerberos User Service",
+            "dynamic": false,
+            "identifiesControllerService": true,
+            "name": "Kerberos User Service",
+            "sensitive": false
+          },
+          "Max Total Connections": {
+            "displayName": "Max Total Connections",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Max Total Connections",
+            "sensitive": false
+          },
+          "Validation Query": {
+            "displayName": "Validation Query",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Validation Query",
+            "sensitive": false
+          },
+          "Database Password Provider": {
+            "displayName": "Database Password Provider",
+            "dynamic": false,
+            "identifiesControllerService": true,
+            "name": "Database Password Provider",
+            "sensitive": false
+          },
+          "Database Connection URL": {
+            "displayName": "Database Connection URL",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Database Connection URL",
+            "sensitive": false
+          },
+          "Password Source": {
+            "displayName": "Password Source",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Password Source",
+            "sensitive": false
+          },
+          "Time Between Eviction Runs": {
+            "displayName": "Time Between Eviction Runs",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Time Between Eviction Runs",
+            "sensitive": false
+          },
+          "Database User": {
+            "displayName": "Database User",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Database User",
+            "sensitive": false
+          },
+          "Soft Minimum Evictable Idle Time": {
+            "displayName": "Soft Minimum Evictable Idle Time",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Soft Minimum Evictable Idle Time",
+            "sensitive": false
+          },
+          "Maximum Connection Lifetime": {
+            "displayName": "Maximum Connection Lifetime",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Maximum Connection Lifetime",
+            "sensitive": false
+          },
+          "Minimum Evictable Idle Time": {
+            "displayName": "Minimum Evictable Idle Time",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Minimum Evictable Idle Time",
+            "sensitive": false
+          },
+          "Password": {
+            "displayName": "Password",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Password",
+            "sensitive": true
+          }
+        },
+        "scheduledState": "DISABLED",
+        "type": "org.apache.nifi.dbcp.DBCPConnectionPool"
+      }
+    ],
+    "defaultBackPressureDataSizeThreshold": "1 GB",
+    "defaultBackPressureObjectThreshold": 10000,
+    "defaultFlowFileExpiration": "0 sec",
+    "executionEngine": "INHERITED",
+    "externalControllerServiceReferences": {},
+    "flowFileConcurrency": "UNBOUNDED",
+    "flowFileOutboundPolicy": "STREAM_WHEN_AVAILABLE",
+    "funnels": [
+      {
+        "componentType": "FUNNEL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "675bfe10-1135-3ac7-b9f2-1e519c66c5c6",
+        "position": {
+          "x": -584.0,
+          "y": -16.0
+        }
+      }
+    ],
+    "identifier": "flow-contents-group",
+    "inputPorts": [],
+    "labels": [],
+    "maxConcurrentTasks": 1,
+    "name": "Weather Alerts",
+    "outputPorts": [
+      {
+        "allowRemoteAccess": false,
+        "componentType": "OUTPUT_PORT",
+        "concurrentlySchedulableTaskCount": 1,
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "d6778b6e-0e24-33ff-8489-92eb376129fa",
+        "name": "WXAlertsInput",
+        "portFunction": "STANDARD",
+        "position": {
+          "x": -1056.0,
+          "y": 592.0
+        },
+        "scheduledState": "ENABLED",
+        "type": "OUTPUT_PORT"
+      }
+    ],
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "processGroups": [],
+    "processors": [
+      {
+        "autoTerminatedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "279f58c5-1647-3758-b878-67ceb9f3bf01",
+        "maxBackoffPeriod": "10 mins",
+        "name": "LogMessage",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": -304.0,
+          "y": -432.0
+        },
+        "properties": {
+          "Log Level": "info"
+        },
+        "propertyDescriptors": {
+          "Log Message": {
+            "displayName": "Log Message",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Log Message",
+            "sensitive": false
+          },
+          "Log Level": {
+            "displayName": "Log Level",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Log Level",
+            "sensitive": false
+          },
+          "Log Prefix": {
+            "displayName": "Log Prefix",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Log Prefix",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 25,
+        "scheduledState": "DISABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.LogMessage",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "INFO",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Triggers the MD active-alert poll every five minutes.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "36f45a23-5559-34c0-83c2-24006a518264",
+        "maxBackoffPeriod": "10 mins",
+        "name": "GenerateFlowFile - MD Alerts",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": -744.0,
+          "y": -928.0
+        },
+        "properties": {
+          "File Size": "0B",
+          "Batch Size": "1",
+          "Unique FlowFiles": "false",
+          "Custom Text": "{}",
+          "Character Set": "UTF-8",
+          "Data Format": "Text",
+          "weather.state_code": "MD"
+        },
+        "propertyDescriptors": {
+          "File Size": {
+            "displayName": "File Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "File Size",
+            "sensitive": false
+          },
+          "Batch Size": {
+            "displayName": "Batch Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Batch Size",
+            "sensitive": false
+          },
+          "Unique FlowFiles": {
+            "displayName": "Unique FlowFiles",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Unique FlowFiles",
+            "sensitive": false
+          },
+          "Mime Type": {
+            "displayName": "Mime Type",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Mime Type",
+            "sensitive": false
+          },
+          "Custom Text": {
+            "displayName": "Custom Text",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Custom Text",
+            "sensitive": false
+          },
+          "Character Set": {
+            "displayName": "Character Set",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Character Set",
+            "sensitive": false
+          },
+          "Data Format": {
+            "displayName": "Data Format",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Data Format",
+            "sensitive": false
+          },
+          "weather.state_code": {
+            "displayName": "weather.state_code",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "weather.state_code",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "5 min",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.GenerateFlowFile",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [
+          "failure",
+          "retries_exceeded"
+        ],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "788f48bd-b3bf-3b4d-a8ec-2ef2d41ce2ba",
+        "maxBackoffPeriod": "10 mins",
+        "name": "RetryFlowFile",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": -672.0,
+          "y": -576.0
+        },
+        "properties": {
+          "Reuse Mode": "fail",
+          "Retry Attribute": "flowfile.retries",
+          "Penalize Retries": "true",
+          "Fail on Nonnumerical Overwrite": "false",
+          "Maximum Retries": "3"
+        },
+        "propertyDescriptors": {
+          "Reuse Mode": {
+            "displayName": "Reuse Mode",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Reuse Mode",
+            "sensitive": false
+          },
+          "Retry Attribute": {
+            "displayName": "Retry Attribute",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Retry Attribute",
+            "sensitive": false
+          },
+          "Penalize Retries": {
+            "displayName": "Penalize Retries",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Penalize Retries",
+            "sensitive": false
+          },
+          "Fail on Nonnumerical Overwrite": {
+            "displayName": "Fail on Nonnumerical Overwrite",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Fail on Nonnumerical Overwrite",
+            "sensitive": false
+          },
+          "Maximum Retries": {
+            "displayName": "Maximum Retries",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Maximum Retries",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.RetryFlowFile",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [
+          "failure",
+          "original"
+        ],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "DEBUG",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "83534a4d-5e52-39cd-9e70-91d6a269a359",
+        "maxBackoffPeriod": "10 mins",
+        "name": "SplitJson",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": 640.0,
+          "y": -144.0
+        },
+        "properties": {
+          "Max String Length": "20 MB",
+          "Null Value Representation": "empty string",
+          "JsonPath Expression": "$.features[*]"
+        },
+        "propertyDescriptors": {
+          "Max String Length": {
+            "displayName": "Max String Length",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Max String Length",
+            "sensitive": false
+          },
+          "Null Value Representation": {
+            "displayName": "Null Value Representation",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Null Value Representation",
+            "sensitive": false
+          },
+          "JsonPath Expression": {
+            "displayName": "JsonPath Expression",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "JsonPath Expression",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.SplitJson",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [
+          "failure"
+        ],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "DEBUG",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Builds an idempotent weather_alerts upsert while retaining direct NWS geometry and authoritative zone references.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "99e5cb00-d643-320d-815f-6625d76a9eea",
+        "maxBackoffPeriod": "10 mins",
+        "name": "Build Regional Weather Alert UPSERT",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": -1288.0,
+          "y": 144.0
+        },
+        "properties": {
+          "Replacement Value": "INSERT INTO weather_alerts (\n  `alert_id`,\n  `event`,\n  `headline`,\n  `description`,\n  `severity`,\n  `certainty`,\n  `urgency`,\n  `area_desc`,\n  `status`,\n  `effective`,\n  `onset`,\n  `expires`,\n  `ends`,\n  `sent`,\n  `message_type`,\n  `response`,\n  `sender`,\n  `sender_name`,\n  `instruction`,\n  `geometry_type`,\n  `geometry_geojson`,\n  `affected_zones_json`,\n  `geocode_json`,\n  `geometry_source`,\n  `source_area`,\n  `last_seen_at`\n)\nVALUES (\n  '${alert_id:replace(\"'\", \"''\")}',\n  '${event:replace(\"'\", \"''\")}',\n  '${headline:replace(\"'\", \"''\")}',\n  '${description:replace(\"'\", \"''\")}',\n  '${severity:replace(\"'\", \"''\")}',\n  '${certainty:replace(\"'\", \"''\")}',\n  '${urgency:replace(\"'\", \"''\")}',\n  '${areaDesc:replace(\"'\", \"''\")}',\n  '${status:replace(\"'\", \"''\")}',\n  STR_TO_DATE(NULLIF(SUBSTRING('${effective:trim()}', 1, 19), ''), '%Y-%m-%dT%H:%i:%s'),\n  STR_TO_DATE(NULLIF(SUBSTRING('${onset:trim()}', 1, 19), ''), '%Y-%m-%dT%H:%i:%s'),\n  STR_TO_DATE(NULLIF(SUBSTRING('${expires:trim()}', 1, 19), ''), '%Y-%m-%dT%H:%i:%s'),\n  STR_TO_DATE(NULLIF(SUBSTRING('${ends:trim()}', 1, 19), ''), '%Y-%m-%dT%H:%i:%s'),\n  STR_TO_DATE(NULLIF(SUBSTRING('${sent:trim()}', 1, 19), ''), '%Y-%m-%dT%H:%i:%s'),\n  '${messageType:replace(\"'\", \"''\")}',\n  '${response:replace(\"'\", \"''\")}',\n  '${sender:replace(\"'\", \"''\")}',\n  '${senderName:replace(\"'\", \"''\")}',\n  '${instruction:replace(\"'\", \"''\")}',\n  NULLIF('${geometry_type:replace(\"'\", \"''\")}', ''),\n  CASE\n    WHEN TRIM('${geometry_geojson:replace(\"'\", \"''\")}') IN ('', 'null') THEN NULL\n    ELSE '${geometry_geojson:replace(\"'\", \"''\")}'\n  END,\n  CASE\n    WHEN TRIM('${affected_zones_json:replace(\"'\", \"''\")}') IN ('', 'null') THEN NULL\n    ELSE '${affected_zones_json:replace(\"'\", \"''\")}'\n  END,\n  CASE\n    WHEN TRIM('${geocode_json:replace(\"'\", \"''\")}') IN ('', 'null') THEN NULL\n    ELSE '${geocode_json:replace(\"'\", \"''\")}'\n  END,\n  CASE\n    WHEN TRIM('${geometry_geojson:replace(\"'\", \"''\")}') NOT IN ('', 'null') THEN 'NWS_WARNING'\n    WHEN TRIM('${affected_zones_json:replace(\"'\", \"''\")}') NOT IN ('', 'null', '[]') THEN 'NWS_ZONE_REFERENCE'\n    ELSE 'NONE'\n  END,\n  '${weather.state_code:replace(\"'\", \"''\")}',\n  UTC_TIMESTAMP()\n)\nON DUPLICATE KEY UPDATE\n  `event` = VALUES(`event`),\n  `headline` = VALUES(`headline`),\n  `description` = VALUES(`description`),\n  `severity` = VALUES(`severity`),\n  `certainty` = VALUES(`certainty`),\n  `urgency` = VALUES(`urgency`),\n  `area_desc` = VALUES(`area_desc`),\n  `status` = VALUES(`status`),\n  `effective` = VALUES(`effective`),\n  `onset` = VALUES(`onset`),\n  `expires` = VALUES(`expires`),\n  `ends` = VALUES(`ends`),\n  `sent` = VALUES(`sent`),\n  `message_type` = VALUES(`message_type`),\n  `response` = VALUES(`response`),\n  `sender` = VALUES(`sender`),\n  `sender_name` = VALUES(`sender_name`),\n  `instruction` = VALUES(`instruction`),\n  `geometry_type` = VALUES(`geometry_type`),\n  `geometry_geojson` = VALUES(`geometry_geojson`),\n  `affected_zones_json` = VALUES(`affected_zones_json`),\n  `geocode_json` = VALUES(`geocode_json`),\n  `geometry_source` = VALUES(`geometry_source`),\n  `source_area` = VALUES(`source_area`),\n  `last_seen_at` = UTC_TIMESTAMP();",
+          "Search Value": "(?s)(^.*$)",
+          "Evaluation Mode": "Entire text",
+          "Line-by-Line Evaluation Mode": "All",
+          "Character Set": "UTF-8",
+          "Maximum Buffer Size": "1 MB",
+          "Replacement Strategy": "Always Replace"
+        },
+        "propertyDescriptors": {
+          "Replacement Value": {
+            "displayName": "Replacement Value",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Replacement Value",
+            "sensitive": false
+          },
+          "Search Value": {
+            "displayName": "Search Value",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Search Value",
+            "sensitive": false
+          },
+          "Evaluation Mode": {
+            "displayName": "Evaluation Mode",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Evaluation Mode",
+            "sensitive": false
+          },
+          "Text to Prepend": {
+            "displayName": "Text to Prepend",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Text to Prepend",
+            "sensitive": false
+          },
+          "Line-by-Line Evaluation Mode": {
+            "displayName": "Line-by-Line Evaluation Mode",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Line-by-Line Evaluation Mode",
+            "sensitive": false
+          },
+          "Character Set": {
+            "displayName": "Character Set",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Character Set",
+            "sensitive": false
+          },
+          "Maximum Buffer Size": {
+            "displayName": "Maximum Buffer Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Maximum Buffer Size",
+            "sensitive": false
+          },
+          "Replacement Strategy": {
+            "displayName": "Replacement Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Replacement Strategy",
+            "sensitive": false
+          },
+          "Text to Append": {
+            "displayName": "Text to Append",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Text to Append",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 25,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.ReplaceText",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [
+          "Original"
+        ],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "DEBUG",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Retrieves active NWS alerts for the state code supplied by the generating FlowFile.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "b8ba741c-019e-1000-2812-2aadd013f997",
+        "maxBackoffPeriod": "10 mins",
+        "name": "InvokeHTTP - Regional State Alerts",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": 600.0,
+          "y": -944.0
+        },
+        "properties": {
+          "Request Content-Encoding": "DISABLED",
+          "Request Multipart Form-Data Filename Enabled": "true",
+          "Request Chunked Transfer-Encoding Enabled": "false",
+          "HTTP/2 Disabled": "False",
+          "Connection Timeout": "5 secs",
+          "Response Cookie Strategy": "DISABLED",
+          "Socket Read Timeout": "15 secs",
+          "Socket Idle Connections": "5",
+          "Request Body Enabled": "false",
+          "OAuth2 Access Token Refresh Strategy": "ON_TOKEN_EXPIRATION",
+          "HTTP URL": "https://api.weather.gov/alerts/active?area=${weather.state_code}",
+          "Socket Idle Timeout": "5 mins",
+          "Response Redirects Enabled": "True",
+          "Accept": "application/geo+json, application/json",
+          "Socket Write Timeout": "15 secs",
+          "Response FlowFile Naming Strategy": "RANDOM",
+          "Response Cache Enabled": "false",
+          "Request Date Header Enabled": "True",
+          "Request Failure Penalization Enabled": "false",
+          "Response Body Attribute Size": "256",
+          "Response Generation Required": "false",
+          "Request User-Agent": "ChesapeakeRegionalWeatherAlerts/2.1 (mikeabrown2020@gmail.com)",
+          "Response Header Request Attributes Enabled": "true",
+          "HTTP Method": "GET",
+          "Request Content-Type": "${mime.type}",
+          "Request Digest Authentication Enabled": "false",
+          "Response Cache Size": "10MB",
+          "Response Body Ignored": "false"
+        },
+        "propertyDescriptors": {
+          "Request Content-Encoding": {
+            "displayName": "Request Content-Encoding",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Content-Encoding",
+            "sensitive": false
+          },
+          "Request Multipart Form-Data Filename Enabled": {
+            "displayName": "Request Multipart Form-Data Filename Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Multipart Form-Data Filename Enabled",
+            "sensitive": false
+          },
+          "Request Chunked Transfer-Encoding Enabled": {
+            "displayName": "Request Chunked Transfer-Encoding Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Chunked Transfer-Encoding Enabled",
+            "sensitive": false
+          },
+          "Response Header Request Attributes Prefix": {
+            "displayName": "Response Header Request Attributes Prefix",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Header Request Attributes Prefix",
+            "sensitive": false
+          },
+          "Proxy Configuration Service": {
+            "displayName": "Proxy Configuration Service",
+            "dynamic": false,
+            "identifiesControllerService": true,
+            "name": "Proxy Configuration Service",
+            "sensitive": false
+          },
+          "HTTP/2 Disabled": {
+            "displayName": "HTTP/2 Disabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "HTTP/2 Disabled",
+            "sensitive": false
+          },
+          "Connection Timeout": {
+            "displayName": "Connection Timeout",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Connection Timeout",
+            "sensitive": false
+          },
+          "Response Cookie Strategy": {
+            "displayName": "Response Cookie Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Cookie Strategy",
+            "sensitive": false
+          },
+          "Request Password": {
+            "displayName": "Request Password",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Password",
+            "sensitive": true
+          },
+          "Socket Read Timeout": {
+            "displayName": "Socket Read Timeout",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Socket Read Timeout",
+            "sensitive": false
+          },
+          "Socket Idle Connections": {
+            "displayName": "Socket Idle Connections",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Socket Idle Connections",
+            "sensitive": false
+          },
+          "Request Body Enabled": {
+            "displayName": "Request Body Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Body Enabled",
+            "sensitive": false
+          },
+          "OAuth2 Access Token Refresh Strategy": {
+            "displayName": "OAuth2 Access Token Refresh Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "OAuth2 Access Token Refresh Strategy",
+            "sensitive": false
+          },
+          "HTTP URL": {
+            "displayName": "HTTP URL",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "HTTP URL",
+            "sensitive": false
+          },
+          "Request OAuth2 Access Token Provider": {
+            "displayName": "Request OAuth2 Access Token Provider",
+            "dynamic": false,
+            "identifiesControllerService": true,
+            "name": "Request OAuth2 Access Token Provider",
+            "sensitive": false
+          },
+          "Socket Idle Timeout": {
+            "displayName": "Socket Idle Timeout",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Socket Idle Timeout",
+            "sensitive": false
+          },
+          "Response Redirects Enabled": {
+            "displayName": "Response Redirects Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Redirects Enabled",
+            "sensitive": false
+          },
+          "Accept": {
+            "displayName": "Accept",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "Accept",
+            "sensitive": false
+          },
+          "Socket Write Timeout": {
+            "displayName": "Socket Write Timeout",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Socket Write Timeout",
+            "sensitive": false
+          },
+          "Request Header Attributes Pattern": {
+            "displayName": "Request Header Attributes Pattern",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Header Attributes Pattern",
+            "sensitive": false
+          },
+          "Response FlowFile Naming Strategy": {
+            "displayName": "Response FlowFile Naming Strategy",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response FlowFile Naming Strategy",
+            "sensitive": false
+          },
+          "Response Cache Enabled": {
+            "displayName": "Response Cache Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Cache Enabled",
+            "sensitive": false
+          },
+          "Request Date Header Enabled": {
+            "displayName": "Request Date Header Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Date Header Enabled",
+            "sensitive": false
+          },
+          "Request Failure Penalization Enabled": {
+            "displayName": "Request Failure Penalization Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Failure Penalization Enabled",
+            "sensitive": false
+          },
+          "Response Body Attribute Size": {
+            "displayName": "Response Body Attribute Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Body Attribute Size",
+            "sensitive": false
+          },
+          "SSL Context Service": {
+            "displayName": "SSL Context Service",
+            "dynamic": false,
+            "identifiesControllerService": true,
+            "name": "SSL Context Service",
+            "sensitive": false
+          },
+          "Response Generation Required": {
+            "displayName": "Response Generation Required",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Generation Required",
+            "sensitive": false
+          },
+          "Request User-Agent": {
+            "displayName": "Request User-Agent",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request User-Agent",
+            "sensitive": false
+          },
+          "Response Header Request Attributes Enabled": {
+            "displayName": "Response Header Request Attributes Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Header Request Attributes Enabled",
+            "sensitive": false
+          },
+          "HTTP Method": {
+            "displayName": "HTTP Method",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "HTTP Method",
+            "sensitive": false
+          },
+          "Request Username": {
+            "displayName": "Request Username",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Username",
+            "sensitive": false
+          },
+          "Request Content-Type": {
+            "displayName": "Request Content-Type",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Content-Type",
+            "sensitive": false
+          },
+          "Response Body Attribute Name": {
+            "displayName": "Response Body Attribute Name",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Body Attribute Name",
+            "sensitive": false
+          },
+          "Request Digest Authentication Enabled": {
+            "displayName": "Request Digest Authentication Enabled",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Digest Authentication Enabled",
+            "sensitive": false
+          },
+          "Request Multipart Form-Data Name": {
+            "displayName": "Request Multipart Form-Data Name",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Request Multipart Form-Data Name",
+            "sensitive": false
+          },
+          "Response Cache Size": {
+            "displayName": "Response Cache Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Cache Size",
+            "sensitive": false
+          },
+          "Response Body Ignored": {
+            "displayName": "Response Body Ignored",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Response Body Ignored",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.InvokeHTTP",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [
+          "success"
+        ],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "b9301a92-8e1e-3668-bec6-2c3888aaead3",
+        "maxBackoffPeriod": "10 mins",
+        "name": "LogAttribute",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": -660.0874626300788,
+          "y": 534.3288569045556
+        },
+        "properties": {
+          "Log FlowFile Properties": "true",
+          "Log Level": "trace",
+          "Output Format": "Line per Attribute",
+          "Log Payload": "false",
+          "Character Set": "UTF-8",
+          "Attributes to Log Regular Expression": ".*"
+        },
+        "propertyDescriptors": {
+          "Log FlowFile Properties": {
+            "displayName": "Log FlowFile Properties",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Log FlowFile Properties",
+            "sensitive": false
+          },
+          "Log Level": {
+            "displayName": "Log Level",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Log Level",
+            "sensitive": false
+          },
+          "Attributes to Ignore": {
+            "displayName": "Attributes to Ignore",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Attributes to Ignore",
+            "sensitive": false
+          },
+          "Attributes to Log": {
+            "displayName": "Attributes to Log",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Attributes to Log",
+            "sensitive": false
+          },
+          "Attributes to Ignore Regular Expression": {
+            "displayName": "Attributes to Ignore Regular Expression",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Attributes to Ignore Regular Expression",
+            "sensitive": false
+          },
+          "Output Format": {
+            "displayName": "Output Format",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Output Format",
+            "sensitive": false
+          },
+          "Log Payload": {
+            "displayName": "Log Payload",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Log Payload",
+            "sensitive": false
+          },
+          "Log Prefix": {
+            "displayName": "Log Prefix",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Log Prefix",
+            "sensitive": false
+          },
+          "Character Set": {
+            "displayName": "Character Set",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Character Set",
+            "sensitive": false
+          },
+          "Attributes to Log Regular Expression": {
+            "displayName": "Attributes to Log Regular Expression",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Attributes to Log Regular Expression",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 25,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.LogAttribute",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "WARN",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "c39f68cf-019e-1000-53ae-94000c473e16",
+        "maxBackoffPeriod": "10 mins",
+        "name": "LogMessage",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": 152.0,
+          "y": -352.0
+        },
+        "properties": {
+          "Log Level": "info"
+        },
+        "propertyDescriptors": {
+          "Log Message": {
+            "displayName": "Log Message",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Log Message",
+            "sensitive": false
+          },
+          "Log Level": {
+            "displayName": "Log Level",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Log Level",
+            "sensitive": false
+          },
+          "Log Prefix": {
+            "displayName": "Log Prefix",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Log Prefix",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 25,
+        "scheduledState": "DISABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.LogMessage",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [
+          "unmatched"
+        ],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "DEBUG",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Extracts scalar NWS alert properties from each split GeoJSON Feature, including geometry type when present.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "ff2c3f36-73f6-3d26-a73c-e91a4d0fb749",
+        "maxBackoffPeriod": "10 mins",
+        "name": "EvaluateJsonPath",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": -568.0,
+          "y": 208.0
+        },
+        "properties": {
+          "severity": "$.properties.severity",
+          "Destination": "flowfile-attribute",
+          "expires": "$.properties.expires",
+          "Max String Length": "20 MB",
+          "Return Type": "auto-detect",
+          "certainty": "$.properties.certainty",
+          "description": "$.properties.description",
+          "Null Value Representation": "empty string",
+          "onset": "$.properties.onset",
+          "sent": "$.properties.sent",
+          "Path Not Found Behavior": "ignore",
+          "effective": "$.properties.effective",
+          "senderName": "$.properties.senderName",
+          "messageType": "$.properties.messageType",
+          "sender": "$.properties.sender",
+          "urgency": "$.properties.urgency",
+          "instruction": "$.properties.instruction",
+          "response": "$.properties.response",
+          "alert_id": "$.id",
+          "areaDesc": "$.properties.areaDesc",
+          "ends": "$.properties.ends",
+          "event": "$.properties.event",
+          "headline": "$.properties.headline",
+          "status": "$.properties.status",
+          "geometry_type": "$.geometry.type"
+        },
+        "propertyDescriptors": {
+          "severity": {
+            "displayName": "severity",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "severity",
+            "sensitive": false
+          },
+          "Destination": {
+            "displayName": "Destination",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Destination",
+            "sensitive": false
+          },
+          "expires": {
+            "displayName": "expires",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "expires",
+            "sensitive": false
+          },
+          "Max String Length": {
+            "displayName": "Max String Length",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Max String Length",
+            "sensitive": false
+          },
+          "Return Type": {
+            "displayName": "Return Type",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Return Type",
+            "sensitive": false
+          },
+          "certainty": {
+            "displayName": "certainty",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "certainty",
+            "sensitive": false
+          },
+          "description": {
+            "displayName": "description",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "description",
+            "sensitive": false
+          },
+          "Null Value Representation": {
+            "displayName": "Null Value Representation",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Null Value Representation",
+            "sensitive": false
+          },
+          "onset": {
+            "displayName": "onset",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "onset",
+            "sensitive": false
+          },
+          "sent": {
+            "displayName": "sent",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "sent",
+            "sensitive": false
+          },
+          "Path Not Found Behavior": {
+            "displayName": "Path Not Found Behavior",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Path Not Found Behavior",
+            "sensitive": false
+          },
+          "effective": {
+            "displayName": "effective",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "effective",
+            "sensitive": false
+          },
+          "senderName": {
+            "displayName": "senderName",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "senderName",
+            "sensitive": false
+          },
+          "messageType": {
+            "displayName": "messageType",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "messageType",
+            "sensitive": false
+          },
+          "sender": {
+            "displayName": "sender",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "sender",
+            "sensitive": false
+          },
+          "urgency": {
+            "displayName": "urgency",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "urgency",
+            "sensitive": false
+          },
+          "instruction": {
+            "displayName": "instruction",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "instruction",
+            "sensitive": false
+          },
+          "response": {
+            "displayName": "response",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "response",
+            "sensitive": false
+          },
+          "alert_id": {
+            "displayName": "alert_id",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "alert_id",
+            "sensitive": false
+          },
+          "areaDesc": {
+            "displayName": "areaDesc",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "areaDesc",
+            "sensitive": false
+          },
+          "ends": {
+            "displayName": "ends",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "ends",
+            "sensitive": false
+          },
+          "event": {
+            "displayName": "event",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "event",
+            "sensitive": false
+          },
+          "headline": {
+            "displayName": "headline",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "headline",
+            "sensitive": false
+          },
+          "status": {
+            "displayName": "status",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "status",
+            "sensitive": false
+          },
+          "geometry_type": {
+            "displayName": "geometry_type",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "geometry_type",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.EvaluateJsonPath",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [
+          "unmatched"
+        ],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "DEBUG",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Extracts complex GeoJSON/array/object values as JSON strings for database storage.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "3c576e02-d861-4af2-bccb-dc56156aa235",
+        "maxBackoffPeriod": "10 mins",
+        "name": "EvaluateJsonPath - Alert Geometry JSON",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": -968.0,
+          "y": 208.0
+        },
+        "properties": {
+          "Destination": "flowfile-attribute",
+          "Max String Length": "20 MB",
+          "Return Type": "json",
+          "Null Value Representation": "empty string",
+          "Path Not Found Behavior": "ignore",
+          "geometry_geojson": "$.geometry",
+          "affected_zones_json": "$.properties.affectedZones",
+          "geocode_json": "$.properties.geocode"
+        },
+        "propertyDescriptors": {
+          "Destination": {
+            "displayName": "Destination",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Destination",
+            "sensitive": false
+          },
+          "Max String Length": {
+            "displayName": "Max String Length",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Max String Length",
+            "sensitive": false
+          },
+          "Return Type": {
+            "displayName": "Return Type",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Return Type",
+            "sensitive": false
+          },
+          "Null Value Representation": {
+            "displayName": "Null Value Representation",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Null Value Representation",
+            "sensitive": false
+          },
+          "Path Not Found Behavior": {
+            "displayName": "Path Not Found Behavior",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Path Not Found Behavior",
+            "sensitive": false
+          },
+          "geometry_geojson": {
+            "displayName": "geometry_geojson",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "geometry_geojson",
+            "sensitive": false
+          },
+          "affected_zones_json": {
+            "displayName": "affected_zones_json",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "affected_zones_json",
+            "sensitive": false
+          },
+          "geocode_json": {
+            "displayName": "geocode_json",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "geocode_json",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.EvaluateJsonPath",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "INFO",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Triggers the DE active-alert poll every five minutes.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "c96cd731-3a15-436e-9834-33564de66d39",
+        "maxBackoffPeriod": "10 mins",
+        "name": "GenerateFlowFile - DE Alerts",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": -744.0,
+          "y": -758.0
+        },
+        "properties": {
+          "File Size": "0B",
+          "Batch Size": "1",
+          "Unique FlowFiles": "false",
+          "Custom Text": "{}",
+          "Character Set": "UTF-8",
+          "Data Format": "Text",
+          "weather.state_code": "DE"
+        },
+        "propertyDescriptors": {
+          "File Size": {
+            "displayName": "File Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "File Size",
+            "sensitive": false
+          },
+          "Batch Size": {
+            "displayName": "Batch Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Batch Size",
+            "sensitive": false
+          },
+          "Unique FlowFiles": {
+            "displayName": "Unique FlowFiles",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Unique FlowFiles",
+            "sensitive": false
+          },
+          "Mime Type": {
+            "displayName": "Mime Type",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Mime Type",
+            "sensitive": false
+          },
+          "Custom Text": {
+            "displayName": "Custom Text",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Custom Text",
+            "sensitive": false
+          },
+          "Character Set": {
+            "displayName": "Character Set",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Character Set",
+            "sensitive": false
+          },
+          "Data Format": {
+            "displayName": "Data Format",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Data Format",
+            "sensitive": false
+          },
+          "weather.state_code": {
+            "displayName": "weather.state_code",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "weather.state_code",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "5 min",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.GenerateFlowFile",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "INFO",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Triggers the DC active-alert poll every five minutes.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "4b9e0003-17b3-4c9a-8c99-2c5b485115f3",
+        "maxBackoffPeriod": "10 mins",
+        "name": "GenerateFlowFile - DC Alerts",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": -744.0,
+          "y": -588.0
+        },
+        "properties": {
+          "File Size": "0B",
+          "Batch Size": "1",
+          "Unique FlowFiles": "false",
+          "Custom Text": "{}",
+          "Character Set": "UTF-8",
+          "Data Format": "Text",
+          "weather.state_code": "DC"
+        },
+        "propertyDescriptors": {
+          "File Size": {
+            "displayName": "File Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "File Size",
+            "sensitive": false
+          },
+          "Batch Size": {
+            "displayName": "Batch Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Batch Size",
+            "sensitive": false
+          },
+          "Unique FlowFiles": {
+            "displayName": "Unique FlowFiles",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Unique FlowFiles",
+            "sensitive": false
+          },
+          "Mime Type": {
+            "displayName": "Mime Type",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Mime Type",
+            "sensitive": false
+          },
+          "Custom Text": {
+            "displayName": "Custom Text",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Custom Text",
+            "sensitive": false
+          },
+          "Character Set": {
+            "displayName": "Character Set",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Character Set",
+            "sensitive": false
+          },
+          "Data Format": {
+            "displayName": "Data Format",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Data Format",
+            "sensitive": false
+          },
+          "weather.state_code": {
+            "displayName": "weather.state_code",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "weather.state_code",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "5 min",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.GenerateFlowFile",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "INFO",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Triggers the VA active-alert poll every five minutes.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "fe717cbd-feda-40f0-9f23-2c934622d1fa",
+        "maxBackoffPeriod": "10 mins",
+        "name": "GenerateFlowFile - VA Alerts",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": -744.0,
+          "y": -418.0
+        },
+        "properties": {
+          "File Size": "0B",
+          "Batch Size": "1",
+          "Unique FlowFiles": "false",
+          "Custom Text": "{}",
+          "Character Set": "UTF-8",
+          "Data Format": "Text",
+          "weather.state_code": "VA"
+        },
+        "propertyDescriptors": {
+          "File Size": {
+            "displayName": "File Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "File Size",
+            "sensitive": false
+          },
+          "Batch Size": {
+            "displayName": "Batch Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Batch Size",
+            "sensitive": false
+          },
+          "Unique FlowFiles": {
+            "displayName": "Unique FlowFiles",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Unique FlowFiles",
+            "sensitive": false
+          },
+          "Mime Type": {
+            "displayName": "Mime Type",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Mime Type",
+            "sensitive": false
+          },
+          "Custom Text": {
+            "displayName": "Custom Text",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Custom Text",
+            "sensitive": false
+          },
+          "Character Set": {
+            "displayName": "Character Set",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Character Set",
+            "sensitive": false
+          },
+          "Data Format": {
+            "displayName": "Data Format",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Data Format",
+            "sensitive": false
+          },
+          "weather.state_code": {
+            "displayName": "weather.state_code",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "weather.state_code",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "5 min",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.GenerateFlowFile",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "INFO",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Triggers the PA active-alert poll every five minutes.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "7ae513b2-2ffa-4715-b48e-ca2580d65bf1",
+        "maxBackoffPeriod": "10 mins",
+        "name": "GenerateFlowFile - PA Alerts",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": -744.0,
+          "y": -248.0
+        },
+        "properties": {
+          "File Size": "0B",
+          "Batch Size": "1",
+          "Unique FlowFiles": "false",
+          "Custom Text": "{}",
+          "Character Set": "UTF-8",
+          "Data Format": "Text",
+          "weather.state_code": "PA"
+        },
+        "propertyDescriptors": {
+          "File Size": {
+            "displayName": "File Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "File Size",
+            "sensitive": false
+          },
+          "Batch Size": {
+            "displayName": "Batch Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Batch Size",
+            "sensitive": false
+          },
+          "Unique FlowFiles": {
+            "displayName": "Unique FlowFiles",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Unique FlowFiles",
+            "sensitive": false
+          },
+          "Mime Type": {
+            "displayName": "Mime Type",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Mime Type",
+            "sensitive": false
+          },
+          "Custom Text": {
+            "displayName": "Custom Text",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Custom Text",
+            "sensitive": false
+          },
+          "Character Set": {
+            "displayName": "Character Set",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Character Set",
+            "sensitive": false
+          },
+          "Data Format": {
+            "displayName": "Data Format",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Data Format",
+            "sensitive": false
+          },
+          "weather.state_code": {
+            "displayName": "weather.state_code",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "weather.state_code",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "5 min",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.GenerateFlowFile",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "INFO",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Triggers the WV active-alert poll every five minutes.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "8eae4958-8613-48d6-9f06-5c756a4f1ec4",
+        "maxBackoffPeriod": "10 mins",
+        "name": "GenerateFlowFile - WV Alerts",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": -744.0,
+          "y": -78.0
+        },
+        "properties": {
+          "File Size": "0B",
+          "Batch Size": "1",
+          "Unique FlowFiles": "false",
+          "Custom Text": "{}",
+          "Character Set": "UTF-8",
+          "Data Format": "Text",
+          "weather.state_code": "WV"
+        },
+        "propertyDescriptors": {
+          "File Size": {
+            "displayName": "File Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "File Size",
+            "sensitive": false
+          },
+          "Batch Size": {
+            "displayName": "Batch Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Batch Size",
+            "sensitive": false
+          },
+          "Unique FlowFiles": {
+            "displayName": "Unique FlowFiles",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Unique FlowFiles",
+            "sensitive": false
+          },
+          "Mime Type": {
+            "displayName": "Mime Type",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Mime Type",
+            "sensitive": false
+          },
+          "Custom Text": {
+            "displayName": "Custom Text",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Custom Text",
+            "sensitive": false
+          },
+          "Character Set": {
+            "displayName": "Character Set",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Character Set",
+            "sensitive": false
+          },
+          "Data Format": {
+            "displayName": "Data Format",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Data Format",
+            "sensitive": false
+          },
+          "weather.state_code": {
+            "displayName": "weather.state_code",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "weather.state_code",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "5 min",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.GenerateFlowFile",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "INFO",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Generates the NWS active-alert request for the full New Jersey statewide coverage.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "75ed50d1-f9b5-42f2-abf0-c74184bbc49e",
+        "maxBackoffPeriod": "10 mins",
+        "name": "GenerateFlowFile - NJ Alerts",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": -744.0,
+          "y": 92.0
+        },
+        "properties": {
+          "File Size": "0B",
+          "Batch Size": "1",
+          "Unique FlowFiles": "false",
+          "Custom Text": "{}",
+          "Character Set": "UTF-8",
+          "Data Format": "Text",
+          "weather.state_code": "NJ"
+        },
+        "propertyDescriptors": {
+          "File Size": {
+            "displayName": "File Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "File Size",
+            "sensitive": false
+          },
+          "Batch Size": {
+            "displayName": "Batch Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Batch Size",
+            "sensitive": false
+          },
+          "Unique FlowFiles": {
+            "displayName": "Unique FlowFiles",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Unique FlowFiles",
+            "sensitive": false
+          },
+          "Mime Type": {
+            "displayName": "Mime Type",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Mime Type",
+            "sensitive": false
+          },
+          "Custom Text": {
+            "displayName": "Custom Text",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Custom Text",
+            "sensitive": false
+          },
+          "Character Set": {
+            "displayName": "Character Set",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Character Set",
+            "sensitive": false
+          },
+          "Data Format": {
+            "displayName": "Data Format",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Data Format",
+            "sensitive": false
+          },
+          "weather.state_code": {
+            "displayName": "weather.state_code",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "weather.state_code",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "5 min",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.GenerateFlowFile",
+        "yieldDuration": "1 sec"
+      },
+      {
+        "autoTerminatedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "bulletinLevel": "INFO",
+        "bundle": {
+          "artifact": "nifi-standard-nar",
+          "group": "org.apache.nifi",
+          "version": "2.9.0"
+        },
+        "comments": "Generates the NWS active-alert request for the full New York statewide coverage.",
+        "componentType": "PROCESSOR",
+        "concurrentlySchedulableTaskCount": 1,
+        "executionNode": "ALL",
+        "groupIdentifier": "flow-contents-group",
+        "identifier": "276e45f8-5f70-4932-aca9-437230c1b5ff",
+        "maxBackoffPeriod": "10 mins",
+        "name": "GenerateFlowFile - NY Alerts",
+        "penaltyDuration": "30 sec",
+        "position": {
+          "x": -744.0,
+          "y": 262.0
+        },
+        "properties": {
+          "File Size": "0B",
+          "Batch Size": "1",
+          "Unique FlowFiles": "false",
+          "Custom Text": "{}",
+          "Character Set": "UTF-8",
+          "Data Format": "Text",
+          "weather.state_code": "NY"
+        },
+        "propertyDescriptors": {
+          "File Size": {
+            "displayName": "File Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "File Size",
+            "sensitive": false
+          },
+          "Batch Size": {
+            "displayName": "Batch Size",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Batch Size",
+            "sensitive": false
+          },
+          "Unique FlowFiles": {
+            "displayName": "Unique FlowFiles",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Unique FlowFiles",
+            "sensitive": false
+          },
+          "Mime Type": {
+            "displayName": "Mime Type",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Mime Type",
+            "sensitive": false
+          },
+          "Custom Text": {
+            "displayName": "Custom Text",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Custom Text",
+            "sensitive": false
+          },
+          "Character Set": {
+            "displayName": "Character Set",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Character Set",
+            "sensitive": false
+          },
+          "Data Format": {
+            "displayName": "Data Format",
+            "dynamic": false,
+            "identifiesControllerService": false,
+            "name": "Data Format",
+            "sensitive": false
+          },
+          "weather.state_code": {
+            "displayName": "weather.state_code",
+            "dynamic": true,
+            "identifiesControllerService": false,
+            "name": "weather.state_code",
+            "sensitive": false
+          }
+        },
+        "retriedRelationships": [],
+        "retryCount": 10,
+        "runDurationMillis": 0,
+        "scheduledState": "ENABLED",
+        "schedulingPeriod": "5 min",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "style": {},
+        "type": "org.apache.nifi.processors.standard.GenerateFlowFile",
+        "yieldDuration": "1 sec"
+      }
+    ],
+    "remoteProcessGroups": [],
+    "scheduledState": "ENABLED",
+    "statelessFlowTimeout": "1 min"
+  },
+  "flowEncodingVersion": "1.0",
+  "latest": false,
+  "parameterContexts": {},
+  "parameterProviders": {},
+  "snapshotMetadata": {
+    "author": "michael",
+    "flowIdentifier": "weatherAlerts",
+    "timestamp": 1786847391766
+  }
+}

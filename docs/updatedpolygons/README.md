@@ -2,10 +2,10 @@
 
 ## Goal
 
-Extend the existing NWS weather-alert pipeline and map coverage from Maryland-only alert ingestion to the six-jurisdiction operational region:
+Extend the existing NWS weather-alert pipeline and map coverage from Maryland-only alert ingestion to the eight-state operational region:
 
 ```text
-MD, DE, DC, VA, PA, WV
+MD, DE, DC, VA, PA, WV, NJ, NY
 ```
 
 Use `WV`, not `WVA`.
@@ -66,7 +66,7 @@ For every alert, retain at least these values in the row written to `weather_ale
 
 Store JSON as valid UTF-8 JSON. Keep missing values as `NULL` or an empty JSON array/object consistent with the current flow—never put literal text such as `N/A` into JSON fields.
 
-### 3. Cache NWS zone geometry for all six states
+### 3. Cache NWS zone geometry for all eight states
 
 Direct NWS warning polygons are not supplied for every alert. Build or extend the NWS zone-cache flow so it retrieves and stores authoritative geometry for referenced zone URLs / UGCs in these state prefixes:
 
@@ -77,9 +77,11 @@ DCC, DCZ
 VAC, VAZ, ANZ
 PAC, PAZ
 WVC, WVZ
+NJC, NJZ, ANZ
+NYC, NYZ, ANZ, LEZ, LOZ
 ```
 
-`ANZ` marine zones are shared Atlantic/Chesapeake marine identifiers and should be cached when they are actually referenced by an alert. Do not load every national marine zone merely because it has the `ANZ` prefix.
+`ANZ` marine zones cover Atlantic/coastal, harbor, and sound areas; `LEZ` and `LOZ` cover the New York Great Lakes waters. Cache these only when they are actually referenced by an alert. Do not load every national marine zone merely because it has a matching prefix.
 
 For each referenced NWS zone URL, request its GeoJSON representation from the URL supplied by NWS, or use the corresponding NWS zone endpoint. Store one canonical row in `nws_alert_zones` with:
 
@@ -130,7 +132,7 @@ No regional filter is required in [`api/alert_map.php`](../../api/alert_map.php)
 
 Recommended UI text changes:
 
-- Change Maryland-only page/subtitle wording to `Active official NWS weather alerts for MD, DE, DC, VA, PA, and WV` where appropriate.
+- Change Maryland-only page/subtitle wording to `Active official NWS weather alerts for MD, DE, DC, VA, PA, WV, NJ, and NY` where appropriate.
 - Keep the legend based on NWS alert product type.
 - In alert popups, display the source geometry type: direct NWS warning polygon, resolved NWS geometry, NWS zone, or NWS UGC zone.
 
@@ -139,7 +141,7 @@ Do not label a zone fallback boundary as a precise warning polygon.
 ## Deployment order
 
 1. Back up/export the current NiFi weather process group.
-2. Import/update the weather flow with the six state codes and zone-cache branch.
+2. Import/update the weather flow with the eight state codes and zone-cache branch.
 3. Keep processors stopped until their controller services validate.
 4. Start the zone cache and alert ingest flow.
 5. Confirm valid rows arrive for each state before changing dashboard wording.
@@ -150,10 +152,10 @@ Do not label a zone fallback boundary as a precise warning polygon.
 
 The work is complete only when all are true:
 
-- Active alerts are fetched for MD, DE, DC, VA, PA, and WV.
+- Active alerts are fetched for MD, DE, DC, VA, PA, WV, NJ, and NY.
 - Direct NWS geometry displays whenever NWS provides it.
 - Referenced NWS county/forecast/marine zone geometry displays when direct geometry is absent.
 - Text-only alerts remain textual; no synthetic polygon is drawn.
 - Current/expired/cancelled CAP revisions behave correctly.
-- A one-state NWS API failure does not erase or prevent the other five states' alert updates.
+- A one-state NWS API failure does not erase or prevent the other seven states' alert updates.
 - The dashboard shows no false Maryland-only wording for the regional alert layer.
