@@ -81,6 +81,13 @@ function current_weather_alert_groups(PDO $pdo): array
     $recentCutoff = $now->modify('-7 days');
     $recentField = $fields['sent'] ?? $fields['effective'] ?? $fields['ends'] ?? $fields['expires'];
     $where = [sprintf('(%s >= :now OR %s >= :recent_cutoff)', $endExpression, $quote($recentField))];
+    if ($fields['last_seen_at']) {
+        // State feeds poll NWS active alerts every five minutes. If an alert has
+        // disappeared from those responses, retain it briefly for transient
+        // polling failures, then suppress the stale CAP record even if its
+        // original expiration time has not yet passed.
+        $where[] = sprintf('%s >= UTC_TIMESTAMP() - INTERVAL 20 MINUTE', $quote($fields['last_seen_at']));
+    }
     if ($fields['status']) {
         // CAP Test, Exercise, Draft, and System messages are not operational
         // weather alerts and must not contribute to dashboard alert counts.
@@ -123,6 +130,9 @@ function current_weather_alert_groups(PDO $pdo): array
         $parts = $areaParts($row['area'] ?? '');
         $overlapsNewer = false;
         if (!$isCancellation && isset($newestCoverage[$revisionKey])) {
+            // CAP updates for the same product/source replace any overlapping
+            // older coverage. This handles NWS watch reductions and partial
+            // replacements without leaving the original broad watch on the map.
             $overlapsNewer = (bool)array_intersect($parts, $newestCoverage[$revisionKey]);
         }
         if (!$overlapsNewer) {

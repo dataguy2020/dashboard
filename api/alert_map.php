@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 
+// Regional NWS zone geometry can exceed the default PHP-FPM request memory limit.
+ini_set('memory_limit', '256M');
+set_time_limit(60);
+
 require __DIR__ . '/../config.php';
 require __DIR__ . '/alerts_data.php';
 
@@ -93,7 +97,7 @@ if (!defined('ALERT_MAP_LIBRARY_ONLY')) safe_endpoint(static function (): array 
     if (!$ids) return ['alerts' => [], 'geometry_count' => 0];
 
     $placeholders = implode(',', array_fill(0, count($ids), '?'));
-    $sql = 'SELECT alert_id,EVENT event,headline,description,severity,certainty,urgency,area_desc,effective,onset,expires,ends,instruction,geometry_geojson,resolved_geometry_geojson,resolved_geometry_source,affected_zones_json,geocode_json FROM weather_alerts WHERE alert_id IN (' . $placeholders . ')';
+    $sql = 'SELECT alert_id,EVENT event,headline,description,severity,certainty,urgency,area_desc,status,message_type,response,sender,sender_name,effective,onset,expires,ends,instruction,geometry_geojson,resolved_geometry_geojson,resolved_geometry_source,affected_zones_json,geocode_json FROM weather_alerts WHERE alert_id IN (' . $placeholders . ')';
     $query = $pdo->prepare($sql); $query->execute(array_values($ids)); $rows = $query->fetchAll();
 
     $candidates = []; $zoneUrls = []; $zoneIds = [];
@@ -137,7 +141,7 @@ if (!defined('ALERT_MAP_LIBRARY_ONLY')) safe_endpoint(static function (): array 
     $alerts = []; $geometryCount = 0;
     foreach ($rows as $row) {
         $alertId = (string)$row['alert_id']; $candidate = $candidates[$alertId];
-        $item = ['alert_id' => $row['alert_id'], 'event' => $row['event'], 'headline' => $row['headline'], 'description' => $row['description'], 'severity' => $row['severity'], 'certainty' => $row['certainty'], 'urgency' => $row['urgency'], 'area_desc' => $row['area_desc'], 'effective' => $row['effective'] ?: $row['onset'], 'expires' => $row['ends'] ?: $row['expires'], 'instruction' => $row['instruction'], 'geometry_source' => null, 'geometries' => []];
+        $item = ['alert_id' => $row['alert_id'], 'event' => $row['event'], 'headline' => $row['headline'], 'description' => $row['description'], 'severity' => $row['severity'], 'certainty' => $row['certainty'], 'urgency' => $row['urgency'], 'area_desc' => $row['area_desc'], 'status' => $row['status'], 'message_type' => $row['message_type'], 'response' => $row['response'], 'sender' => $row['sender'], 'sender_name' => $row['sender_name'], 'effective' => $row['effective'] ?: $row['onset'], 'expires' => $row['ends'] ?: $row['expires'], 'instruction' => $row['instruction'], 'geometry_source' => null, 'geometries' => []];
         if ($candidate['direct']) {
             $item['geometry_source'] = 'NWS_WARNING'; $item['geometries'][] = ['geometry' => $candidate['direct']];
         } elseif ($candidate['resolved']) {
